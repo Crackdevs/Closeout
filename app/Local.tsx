@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, FileUp, History, RotateCcw, ShieldCheck, X } from 'lucide-react'
+import { useMemo, useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, FileUp, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import { compare, parseCSV, proposal, ReviewError, LIMIT, type Row } from '../core/index.ts'
 import archive from '../fixtures/A.json'
 import { request } from './api.ts'
@@ -12,7 +12,7 @@ import {
   forgetHistory,
   type Saved,
 } from './ledger.ts'
-import { Drawer, examples, short } from './common.tsx'
+import { Drawer, examples, money, short } from './common.tsx'
 import { Recipients, Statement, Verdict } from './Statement.tsx'
 
 type Result = Awaited<ReturnType<typeof request>> & {
@@ -93,13 +93,45 @@ function FileField({
   )
 }
 
-export function Local({ guide }: { guide: () => void }) {
+function ListSummary({ csv }: { csv: string }) {
+  const summary = useMemo(() => {
+    if (!csv) return
+    try {
+      const rows = parseCSV(csv)
+      return { count: rows.length, total: money(rows.reduce((total, row) => total + row.amount, 0n)) }
+    } catch {
+      return
+    }
+  }, [csv])
+  return summary ? (
+    <p className="list-summary" aria-live="polite">
+      <span>
+        {summary.count} {summary.count === 1 ? 'recipient' : 'recipients'}
+      </span>
+      <strong>{summary.total} USDT</strong>
+    </p>
+  ) : (
+    <p className="muted">
+      UTF-8 · 500 recipients max · 128 KiB per file. Use each wallet and reference once.
+    </p>
+  )
+}
+export function Local({
+  guide,
+  drawer,
+  setDrawer,
+  setBusy,
+}: {
+  guide: () => void
+  drawer: boolean
+  setDrawer: (open: boolean) => void
+  setBusy: (busy: boolean) => void
+}) {
   const [id, setId] = useState(randomId)
   const [history, setHistory] = useState<Saved[]>([])
   const [storeOK, setStore] = useState<boolean>()
   const [view, setView] = useState<'after' | 'before'>('after')
   const pre = view === 'before'
-  const [drawer, setDrawer] = useState(false)
   const [saved, setSaved] = useState<Saved>()
   const [bound, setBound] = useState<Saved>()
   const [hash, setHash] = useState('')
@@ -114,6 +146,11 @@ export function Local({ guide }: { guide: () => void }) {
   const [saving, setSaving] = useState(false)
   const controller = useRef<AbortController | undefined>(undefined)
   const inFlight = !!progress
+  const responseArea = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (result || saved) window.scrollTo(0, 0)
+    else if (error || compared || inFlight) responseArea.current?.scrollIntoView({ block: 'nearest' })
+  }, [result, saved, error, compared, inFlight])
   const refreshed = useCallback(async () => {
     try {
       setHistory(await historyList())
@@ -122,6 +159,12 @@ export function Local({ guide }: { guide: () => void }) {
       setStore(false)
     }
   }, [])
+  useEffect(() => {
+    setBusy(inFlight || saving)
+  }, [inFlight, saving, setBusy])
+  useEffect(() => {
+    if (drawer) void refreshed()
+  }, [drawer, refreshed])
   useEffect(() => {
     void refreshed()
     const refresh = () => {
@@ -296,16 +339,6 @@ export function Local({ guide }: { guide: () => void }) {
           </div>
           <h1>{saved ? 'Saved review' : pre ? 'Check a proposal' : 'Review a payment'}</h1>
         </div>
-        <button
-          type="button"
-          disabled={saving || inFlight}
-          onClick={() => {
-            void refreshed()
-            setDrawer(true)
-          }}
-        >
-          <History /> Local history
-        </button>
       </div>
       {storeOK === false && (
         <p role="alert" className="warning">
@@ -402,7 +435,7 @@ export function Local({ guide }: { guide: () => void }) {
                 </div>
               )}
               <div className="split">
-                <p>Use independently approved details.</p>
+                <p>Use your own approval record.</p>
                 <button type="button" className="text" onClick={fill}>
                   Load example A
                 </button>
@@ -410,9 +443,11 @@ export function Local({ guide }: { guide: () => void }) {
               {pre ? (
                 <>
                   <label htmlFor="payer">Expected payer</label>
-                  <input
+                  <textarea
+                    className="identifier"
                     id="payer"
-                    type="text"
+                    rows={1}
+                    autoCapitalize="off"
                     value={payer}
                     onChange={(e) => {
                       clear()
@@ -436,9 +471,11 @@ export function Local({ guide }: { guide: () => void }) {
               ) : (
                 <>
                   <label htmlFor="hash">Public transaction hash</label>
-                  <input
+                  <textarea
+                    className="identifier"
                     id="hash"
-                    type="text"
+                    rows={1}
+                    autoCapitalize="off"
                     value={hash}
                     onChange={(e) => {
                       clear()
@@ -461,13 +498,9 @@ export function Local({ guide }: { guide: () => void }) {
                 }}
               />
               {(pre ? json === examples['proposal.json'] : practice) && (
-                <p className="practice">
-                  Public example A · Illustrative records stay in separate practice history.
-                </p>
+                <p className="practice">Example A uses a separate practice history.</p>
               )}
-              <p className="muted">
-                UTF-8 · Up to 500 recipients and 128 KiB per file. Use unique references and wallets.
-              </p>
+              <ListSummary csv={csv} />
               {!inFlight && !compared && (
                 <button type="button" className="primary" onClick={run}>
                   {pre ? 'Compare locally' : error ? 'Retry through Nym' : 'Verify through Nym'}{' '}
@@ -475,33 +508,35 @@ export function Local({ guide }: { guide: () => void }) {
                 </button>
               )}
             </fieldset>
-            {inFlight && (
-              <div className="progress">
-                <span role="status">{progress}</span> {elapsed}s{' '}
-                <button type="button" onClick={cancel}>
-                  <X /> Cancel
-                </button>
-              </div>
-            )}
-            {fail}
-            {compared && (
-              <>
-                <Verdict
-                  title={mismatches ? 'Hold for review' : 'Matches proposal'}
-                  tone={mismatches ? 'hold' : 'good'}
-                  description={
-                    mismatches
-                      ? 'Inspect the unmatched entries below.'
-                      : 'All addresses and quantities agree. This does not certify signing safety.'
-                  }
-                />
-                {!mismatches && (
-                  <button type="button" className="primary" disabled={saving || !storeOK} onClick={save}>
-                    Save for payment review <ArrowRight />
+            <div className="response" ref={responseArea}>
+              {inFlight && (
+                <div className="progress">
+                  <span role="status">{progress}</span> {elapsed}s{' '}
+                  <button type="button" onClick={cancel}>
+                    <X /> Cancel
                   </button>
-                )}
-              </>
-            )}
+                </div>
+              )}
+              {fail}
+              {compared && (
+                <>
+                  <Verdict
+                    title={mismatches ? 'Hold for review' : 'Matches proposal'}
+                    tone={mismatches ? 'hold' : 'good'}
+                    description={
+                      mismatches
+                        ? 'Inspect the unmatched entries below.'
+                        : 'All addresses and quantities agree. This does not certify signing safety.'
+                    }
+                  />
+                  {!mismatches && (
+                    <button type="button" className="primary" disabled={saving || !storeOK} onClick={save}>
+                      Save for payment review <ArrowRight />
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
           </section>
           <aside className="side">
             <section className="panel notes">
@@ -510,14 +545,14 @@ export function Local({ guide }: { guide: () => void }) {
               <p>
                 {pre
                   ? 'The file and unsigned transaction stay in this tab. Save a local fingerprint to check the executed call later. Gas terms may change.'
-                  : 'Only the public hash goes to the local agent. BSC requests travel through Nym. Setup may take over 20 seconds.'}
+                  : 'Your list stays in this browser. The local agent looks up the public hash through Nym. Setup can take over 20 seconds.'}
               </p>
               <p>
                 {pre
                   ? 'No wallet connection or signing is available.'
                   : bound
                     ? 'This review requires a match to your saved proposal.'
-                    : 'Proposal unverified unless you reopen a saved proposal in Local history.'}
+                    : 'To check against a saved proposal, open it in Local history.'}
               </p>
               <button className="text" type="button" onClick={guide}>
                 Examples &amp; privacy <ArrowRight />

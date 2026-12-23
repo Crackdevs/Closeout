@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, type ReactNode } from 'react'
+import { useRef, useLayoutEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, Check, Copy, Download, X } from 'lucide-react'
 import { format } from '../core/index.ts'
 import f from '../fixtures/A.json'
@@ -53,13 +53,32 @@ export function Drawer({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current
+    const trigger = document.activeElement
     element?.showModal()
-    return () => element?.close()
+    return () => {
+      // Close while still mounted so native focus restoration has a valid target.
+      element?.close()
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+    }
   }, [])
   return (
-    <dialog aria-labelledby="modal-name" ref={ref} onCancel={close}>
+    <dialog
+      aria-labelledby="modal-name"
+      ref={ref}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
+      onPointerDown={(event) => {
+        if (
+          event.target === event.currentTarget &&
+          event.clientX < event.currentTarget.getBoundingClientRect().left
+        )
+          close()
+      }}
+    >
       <div className="drawer-head">
         <h2 id="modal-name">{title}</h2>
         <button type="button" className="icon" onClick={close} aria-label="Close panel">

@@ -1,0 +1,114 @@
+{
+  "capturedAt": "2026-12-23T21:25:10.187Z",
+  "example": "A",
+  "browser": "159.0.8154.108",
+  "posts": 2,
+  "extraFields": 0,
+  "nonlocal": 0,
+  "attempts": [
+    {
+      "n": 0,
+      "stages": [
+        "connecting",
+        "reading",
+        "finality"
+      ],
+      "ms": 29122,
+      "verdict": "Finalized and reconciled"
+    }
+  ],
+  "restored": true,
+  "canceledByUser": true,
+  "successfulAttempt": 0,
+  "route": {
+    "setupMs": 8863,
+    "calls": [
+      {
+        "method": "eth_chainId",
+        "ms": 4748,
+        "ok": true
+      },
+      {
+        "method": "eth_getTransactionDataAndReceipt",
+        "ms": 559,
+        "ok": true
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "ms": 784,
+        "ok": true
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "ms": 2882,
+        "ok": true
+      },
+      {
+        "method": "eth_getCode",
+        "ms": 892,
+        "ok": true
+      },
+      {
+        "method": "eth_getCode",
+        "ms": 2613,
+        "ok": true
+      },
+      {
+        "method": "eth_getCode",
+        "ms": 1562,
+        "ok": true
+      },
+      {
+        "method": "eth_call",
+        "ms": 2854,
+        "ok": true
+      }
+    ],
+    "elapsedMs": 22782,
+    "completedAt": 1798061145299,
+    "observer": {
+      "threads": 1,
+      "setupSockets": 5,
+      "activeSockets": 0,
+      "topologyTCP": 3,
+      "gatewayTCP": 2,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 9,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 5,
+      "active": 1,
+      "dispatches": 8,
+      "setupMs": 8862,
+      "requests": 8,
+      "state": "ready"
+    },
+    "jobObserver": {
+      "threads": 1,
+      "setupSockets": 0,
+      "activeSockets": 0,
+      "topologyTCP": 0,
+      "gatewayTCP": 0,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 0,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 0,
+      "active": 0,
+      "dispatches": 0
+    }
+  },
+  "verifiedDownload": true,
+  "passed": true,
+  "finishedAt": "2026-12-23T21:25:48.932Z"
+}

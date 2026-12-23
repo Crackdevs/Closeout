@@ -6,6 +6,8 @@ A read-only contractor payout review for the BNB Privacy Hackathon, Nym track. C
 
 [Routing report](docs/transport.md) · [Judging guide](docs/judging.md) · [Financial checks](docs/accounting.md) · [Validation](docs/testing.md) · [Submission kit](docs/submission.md)
 
+![Closeout recorded 380 USDT review with four matched payments](docs/screens/match-1440.png)
+
 ## Try it in a minute
 
 Open the supplied standalone **Closeout.html** in a modern browser, including offline. From source, `npm run build` creates `release/Closeout.html` and a static site under `dist/`. No installation is needed by a recipient of the HTML file.
@@ -14,6 +16,10 @@ Open the supplied standalone **Closeout.html** in a modern browser, including of
 2. Choose **Change one recipient**. The total stays at 380. Inspect P002 to see which digits of the expected wallet differ and where 50 tokens went.
 3. **Restore list**, then **Swap two amounts**. Two recipients now have the wrong amounts even though both totals match. Neither action changes the public transaction.
 4. **View evidence** separates funding log 215, allowance update 216 and payments 217–220. **Nym routing report** shows measured results from a separate Windows run. A recording is never a fresh verification.
+
+Choose **Exceptions** to work through just the discrepancies. Search checks the reference and both full wallet addresses on your device. Open any row and use the arrows to visit the previous or next visible recipient. Both the totals and CSV export always include the entire list. Keep exported reviews private.
+
+[Desktop example](docs/screens/match-1440.png) · [Amount exceptions](docs/screens/issues.png) · [Mobile review](docs/screens/changed-360.png) · [Address details](docs/screens/detailmobile.png)
 
 ## Run the real agent on Windows
 
@@ -70,4 +76,4 @@ The host can see the initial visit. Nym topology discovery and the gateway use d
 - If IndexedDB is blocked or full, enable storage or free space before completing. Clearing history forfeits protection. If a wallet is repeated, request an independently attributable review. Never edit financial data just to obtain a match.
 - Browser tests use installed Chrome on Windows and Playwright Chromium elsewhere. See [testing](docs/testing.md) for commands, the intentional interruption and separate diagnostic controls.
 
-Original source is [MIT licensed](LICENSE). Local DM Sans and IBM Plex Mono are licensed under the SIL OFL. The UI uses Lucide icons and a custom Closeout mark. See [third-party notices](public/notices.txt) and [public chain data sources](docs/sources.md). No deployment, post, registration or submission is implied.
+Original source is [MIT licensed](LICENSE). Local Inter and IBM Plex Mono are licensed under the SIL OFL. The UI uses Lucide icons and a custom Closeout mark. See [third-party notices](public/notices.txt) and [public chain data sources](docs/sources.md). No deployment, post, registration or submission is implied.

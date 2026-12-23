@@ -1,48 +1,50 @@
 {
-  "started": "2026-12-23T20:31:52.130Z",
+  "started": "2026-12-23T21:37:06.428Z",
   "node": "v24.24.0",
   "platform": "win32",
   "release": "10.0.26300",
   "npm": "11.6.2",
-  "install": "Separate workspace, npm ci --no-fund --no-audit, 54 packages installed",
+  "install": "Separate workspace, npm ci --no-audit --no-fund --prefer-offline",
   "checks": [
     {
       "command": "npm run lint",
       "status": 0,
-      "ms": 1940
+      "ms": 20360
     },
     {
       "command": "npm run typecheck",
       "status": 0,
-      "ms": 6295
+      "ms": 30365
     },
     {
       "command": "npm test",
       "status": 0,
-      "ms": 2641,
+      "ms": 6618,
       "passed": 88
     },
     {
       "command": "npm run offline",
       "status": 0,
-      "ms": 1295
+      "ms": 4713
     },
     {
       "command": "npm run samples",
       "status": 0,
-      "ms": 1287
+      "ms": 3826
     },
     {
       "command": "npm run build",
       "status": 0,
-      "ms": 2474
+      "ms": 11211
     },
     {
       "command": "npm run e2e -- --reporter=list",
       "status": 0,
-      "ms": 40054,
-      "passed": 18
+      "ms": 138457,
+      "passed": 23
     }
   ],
-  "finished": "2026-12-23T20:32:48.132Z"
+  "finished": "2026-12-23T21:40:42.095Z",
+  "identicalStandalone": true,
+  "localBrowserServer": "Reused current production server on 43156. Static preview launched from clean build on 43157."
 }

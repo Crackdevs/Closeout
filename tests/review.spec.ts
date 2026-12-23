@@ -2,6 +2,7 @@ import { expect, test, type Page, type BrowserContext } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import Papa from 'papaparse'
 import captured from '../fixtures/A.nym.json' with { type: 'json' }
 import matching from '../fixtures/A.json' with { type: 'json' }
 
@@ -86,6 +87,67 @@ for (const width of [1440, 1280, 1024, 768, 390, 360, 640, 320]) {
     expect(loads).toEqual([])
   })
 }
+for (const width of [1280, 360]) {
+  test('recipient filters, full wallet search and unfiltered export at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 })
+    await page.goto(host)
+    const search = page.getByRole('searchbox')
+    const recipients = btn(page, /^Inspect P00[1-4]/)
+    await expect(search).toBeVisible()
+    await btn(page, 'Change one recipient').click()
+    await expect(recipients).toHaveCount(4)
+    await btn(page, /^Exceptions/).click()
+    await expect(recipients).toHaveCount(1)
+    await expect(btn(page, /^Inspect P002/)).toBeVisible()
+    await search.fill('P001')
+    await expect(recipients).toHaveCount(0)
+    await expect(page.getByText('No recipients found')).toBeVisible()
+    await btn(page, 'Clear filters').click()
+    await expect(search).toHaveValue('')
+    await expect(recipients).toHaveCount(4)
+
+    const approved = Papa.parse<{ reference: string; recipient: string }>(file('approved.csv'), {
+      header: true,
+      skipEmptyLines: true,
+    }).data
+    const wallet = approved.find((entry) => entry.reference === 'P001')?.recipient
+    if (!wallet) throw Error('P001 is missing from the bundled example')
+    for (const query of [wallet.toUpperCase(), wallet.slice(10, 28).toUpperCase()]) {
+      await search.fill(query)
+      await expect(recipients).toHaveCount(1)
+      await expect(btn(page, /^Inspect P001/)).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    }
+    const download = page.waitForEvent('download')
+    await btn(page, 'Export CSV').click()
+    const csv = readFileSync(await (await download).path(), 'utf8')
+    const exported = Papa.parse<{ reference: string; expected_wallet: string; outcome: string }>(csv, {
+      header: true,
+      skipEmptyLines: true,
+    })
+    expect(exported.errors).toEqual([])
+    expect(exported.data.map((row) => row.reference).sort()).toEqual(['P001', 'P002', 'P003', 'P004'])
+    expect(exported.data.find((row) => row.reference === 'P004')?.expected_wallet).toBe(
+      approved.find((entry) => entry.reference === 'P004')?.recipient,
+    )
+    expect(exported.data.find((row) => row.reference === 'P002')?.outcome).toBe('wallet')
+  })
+}
+test('mobile navigation opens and dismisses the Nym report without overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto(host)
+  await btn(page, 'Open navigation').click()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await btn(page, 'Nym routing report').click()
+  const report = page.getByRole('dialog', { name: 'Nym routing report' })
+  await expect(report).toBeVisible()
+  await expect(report.getByRole('button', { name: 'Download report JSON' })).toBeVisible()
+  expect(await report.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(report).toBeHidden()
+  await expect(btn(page, 'Open navigation')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
 test('single HTML works offline, including evidence, report and guide', async ({ browser }) => {
   const context = await browser.newContext({ offline: true })
   const page = await context.newPage()
@@ -251,4 +313,47 @@ test('cancel and route loss yield Unconfirmed, no stale result or direct browser
   await expect(btn(page, 'Complete review')).toHaveCount(0)
   expect(external).toEqual([])
   expect(sent).toBe(2)
+})
+
+test('recipient controls follow the selected exceptions only', async ({ page }) => {
+  await page.goto(host)
+  await btn(page, 'Swap two amounts').click()
+  await btn(page, /^Exceptions/).click()
+  await btn(page, /Inspect P001/).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Recipient 1 of 2')
+  await expect(btn(page, 'Previous recipient')).toBeDisabled()
+  await btn(page, 'Next recipient').click()
+  await expect(dialog).toContainText('Recipient P002')
+  await expect(dialog).toContainText('Recipient 2 of 2')
+  await expect(btn(page, 'Next recipient')).toBeDisabled()
+  await btn(page, 'Previous recipient').click()
+  await expect(dialog).toContainText('Recipient P001')
+  await page.keyboard.press('Escape')
+  await expect(btn(page, /Inspect P001/)).toBeFocused()
+})
+test('local approval preview counts exact units before a lookup and clears on invalid input', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  let posts = 0
+  page.on('request', (r) => {
+    if (r.method() === 'POST') posts++
+  })
+  await local(page)
+  const summary = page.locator('.list-summary')
+  await expect(summary).toContainText('4 recipients')
+  await expect(summary).toContainText('380.00 USDT')
+  expect(
+    await page
+      .locator('#hash')
+      .evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1),
+  ).toBe(true)
+  await page.locator('#csv').fill(file('approved.csv').replace('120\n', '120.000000000000000001\n'))
+  await expect(summary).toContainText('380.000000000000000001 USDT')
+  await page.locator('#csv').fill(file('invalid.csv'))
+  await expect(summary).toHaveCount(0)
+  await btn(page, 'Verify through Nym').click()
+  await expect(page.getByRole('status')).toBeInViewport()
+  expect(posts).toBe(0)
 })
