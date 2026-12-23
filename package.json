@@ -1,0 +1,47 @@
+{
+  "name": "closeout-bsc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.2.0 <25"
+  },
+  "scripts": {
+    "live:browser": "node scripts/live-browser.ts",
+    "start": "vite build && node agent/server.ts",
+    "serve": "node agent/server.ts",
+    "build": "vite build && node scripts/standalone.ts",
+    "offline": "node scripts/offline.ts",
+    "samples": "node scripts/samples.ts",
+    "live": "node scripts/live.ts",
+    "diagnose": "node network/diagnose.ts",
+    "test": "node --test tests/*.test.mjs tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint app core agent network scripts tests",
+    "e2e": "playwright test",
+    "isolation": "node scripts/isolation.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@nymproject/mix-fetch": "3.1.2",
+    "lucide-react": "1.96.0",
+    "papaparse": "5.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "viem": "2.58.15"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "fake-indexeddb": "6.2.9",
+    "typescript": "5.9.3",
+    "vite": "8.4.5"
+  }
+}

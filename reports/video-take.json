@@ -1,0 +1,161 @@
+{
+  "started": "2026-12-23T20:24:56.629Z",
+  "finished": "2026-12-23T20:25:43.143Z",
+  "command": "node work/take.ts (capture variant of scripts/live-browser.ts)",
+  "node": "v24.24.0",
+  "browser": "159.0.8154.108",
+  "headed": false,
+  "fixture": "A",
+  "tries": [
+    {
+      "ms": 8127,
+      "faultInjected": true,
+      "verdict": "Unconfirmed"
+    },
+    {
+      "ms": 34595,
+      "faultInjected": false,
+      "verdict": "Finalized and reconciled"
+    }
+  ],
+  "measured": {
+    "afterDispatchMs": 250,
+    "pending": true,
+    "atDispatch": {
+      "threads": 1,
+      "setupSockets": 5,
+      "activeSockets": 0,
+      "topologyTCP": 3,
+      "gatewayTCP": 2,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 9,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 5,
+      "active": 1,
+      "dispatches": 1
+    },
+    "job": {
+      "threads": 1,
+      "setupSockets": 0,
+      "activeSockets": 0,
+      "topologyTCP": 0,
+      "gatewayTCP": 0,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 0,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 0,
+      "active": 0,
+      "dispatches": 0
+    }
+  },
+  "launches": 2,
+  "posts": 2,
+  "external": 0,
+  "unexpected": 0,
+  "errors": 0,
+  "route": {
+    "setupMs": 6088,
+    "calls": [
+      {
+        "method": "eth_chainId",
+        "ms": 9864,
+        "ok": true
+      },
+      {
+        "method": "eth_getTransactionDataAndReceipt",
+        "ms": 1600,
+        "ok": true
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "ms": 3203,
+        "ok": true
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "ms": 3718,
+        "ok": true
+      },
+      {
+        "method": "eth_getCode",
+        "ms": 819,
+        "ok": true
+      },
+      {
+        "method": "eth_getCode",
+        "ms": 7697,
+        "ok": true
+      },
+      {
+        "method": "eth_getCode",
+        "ms": 1400,
+        "ok": true
+      },
+      {
+        "method": "eth_call",
+        "ms": 4078,
+        "ok": true
+      }
+    ],
+    "elapsedMs": 33087,
+    "completedAt": 1798057541759,
+    "observer": {
+      "threads": 1,
+      "setupSockets": 5,
+      "activeSockets": 0,
+      "topologyTCP": 3,
+      "gatewayTCP": 2,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 9,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 5,
+      "active": 1,
+      "dispatches": 8,
+      "setupMs": 6088,
+      "requests": 8,
+      "state": "ready"
+    },
+    "jobObserver": {
+      "threads": 1,
+      "setupSockets": 0,
+      "activeSockets": 0,
+      "topologyTCP": 0,
+      "gatewayTCP": 0,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 0,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 0,
+      "active": 0,
+      "dispatches": 0
+    }
+  },
+  "downloadVerified": true,
+  "completed": true,
+  "reopened": true,
+  "passed": true,
+  "notes": "Movie capture with the linked reconstructed proposal. Network waits edited for length. This is separate from the browser-live.json diagnostic."
+}

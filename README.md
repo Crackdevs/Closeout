@@ -1,0 +1,73 @@
+# Closeout
+
+**The payment succeeded. Did the right people get paid?**
+
+A read-only contractor payout review for the BNB Privacy Hackathon, Nym track. Compare an independently approved CSV against an unsigned proposal or a finalized Disperse payment. The reviewer never connects a wallet. Only a public transaction hash goes to the local verification agent.
+
+[Routing report](docs/transport.md) · [Judging guide](docs/judging.md) · [Financial checks](docs/accounting.md) · [Validation](docs/testing.md) · [Submission kit](docs/submission.md)
+
+## Try it in a minute
+
+Open the supplied standalone **Closeout.html** in a modern browser, including offline. From source, `npm run build` creates `release/Closeout.html` and a static site under `dist/`. No installation is needed by a recipient of the HTML file.
+
+1. The recorded statement shows 380 USDT and four matched recipients. Its approval list is illustrative. The original payer's records are unknown.
+2. Choose **Change one recipient**. The total stays at 380. Inspect P002 to see which digits of the expected wallet differ and where 50 tokens went.
+3. **Restore list**, then **Swap two amounts**. Two recipients now have the wrong amounts even though both totals match. Neither action changes the public transaction.
+4. **View evidence** separates funding log 215, allowance update 216 and payments 217–220. **Nym routing report** shows measured results from a separate Windows run. A recording is never a fresh verification.
+
+## Run the real agent on Windows
+
+Use 64-bit Node 24.x, at least 24.2, with npm. Tested on Windows with Node 24.24.0 and npm 11.6.2. In PowerShell, from the source folder, run
+
+```powershell
+.\Start-Closeout.ps1
+```
+
+The launcher installs from the lockfile if needed and builds the UI. If local script execution is restricted, use the equivalent commands below in the same folder. No policy change is required.
+
+```powershell
+npm.cmd ci
+npm.cmd start
+```
+
+Open [the loopback agent](http://127.0.0.1:43156). Keep that exact origin and browser profile for local history. Stop with Ctrl+C. Use **Start local review** → **Load example A** → **Verify through Nym**. Setup and eight reads can take tens of seconds. The service supports other valid public hashes in scope. Replace the sample list with independently approved details when checking real payments.
+
+For a pre-sign review, select **Before signing**, supply the expected payer separately, the unsigned envelope and the CSV. Compare locally and choose **Save for payment review**. Continue in that review or reopen it from **Local history**. Paste the public hash after execution. A new review without a saved proposal is explicitly marked unverified for that step. Matching does not certify signing safety. See [file rules and examples](docs/accounting.md).
+
+### Reproduce from a terminal
+
+```powershell
+npm.cmd run offline
+npm.cmd run samples
+npm.cmd run live -- A
+npm.cmd run offline -- fixtures/B.nym.json
+```
+
+The first two commands work offline after installation. The live CLI restricts input to A, B, C and D, writes verified public evidence to `fixtures/*.nym.json` and appends timings to `reports/retrieval.ndjson`. The last command replays previously captured evidence. Keep raw business files out of the source tree. Use the local agent for other public hashes.
+
+| Public fixture | Transfers | Recipient total | Observation |
+| --- | ---: | ---: | --- |
+| [A](fixtures/A.nym.json) | 4 | 380 | Embedded archive kept [separately](fixtures/A.json). First live attempt failed, a new tunnel succeeded. |
+| [B](fixtures/B.nym.json) | 3 | 212.013888888888888889 | Full Nym retrieval and verification |
+| [C](fixtures/C.nym.json) | 9 | 1008.037491255000010451 | Three distinct wallets. Chain evidence verified, local attribution held. |
+| [D](fixtures/D.nym.json) | 2 | 461.574883449883449884 | Independently located and checked through Nym |
+
+These are observations about public movements, never claims about real business approvals. [Source and code verification](docs/sources.md) documents the supported token, exact method and ABI.
+
+## Trust and storage
+
+Only direct zero-native-value calls to Disperse on BSC mainnet for the pinned 18-decimal token are supported. The agent checks the chain, signed bytes, recovered payer, receipt and canonical position, finalized head and current runtime code. One HTTPS RPC supplies chain data. No local consensus or historical state proof is claimed. A missing, conflicting or stale result cannot be completed. A route failure has no direct RPC fallback. Do not repeat a payment just because evidence is unavailable.
+
+The browser holds raw files and comparison rows in memory. It saves a review ID, time and selected proposal fingerprint. **Complete review** atomically adds all approved event keys (chain, hash, log index), hash and count. Two tabs cannot both claim the same events. A stored result is historical. Reopening it does not save or reconstruct private rows. The recording makes no writes. The public A exercise uses its own practice database. Delete either history from its own section. Clearing browser data, eviction or profile loss removes reuse protection. Private windows can forget data on close. Another origin, browser or device has independent history. Client storage does not protect against local tampering or extensions.
+
+The host can see the initial visit. Nym topology discovery and the gateway use direct connections. The exit sees destinations and traffic metadata. The RPC sees public data, timing and an exit address. Closeout does not hide on-chain participants. The [report](docs/transport.md) and [isolation test](docs/isolation.md) describe measurements, deliberate direct controls and blind spots. Exported comparisons may be sensitive.
+
+## Distribution and troubleshooting
+
+- Deploy only the contents of `dist/` to a static HTTPS origin after authorization. The deployable archive has `index.html` at root and a sample `_headers` file. Configure equivalent headers on hosts that ignore that file. Never expose the loopback server through a tunnel or public reverse proxy. Regenerate the offline file with `npm run build`.
+- If port 43156 is occupied, stop the previous Closeout instance and retry. Avoid changing ports or replacing 127.0.0.1 with localhost. Reload after a server restart to renew the session. A second concurrent network job receives a busy response.
+- For **Unconfirmed**, check the local clock, directory access, WSS entry connectivity and stable network access. Retry only through Nym. The finalized header must be within three minutes of the device clock. A result expires at the earlier of three minutes after the read or three minutes after that header's time.
+- If IndexedDB is blocked or full, enable storage or free space before completing. Clearing history forfeits protection. If a wallet is repeated, request an independently attributable review. Never edit financial data just to obtain a match.
+- Browser tests use installed Chrome on Windows and Playwright Chromium elsewhere. See [testing](docs/testing.md) for commands, the intentional interruption and separate diagnostic controls.
+
+Original source is [MIT licensed](LICENSE). Local DM Sans and IBM Plex Mono are licensed under the SIL OFL. The UI uses Lucide icons and a custom Closeout mark. See [third-party notices](public/notices.txt) and [public chain data sources](docs/sources.md). No deployment, post, registration or submission is implied.

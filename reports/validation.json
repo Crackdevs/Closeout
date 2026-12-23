@@ -1,0 +1,48 @@
+{
+  "started": "2026-12-23T20:31:52.130Z",
+  "node": "v24.24.0",
+  "platform": "win32",
+  "release": "10.0.26300",
+  "npm": "11.6.2",
+  "install": "Separate workspace, npm ci --no-fund --no-audit, 54 packages installed",
+  "checks": [
+    {
+      "command": "npm run lint",
+      "status": 0,
+      "ms": 1940
+    },
+    {
+      "command": "npm run typecheck",
+      "status": 0,
+      "ms": 6295
+    },
+    {
+      "command": "npm test",
+      "status": 0,
+      "ms": 2641,
+      "passed": 88
+    },
+    {
+      "command": "npm run offline",
+      "status": 0,
+      "ms": 1295
+    },
+    {
+      "command": "npm run samples",
+      "status": 0,
+      "ms": 1287
+    },
+    {
+      "command": "npm run build",
+      "status": 0,
+      "ms": 2474
+    },
+    {
+      "command": "npm run e2e -- --reporter=list",
+      "status": 0,
+      "ms": 40054,
+      "passed": 18
+    }
+  ],
+  "finished": "2026-12-23T20:32:48.132Z"
+}

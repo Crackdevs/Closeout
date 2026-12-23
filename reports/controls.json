@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-23T20:14:08.907Z",
+  "node": "v24.24.0",
+  "command": "node network/observer-control.ts",
+  "server": {
+    "connections": 1,
+    "requests": 2
+  },
+  "main": {
+    "threads": 1,
+    "setupSockets": 1,
+    "activeSockets": 0,
+    "topologyTCP": 0,
+    "gatewayTCP": 0,
+    "otherTCP": 0,
+    "protectedTCP": 0,
+    "protectedDNS": 0,
+    "udp": 0,
+    "undiciRequests": 0,
+    "httpRequests": 2,
+    "blocked": 0,
+    "protectedHTTP": 0,
+    "loopbackSockets": 1,
+    "lookups": 0,
+    "active": 0,
+    "dispatches": 0
+  },
+  "worker": {
+    "refusals": 3,
+    "stats": {
+      "threads": 1,
+      "setupSockets": 0,
+      "activeSockets": 0,
+      "topologyTCP": 0,
+      "gatewayTCP": 0,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 0,
+      "httpRequests": 0,
+      "blocked": 3,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 0,
+      "active": 0,
+      "dispatches": 0
+    }
+  }
+}

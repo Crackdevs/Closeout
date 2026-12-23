@@ -1,0 +1,160 @@
+{
+  "started": "2026-12-23T20:22:44.172Z",
+  "finished": "2026-12-23T20:23:35.439Z",
+  "command": "node scripts/live-browser.ts",
+  "node": "v24.24.0",
+  "browser": "159.0.8154.108",
+  "headed": false,
+  "fixture": "A",
+  "tries": [
+    {
+      "ms": 12642,
+      "faultInjected": true,
+      "verdict": "Unconfirmed"
+    },
+    {
+      "ms": 36037,
+      "faultInjected": false,
+      "verdict": "Finalized and reconciled"
+    }
+  ],
+  "measured": {
+    "afterDispatchMs": 250,
+    "pending": true,
+    "atDispatch": {
+      "threads": 1,
+      "setupSockets": 5,
+      "activeSockets": 0,
+      "topologyTCP": 3,
+      "gatewayTCP": 2,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 9,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 5,
+      "active": 1,
+      "dispatches": 1
+    },
+    "job": {
+      "threads": 1,
+      "setupSockets": 0,
+      "activeSockets": 0,
+      "topologyTCP": 0,
+      "gatewayTCP": 0,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 0,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 0,
+      "active": 0,
+      "dispatches": 0
+    }
+  },
+  "launches": 2,
+  "posts": 2,
+  "external": 0,
+  "unexpected": 0,
+  "errors": 0,
+  "route": {
+    "setupMs": 10779,
+    "calls": [
+      {
+        "method": "eth_chainId",
+        "ms": 10516,
+        "ok": true
+      },
+      {
+        "method": "eth_getTransactionDataAndReceipt",
+        "ms": 981,
+        "ok": true
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "ms": 1004,
+        "ok": true
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "ms": 3267,
+        "ok": true
+      },
+      {
+        "method": "eth_getCode",
+        "ms": 844,
+        "ok": true
+      },
+      {
+        "method": "eth_getCode",
+        "ms": 3914,
+        "ok": true
+      },
+      {
+        "method": "eth_getCode",
+        "ms": 1402,
+        "ok": true
+      },
+      {
+        "method": "eth_call",
+        "ms": 3683,
+        "ok": true
+      }
+    ],
+    "elapsedMs": 33199,
+    "completedAt": 1798057414563,
+    "observer": {
+      "threads": 1,
+      "setupSockets": 5,
+      "activeSockets": 0,
+      "topologyTCP": 3,
+      "gatewayTCP": 2,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 9,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 5,
+      "active": 1,
+      "dispatches": 8,
+      "setupMs": 10779,
+      "requests": 8,
+      "state": "ready"
+    },
+    "jobObserver": {
+      "threads": 1,
+      "setupSockets": 0,
+      "activeSockets": 0,
+      "topologyTCP": 0,
+      "gatewayTCP": 0,
+      "otherTCP": 0,
+      "protectedTCP": 0,
+      "protectedDNS": 0,
+      "udp": 0,
+      "undiciRequests": 0,
+      "httpRequests": 0,
+      "blocked": 0,
+      "protectedHTTP": 0,
+      "loopbackSockets": 0,
+      "lookups": 0,
+      "active": 0,
+      "dispatches": 0
+    }
+  },
+  "downloadVerified": true,
+  "completed": true,
+  "reopened": true,
+  "passed": true
+}
