@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, FileUp, Trash2, ShieldCheck, X } from 'lucide-re
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { type Approved, compare, LIMIT, parseCSV, proposal, ReviewError, type Row } from '../core/index.ts'
+import { wallet } from '../core/common.ts'
 import archive from '../fixtures/A.json'
 import { ApprovalPreview } from './ApprovalPreview.tsx'
 import { request } from './api.ts'
@@ -26,6 +27,13 @@ type Result = Awaited<ReturnType<typeof request>> & {
   bound?: string
 }
 type Pre = { rows: Row[]; binding: string }
+const correction = {
+  hash: 'Edit transaction hash',
+  payer: 'Edit expected payer',
+  json: 'Edit unsigned proposal',
+  csv: 'Edit approval list',
+}
+type InputField = keyof typeof correction
 const randomId = () => String(crypto.randomUUID())
 const sample = archive.txData
 const practiceBinding = proposal(examples['proposal.json'], sample.from).binding
@@ -116,7 +124,7 @@ function FileField({
   type: 'csv' | 'json'
   change: (text: string) => void
   value: string
-  fail: (msg: string) => void
+  fail: (field: 'csv' | 'json', msg: string) => void
   approvals?: Approved[]
   invalid?: boolean
 }) {
@@ -162,7 +170,7 @@ function FileField({
                 if (!file) return
                 const s = ++seq.current
                 change('')
-                if (file.size > LIMIT) return fail('Use a UTF-8 file up to 128 KiB.')
+                if (file.size > LIMIT) return fail(type, 'Choose a UTF-8 file up to 128 KiB.')
                 try {
                   const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
                     await file.arrayBuffer(),
@@ -172,7 +180,7 @@ function FileField({
                     change(raw)
                   }
                 } catch {
-                  if (seq.current === s) fail('Cannot read this file. Use UTF-8 text.')
+                  if (seq.current === s) fail(type, 'Cannot read this file. Use UTF-8 text.')
                 }
               }}
             />
@@ -187,6 +195,7 @@ function FileField({
         hidden={preview}
         data-mode={mode}
         aria-invalid={invalid || undefined}
+        aria-errormessage={invalid ? 'input-error' : undefined}
         aria-describedby={type === 'csv' && !approvals ? 'csv-hint' : undefined}
         spellCheck={false}
         autoCorrect="off"
@@ -264,12 +273,16 @@ export function Local({
   const [elapsed, setElapsed] = useState(0)
   const started = useRef(0)
   const [error, setError] = useState<ReviewError>()
+  const [editField, setEditField] = useState<InputField>()
   const [compared, setCompared] = useState<Pre>()
   const [result, setResult] = useState<Result>()
   const [saving, setSaving] = useState(false)
   const controller = useRef<AbortController | undefined>(undefined)
   const inFlight = !!progress
   const responseArea = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (bound) window.scrollTo(0, 0)
+  }, [bound])
   useEffect(() => {
     if (result || saved) window.scrollTo(0, 0)
     else if (error || compared || inFlight) responseArea.current?.scrollIntoView({ block: 'nearest' })
@@ -324,6 +337,7 @@ export function Local({
     controller.current?.abort()
     setProgress('')
     setError(undefined)
+    setEditField(undefined)
     setResult(undefined)
     setCompared(undefined)
     setSaved(undefined)
@@ -341,7 +355,8 @@ export function Local({
     if (record?.hash) setSaved(record)
     setDrawer(false)
   }
-  function fileFail(msg: string) {
+  function fileFail(field: 'json' | 'csv', msg: string) {
+    setEditField(field)
     setError(new ReviewError('Hold for review', msg))
   }
   function fill() {
@@ -363,18 +378,29 @@ export function Local({
     clear()
     const ctrl = new AbortController()
     controller.current = ctrl
+    // Keep the correction tied to the failing input, even when several are blank.
+    let field: InputField | undefined = pre ? 'payer' : 'hash'
     try {
-      const approved = parseCSV(csv)
       if (pre) {
-        const call = proposal(json, payer)
-        setCompared({ rows: compare(approved, call.payouts), binding: call.binding })
-        return
-      }
-      if (!/^0x[a-fA-F0-9]{64}$/.test(hash))
+        wallet(payer, 'Expected payer')
+        field = 'json'
+        if (!json.trim())
+          throw new ReviewError('Hold for review', 'Paste the unsigned proposal or choose its JSON file.')
+      } else if (!/^0x[a-fA-F0-9]{64}$/.test(hash))
         throw new ReviewError(
           'Unconfirmed',
           'Use the full transaction hash beginning with 0x and 64 hex digits.',
         )
+      const call = pre ? proposal(json, payer) : undefined
+      field = 'csv'
+      if (!csv.trim())
+        throw new ReviewError('Hold for review', 'Paste the approved list or choose its CSV file.')
+      const approved = parseCSV(csv)
+      if (call) {
+        setCompared({ rows: compare(approved, call.payouts), binding: call.binding })
+        return
+      }
+      field = undefined
       started.current = performance.now()
       setElapsed(0)
       setProgress('Connecting to Nym')
@@ -405,12 +431,14 @@ export function Local({
         throw new ReviewError('Unconfirmed', 'The finalized head is stale. Run a fresh check.')
       setResult({ ...response, rows, hold, expires, bound: bound?.binding })
     } catch (e) {
-      if (!ctrl.signal.aborted)
+      if (!ctrl.signal.aborted) {
+        setEditField(field)
         setError(
           e instanceof ReviewError
             ? e
             : new ReviewError('Unconfirmed', 'The check was interrupted. No direct retry was made.'),
         )
+      }
     } finally {
       if (!ctrl.signal.aborted) setProgress('')
     }
@@ -423,6 +451,8 @@ export function Local({
         clear()
         setBound(record)
         setView('after')
+        // A hash entered before switching to the proposal may be unrelated.
+        setHash('')
         setJSON('')
         setPayer('')
       } else if (result && !result.hold) {
@@ -449,10 +479,13 @@ export function Local({
   }
   const mismatches = compared?.rows.some((r) => r.outcome !== 'match')
   const practice = hash.toLowerCase() === sample.hash
-  const invalidCSV = error && !approvals
-  const invalidHash = error && !pre && !/^0x[a-fA-F0-9]{64}$/.test(hash)
-  const editField = invalidCSV ? 'csv' : invalidHash ? 'hash' : undefined
-  function editInvalid(field: 'csv' | 'hash') {
+  const submitLabel = pre ? 'Compare locally' : error ? 'Retry through Nym' : 'Verify through Nym'
+  const submit = (
+    <button type="button" className="primary" disabled={saving} onClick={run}>
+      {submitLabel} <ArrowRight />
+    </button>
+  )
+  function editInvalid(field: InputField) {
     const target = document.getElementById(field)
     if (!(target instanceof HTMLTextAreaElement)) return
     target.focus()
@@ -468,7 +501,7 @@ export function Local({
     <Verdict
       tone={error.status === 'Hold for review' ? 'hold' : 'pending'}
       title={error.status}
-      description={error.message}
+      description={<span id="input-error">{error.message}</span>}
     />
   )
   return (
@@ -497,7 +530,7 @@ export function Local({
           <div>
             <Verdict
               title="Finalized and reconciled"
-              description="This is a historical decision. No live check is running."
+              description="This decision is saved in this browser. No live check is running."
             />
           </div>
           <dl className="receipt-details" key={saved.id}>
@@ -537,6 +570,11 @@ export function Local({
               <ArrowLeft />
               Edit inputs
             </button>
+            {result.hold === denyReuse && (
+              <button type="button" onClick={() => setDrawer(true)}>
+                View history <ArrowRight />
+              </button>
+            )}
             {!result.hold && (
               <button type="button" className="primary" disabled={saving || !storeOK} onClick={save}>
                 {saving ? 'Saving…' : 'Complete review'} <CheckIcon />
@@ -615,6 +653,8 @@ export function Local({
                     className="identifier"
                     key="payer"
                     id="payer"
+                    aria-invalid={editField === 'payer' || undefined}
+                    aria-errormessage={editField === 'payer' ? 'input-error' : undefined}
                     rows={1}
                     autoCapitalize="off"
                     autoCorrect="off"
@@ -629,6 +669,7 @@ export function Local({
                   />
                   <FileField
                     type="json"
+                    invalid={editField === 'json'}
                     name="Unsigned proposal"
                     value={json}
                     fail={fileFail}
@@ -639,23 +680,36 @@ export function Local({
                   />
                 </>
               ) : (
-                <textarea
-                  className="identifier"
-                  key="hash"
-                  id="hash"
-                  aria-invalid={editField === 'hash' || undefined}
-                  rows={1}
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  value={hash}
-                  onChange={(e) => {
-                    clear()
-                    setHash(e.target.value)
-                  }}
-                  placeholder="0x…  Paste the transaction hash"
-                  spellCheck={false}
-                  autoComplete="off"
-                />
+                <>
+                  {bound && (
+                    <p className="proposal-hint" id="proposal-hint">
+                      {bound.practice
+                        ? 'Use the public hash from example A to check this practice proposal.'
+                        : csv
+                          ? 'After payment, paste the transaction hash to check it against this proposal.'
+                          : 'Paste the transaction hash and reattach the approved CSV. Only the proposal fingerprint was saved.'}
+                    </p>
+                  )}
+                  <textarea
+                    className="identifier"
+                    key="hash"
+                    id="hash"
+                    aria-describedby={bound ? 'proposal-hint' : undefined}
+                    aria-invalid={editField === 'hash' || undefined}
+                    aria-errormessage={editField === 'hash' ? 'input-error' : undefined}
+                    rows={1}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    value={hash}
+                    onChange={(e) => {
+                      clear()
+                      setHash(e.target.value)
+                    }}
+                    placeholder="0x…  Paste the transaction hash"
+                    spellCheck={false}
+                    autoComplete="off"
+                  />
+                </>
               )}
               <FileField
                 key={listVersion}
@@ -671,17 +725,21 @@ export function Local({
                 }}
               />
               <ListSummary rows={approvals} />
-              <div className="intake-submit">
-                {(pre ? json === examples['proposal.json'] : practice) && (
-                  <p className="practice">Example A uses a separate practice history.</p>
-                )}
-                {!editField && !inFlight && !compared && (
-                  <button type="button" className="primary" onClick={run}>
-                    {pre ? 'Compare locally' : error ? 'Retry through Nym' : 'Verify through Nym'}{' '}
-                    <ArrowRight />
-                  </button>
-                )}
-              </div>
+              {!error && !inFlight && !compared && (
+                <div className="intake-submit">
+                  <p className="practice">
+                    <span>USDT via Disperse on BNB Smart Chain. </span>
+                    {pre
+                      ? json === examples['proposal.json']
+                        ? 'Example A uses a separate practice history.'
+                        : 'Both files stay in this tab.'
+                      : practice
+                        ? 'Example A runs a live check. Practice history stays separate.'
+                        : 'Only the public hash goes to the local agent.'}
+                  </p>
+                  {submit}
+                </div>
+              )}
             </fieldset>
             <div className="response" ref={responseArea} data-compared={compared ? true : undefined}>
               {inFlight && (
@@ -696,9 +754,10 @@ export function Local({
                 </div>
               )}
               {fail}
+              {error && !editField && submit}
               {editField && (
                 <button type="button" className="text correct-input" onClick={() => editInvalid(editField)}>
-                  {editField === 'hash' ? 'Edit transaction hash' : 'Edit approval list'} <ArrowRight />
+                  {correction[editField]} <ArrowRight />
                 </button>
               )}
               {compared && (
@@ -728,21 +787,20 @@ export function Local({
               <p>
                 {pre
                   ? 'The approval list and unsigned transaction stay in this tab. Closeout never connects to a wallet or signs a transaction.'
-                  : 'Your approval list stays in this tab. The local agent looks up the public transaction hash through Nym. Connecting can take over 20 seconds.'}
+                  : 'Your approval list stays in this tab. The agent checks the transaction through Nym. Connecting can take over 20 seconds.'}
               </p>
               <p>
                 {pre
                   ? 'Save the proposal fingerprint to check the executed call later. Gas terms may change.'
                   : bound
-                    ? 'This review requires a match to your saved proposal.'
+                    ? 'Closeout checks both the saved proposal and the approved list.'
                     : 'To check a saved proposal, open it in Local history.'}
               </p>
             </section>
             <div className="intake-scope">
               <h3>Review limits</h3>
               <p>
-                Only USDT on BNB Smart Chain is supported. Missing evidence is a reason to recheck the
-                transaction, never to pay again.
+                Missing evidence does not mean payment failed. Recheck the transaction and avoid paying twice.
               </p>
               <p>History protects only this browser profile. Private windows can lose it when closed.</p>
               <button className="text" type="button" onClick={guide}>

@@ -66,9 +66,9 @@ function SessionRecord() {
       const width = element.clientWidth
       // The enclosing native dialog may still be closed on the first layout.
       if (!width) return
-      setColumns(
-        width >= 465 ? data.sessions.length : Math.min(5, Math.max(1, Math.floor((width - 62) / 44))),
-      )
+      const available = Math.max(1, Math.floor((width - 62) / 44))
+      const singleRow = available >= data.sessions.length
+      setColumns(singleRow ? data.sessions.length : Math.min(5, available))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -79,27 +79,23 @@ function SessionRecord() {
   const groups = Array.from({ length: Math.ceil(data.sessions.length / columns) }, (_, i) =>
     data.sessions.slice(i * columns, (i + 1) * columns),
   )
-  const traced = compact ? selected : hovered
+  const traced = selected ?? hovered
   const active = data.sessions.find((s) => s.index === selected)
   const toggle = (index: number) => select((current) => (current === index ? undefined : index))
   const heading = (group: Session[]) => (
     <tr className="nr-session-head">
       <th scope="col">Session</th>
       {group.map((s) => (
-        <th scope="col" id={'nr-session-' + s.index} key={s.index}>
-          {compact ? (
-            <button
-              type="button"
-              className="nr-trace"
-              aria-label={'Trace session ' + twoDigits(s.index)}
-              aria-pressed={selected === s.index}
-              onClick={() => toggle(s.index)}
-            >
-              {twoDigits(s.index)}
-            </button>
-          ) : (
-            twoDigits(s.index)
-          )}
+        <th scope="col" data-session={s.index} id={'nr-session-' + s.index} key={s.index}>
+          <button
+            type="button"
+            className="nr-trace"
+            aria-label={'Trace session ' + twoDigits(s.index)}
+            aria-pressed={selected === s.index}
+            onClick={() => toggle(s.index)}
+          >
+            {twoDigits(s.index)}
+          </button>
         </th>
       ))}
     </tr>
@@ -118,13 +114,18 @@ function SessionRecord() {
         {data.setup.success} tunnels opened. Median setup took{' '}
         <span>{(data.setup.medianMs / 1000).toFixed(2)} seconds.</span>
       </p>
+      <p className="nr-scope">
+        We checked one public payment through Nym on one device. This recording can’t verify your current
+        route.
+      </p>
       <table
         className={compact ? 'nr-stages nr-touch' : 'nr-stages'}
         aria-label="Nym benchmark outcomes by session"
         onPointerOver={(event) => {
-          if (compact || event.pointerType === 'touch') return
-          const cell = event.target instanceof Element ? event.target.closest('td, th') : null
-          if (cell instanceof HTMLTableCellElement) setHovered(data.sessions[cell.cellIndex - 1]?.index)
+          if (event.pointerType === 'touch') return
+          const cell =
+            event.target instanceof Element ? event.target.closest<HTMLElement>('[data-session]') : null
+          setHovered(cell ? Number(cell.dataset.session) : undefined)
         }}
         onPointerLeave={() => setHovered(undefined)}
       >
@@ -149,8 +150,9 @@ function SessionRecord() {
                   return (
                     <td
                       key={s.index}
+                      data-session={s.index}
                       headers={`nr-session-${s.index} nr-stage-${batch}-${i}`}
-                      data-selected={compact && selected === s.index ? 'true' : undefined}
+                      data-selected={compact && traced === s.index ? 'true' : undefined}
                       className={join ? 'nr-link' : undefined}
                     >
                       <span className="sr">{outcome}</span>
@@ -163,7 +165,7 @@ function SessionRecord() {
           </tbody>
         ))}
       </table>
-      {compact && (
+      <div className="nr-caption">
         <p className="nr-timing" role="status">
           {active ? (
             <>
@@ -175,14 +177,14 @@ function SessionRecord() {
             'Select a session to see its setup time.'
           )}
         </p>
-      )}
-      <div className="nr-key" aria-hidden="true">
-        {['Passed', 'Failed', 'Not run'].map((label) => (
-          <span key={label}>
-            <span className="nr-mark" data-outcome={label} />
-            {label}
-          </span>
-        ))}
+        <div className="nr-key" aria-hidden="true">
+          {['Passed', 'Failed', 'Not run'].map((label) => (
+            <span key={label}>
+              <span className="nr-mark" data-outcome={label} />
+              {label}
+            </span>
+          ))}
+        </div>
       </div>
       {incomplete.length > 0 && (
         <ul className="nr-exceptions" aria-label="Incomplete sessions">
@@ -190,28 +192,18 @@ function SessionRecord() {
             <li
               key={s.index}
               className={traced === s.index ? 'traced' : undefined}
-              onPointerEnter={() => {
-                if (!compact) setHovered(s.index)
+              onPointerEnter={(event) => {
+                if (event.pointerType !== 'touch') setHovered(s.index)
               }}
               onPointerLeave={() => setHovered(undefined)}
             >
-              {compact ? (
-                <button type="button" aria-pressed={selected === s.index} onClick={() => toggle(s.index)}>
-                  <span>
-                    <span className="sr">Session </span>
-                    {twoDigits(s.index)}
-                  </span>
-                  {issue(s)}
-                </button>
-              ) : (
-                <>
-                  <span>
-                    <span className="sr">Session </span>
-                    {twoDigits(s.index)}
-                  </span>
-                  {issue(s)}
-                </>
-              )}
+              <button type="button" aria-pressed={selected === s.index} onClick={() => toggle(s.index)}>
+                <span>
+                  <span className="sr">Session </span>
+                  {twoDigits(s.index)}
+                </span>
+                {issue(s)}
+              </button>
             </li>
           ))}
         </ul>
@@ -340,8 +332,8 @@ export function Report() {
         </dl>
       </details>
       <p className="nr-note">
-        This recording covers one device. It cannot verify your current route. Nym’s directory and entry
-        connections are direct. The RPC provider sees the public query and its timing.
+        Nym’s directory and entry connections are direct. The RPC provider sees the public query and its
+        timing.
       </p>
       <div className="nr-download">
         <button

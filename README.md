@@ -10,14 +10,14 @@ A read-only contractor payout review for the BNB Privacy Hackathon, Nym track. C
 
 ## Try it in a minute
 
-Open the supplied standalone **Closeout.html** in a modern browser, including offline. From source, `npm run build` creates `release/Closeout.html` and a static site under `dist/`. No installation is needed by a recipient of the HTML file.
+Open the supplied standalone **Closeout.html** in a modern browser, including offline. [**Review guide**](docs/screens/guide.png) walks through the sample and offers practice files. [**How to run live**](docs/screens/setup.png) shows how to start the local agent from the source package. From source, `npm run build` creates `release/Closeout.html` and a static site under `dist/`. No installation is needed by a recipient of the HTML file.
 
 1. The recorded statement shows 380 USDT and four matched recipients. Its approval list is illustrative. The original payer's records are unknown.
 2. Choose **Change one recipient**. The total stays at 380. Inspect P002 to see which digits of the expected wallet differ and where 50 tokens went.
 3. **Restore list**, then **Swap two amounts**. The total stays at 380. The two highlighted rows show P001 paid 70 USDT over the new approval and P002 paid 70 USDT short. Neither action changes the public transaction.
 4. **View evidence** separates funding log 215, allowance update 216 and payments 217–220. **Nym routing report** shows measured results from a separate Windows run. A recording is never a fresh verification.
 
-Choose **Exceptions** to isolate discrepancies. Press **Ctrl + /** to search by reference or full wallet address. In a recipient view, the left and right arrow keys follow the filtered list. Expand **Amounts in base units** for the exact values. Totals and exported CSV files include the full list. Keep exports private.
+Choose **Exceptions** to isolate discrepancies. Press **Ctrl + /** to search by reference or full wallet address. In a recipient view, the left and right arrow keys follow the filtered list. Expand **Amounts in base units** for the exact values. A count above filtered results shows how many recipients are visible. Totals and exported CSV files include the full list. Keep exports private.
 
 On a phone, tap the magnifying glass to search. Open a [recipient](docs/screens/phone-wallet.png) and use **Previous** and **Next**, or swipe sideways across the explanation. Addresses remain selectable. Open the menu for the [routing report](docs/screens/phone-route.png) and tap a session number to see its recorded setup time. The standalone page uses the recorded example. Live reviews require the local agent on the device running the browser.
 
@@ -25,7 +25,7 @@ On a phone, tap the magnifying glass to search. Open a [recipient](docs/screens/
 
 ## Run the real agent on Windows
 
-In **Start local review**, load an example or select a CSV to see each reference, wallet and amount before requesting evidence. Use **Edit CSV** to make corrections and **Preview** to check the revised total. When validation identifies an invalid CSV row, **Edit approval list** selects it for correction. If a transaction hash is malformed, **Edit transaction hash** returns you to that field. Neither correction requires a network request.
+In **Start local review**, load an example or select a CSV to see each reference, wallet and amount before requesting evidence. Use **Edit CSV** to make corrections and **Preview** to check the revised total. When validation identifies an invalid CSV row, **Edit approval list** selects it for correction. If a transaction hash is malformed, **Edit transaction hash** returns you to that field. Field corrections are local. When checking an unsigned proposal, the form validates the expected payer, proposal and approval list in that order.
 
 Use 64-bit Node 24.x, at least 24.2, with npm. Tested on Windows with Node 24.24.0 and npm 11.6.2. In PowerShell, from the source folder, run
 
@@ -42,7 +42,7 @@ npm.cmd start
 
 Open [the loopback agent](http://127.0.0.1:43156). Keep that exact origin and browser profile for local history. Stop with Ctrl+C. Use **Start local review** → **Load example A** → **Verify through Nym**. Setup and eight reads can take tens of seconds. The service supports other valid public hashes in scope. Replace the sample list with independently approved details when checking real payments.
 
-For a pre-sign review, select **Before signing**, supply the expected payer separately, the unsigned envelope and the CSV. Compare locally and choose **Save for payment review**. Continue in that review or reopen it from **Local history**. Paste the public hash after execution. A new review without a saved proposal is explicitly marked unverified for that step. Matching does not certify signing safety. See [file rules and examples](docs/accounting.md).
+For a pre-sign review, select **Before signing**, supply the expected payer separately, the unsigned envelope and the CSV. Compare locally and choose **Save for payment review**. Continue in that review or reopen it from **Local history**. Saving the proposal clears any earlier hash. Paste the public hash after execution. A new review without a saved proposal is explicitly marked unverified for that step. Matching does not certify signing safety. See [file rules and examples](docs/accounting.md).
 
 ### Reproduce from a terminal
 

@@ -19,7 +19,15 @@ export function download(name: string, text: string) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
-export function CopyValue({ value, name = 'address' }: { value: string; name?: string }) {
+export function CopyValue({
+  value,
+  name = 'address',
+  onResult,
+}: {
+  value: string
+  name?: string
+  onResult?: (copied: boolean, trigger: HTMLButtonElement) => void
+}) {
   const [state, set] = useState('')
   const timer = useRef<number>(undefined)
   const requestId = useRef(0)
@@ -36,7 +44,9 @@ export function CopyValue({ value, name = 'address' }: { value: string; name?: s
       type="button"
       aria-label={state || 'Copy ' + name}
       title={state ? undefined : 'Copy ' + name}
-      onClick={async () => {
+      onClick={async (event) => {
+        const trigger = event.currentTarget
+        const source = trigger.previousElementSibling
         const id = ++requestId.current
         window.clearTimeout(timer.current)
         set('')
@@ -47,6 +57,14 @@ export function CopyValue({ value, name = 'address' }: { value: string; name?: s
           message = 'Select and copy manually'
         }
         if (requestId.current !== id) return
+        if (onResult) onResult(message === 'Copied', trigger)
+        else if (message !== 'Copied' && source && source.textContent === value) {
+          const range = document.createRange()
+          range.selectNodeContents(source)
+          const selection = window.getSelection()
+          selection?.removeAllRanges()
+          selection?.addRange(range)
+        }
         set(message)
         timer.current = window.setTimeout(() => set(''), 1800)
       }}
@@ -257,9 +275,58 @@ export function Drawer({
     </dialog>
   )
 }
+const agentAddress = 'http://127.0.0.1:43156'
+
+export function Setup() {
+  const commands = 'npm ci\nnpm start'
+  return (
+    <div className="guide setup">
+      <p className="intro">
+        The recorded example works offline. To check a payment through Nym, run Closeout on the same computer
+        as your browser.
+      </p>
+      <ol className="setup-steps">
+        <li>
+          <h3>Open the source folder</h3>
+          <p>
+            Extract <code>Closeout-source.zip</code> and open the <code>closeout</code> folder that contains{' '}
+            <code>package.json</code>. You’ll need Node.js 24.2 or later in the 24.x series, with npm.
+          </p>
+        </li>
+        <li>
+          <h3>Start the local agent</h3>
+          <p>
+            In a terminal in that folder, run both commands. The first installs the dependencies. Leave the
+            terminal open while you review.
+          </p>
+          <div className="commands">
+            <pre>{commands}</pre>
+            <CopyValue value={commands} name="setup commands" />
+          </div>
+        </li>
+        <li>
+          <h3>Open the local address</h3>
+          <div className="codebox">
+            <code>{agentAddress}</code>
+            <CopyValue value={agentAddress} name="local address" />
+          </div>
+          <p>
+            Choose <b>Start local review</b>. Enter a BNB Smart Chain transaction hash and attach the approved
+            CSV. To try the public payment first, choose <b>Load example A</b>.
+          </p>
+        </li>
+      </ol>
+      <p className="setup-note">
+        <b>Verify through Nym</b> starts a live lookup. Only the public hash goes to the agent. Your approval
+        list stays in this tab.
+      </p>
+    </div>
+  )
+}
+
 export function Guide({ start }: { start?: () => void }) {
   const files = [
-    ['approved.csv', 'Original approvals'],
+    ['approved.csv', 'Sample approvals'],
     ['changed.csv', 'One wallet changed'],
     ['swapped.csv', 'Two amounts swapped'],
     ['invalid.csv', 'Invalid rows'],
@@ -267,39 +334,40 @@ export function Guide({ start }: { start?: () => void }) {
   ]
   return (
     <div className="guide">
-      <h3 className="opening">
-        The payment succeeded.
-        <br />
-        Did the right people get paid?
-      </h3>
+      <h3 className="opening">Compare a payment with its approvals</h3>
       <p>
-        Compare recipients and amounts with the list you approved. Closeout is read-only. It can’t sign
-        transactions or send funds.
+        Closeout checks each wallet and USDT amount in a Disperse payout on BNB Smart Chain. It can’t sign
+        transactions or move funds.
       </p>
       <section>
-        <h3>{local ? 'Review your own payment' : 'Run a live review'}</h3>
+        <h3>Try the recorded example</h3>
+        <p>
+          The public transaction paid four wallets. We reconstructed the sample approval list from those
+          transfers. The payer’s original approvals are unknown.
+        </p>
+        <p>
+          Choose <b>Change one recipient</b> and open <b>P002</b> to see which wallet digits differ. Then
+          choose <b>Swap two amounts</b>. Both examples still total 380 USDT.
+        </p>
+        <p>
+          Open <b>View evidence</b> to see how the transfers were counted. Changing the list only changes the
+          comparison in this tab.
+        </p>
+      </section>
+      <section>
+        <h3>Review your own payment</h3>
         {!local && (
-          <>
-            <p>
-              The recorded example works offline. For a fresh check, run these commands in the Closeout source
-              folder with Node 24.24 and npm installed.
-            </p>
-            <div className="commands">
-              <pre>{'npm ci\nnpm start'}</pre>
-              <CopyValue value={'npm ci\nnpm start'} name="setup commands" />
-            </div>
-            <p>
-              Open <code>http://127.0.0.1:43156</code> and select{' '}
-              <b className="review-instruction">
-                <span>Start </span>local review
-              </b>
-              .
-            </p>
-          </>
+          <p>
+            Use <b>How to run live</b> to start the local agent on your computer.
+          </p>
         )}
         <p>
-          Enter a BNB Smart Chain transaction hash and load your approved CSV. For a proposal, choose{' '}
-          <b>Before signing</b> and load the unsigned transaction instead.
+          <b>After execution</b>, enter the public transaction hash and add the CSV that was approved before
+          payment. Choose <b>Verify through Nym</b> for a fresh check.
+        </p>
+        <p>
+          <b>Before signing</b>, enter the expected payer, the unsigned transaction and the CSV. Save a
+          matching proposal to check it against the payment later.
         </p>
         <details className="fold">
           <summary>Approval file format</summary>
@@ -319,10 +387,7 @@ export function Guide({ start }: { start?: () => void }) {
       </section>
       <section>
         <h3>Practice files</h3>
-        <p>
-          The original approvals and proposal are unknown. These practice files were reconstructed from the
-          public transaction.
-        </p>
+        <p>Download a sample list or an unsigned proposal reconstructed from the public payment.</p>
         <div className="stack">
           {files.map(([file, label]) => (
             <button key={file} type="button" onClick={() => download(file, examples[file])}>
@@ -355,7 +420,9 @@ export function Guide({ start }: { start?: () => void }) {
             that provider for canonical history and finality.
           </p>
         </details>
-        <p>If evidence is unavailable, check again through Nym before deciding whether to pay.</p>
+        <p>
+          If a check is unconfirmed, retry through Nym. Missing evidence does not mean the payment failed.
+        </p>
       </section>
     </div>
   )

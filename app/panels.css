@@ -181,6 +181,58 @@ summary {
 .guide .primary {
   margin: 8px 0 0;
 }
+.guide .intro {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.setup-steps {
+  margin: 20px 0;
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+.setup-steps li {
+  position: relative;
+  padding: 18px 0 2px 37px;
+  counter-increment: step;
+  border-top: 1px solid var(--line);
+}
+.setup-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  top: 21px;
+  left: 0;
+  font: 400 13px / 1.4 var(--mono);
+  color: var(--low);
+}
+.setup-steps h3 {
+  margin: 0 0 8px;
+  color: var(--pine);
+  font: 500 23px / 1.15 var(--display);
+}
+.setup-steps .codebox code {
+  font-size: 13px;
+  word-break: normal;
+}
+.setup-note {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 390px) {
+  .setup-steps li {
+    padding-left: 0;
+  }
+  .setup-steps h3 {
+    margin-left: 28px;
+    font-size: 21px;
+  }
+  .setup-steps li::before {
+    font-size: 12px;
+  }
+  .drawer-body .setup-steps .codebox code {
+    font-size: 13px;
+  }
+}
 .guide .commands {
   display: flex;
   align-items: center;

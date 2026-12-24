@@ -125,7 +125,7 @@
 }
 
 /* Reserve an entire line for exact amounts if any entry outgrows a phone column. */
-@container approvals (max-width: 520px) {
+@container approvals (min-width: 0px) {
   .approval-preview table[data-wide],
   .approval-preview [data-wide] :is(thead, tbody) {
     display: block;

@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ChevronRight, ArrowLeft, ArrowUpRight, Menu, Plus } from 'lucide-react'
 import f from '../fixtures/A.json'
 import { compare, parseCSV, verify } from '../core/index.ts'
-import { Drawer, examples, Guide } from './common.tsx'
+import { Drawer, examples, Guide, Setup } from './common.tsx'
 import { Statement } from './Statement.tsx'
 import { Report } from './Report.tsx'
 import { Local } from './Local.tsx'
@@ -32,7 +32,7 @@ function Brand() {
 function App() {
   const [review, setReview] = useState(false)
   const [scenario, change] = useState<'approved' | 'changed' | 'swapped'>('approved')
-  const [panel, setPanel] = useState<'guide' | 'report' | 'menu' | null>(null)
+  const [panel, setPanel] = useState<'guide' | 'report' | 'menu' | 'setup' | null>(null)
   const [drawer, setDrawer] = useState(false)
   const [busy, setBusy] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
@@ -108,7 +108,13 @@ function App() {
               </span>
             </button>
           ) : (
-            <button type="button" className="primary" aria-label="How to run live" onClick={open}>
+            <button
+              type="button"
+              className="primary"
+              aria-label="How to run live"
+              aria-haspopup="dialog"
+              onClick={() => setPanel('setup')}
+            >
               <span>How to run live</span>
               <ArrowUpRight />
             </button>
@@ -139,6 +145,11 @@ function App() {
       {panel === 'menu' && (
         <Drawer kind="menu" key="menu" title="Navigation" close={close}>
           {navigation}
+        </Drawer>
+      )}
+      {panel === 'setup' && (
+        <Drawer key="setup" title="Run a live review" close={close}>
+          <Setup />
         </Drawer>
       )}
       {panel === 'guide' && (

@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-24T15:36:47.855Z",
+  "started": "2026-12-24T21:38:01.226Z",
   "node": "v24.24.0",
   "platform": "win32",
   "release": "10.0.26300",
@@ -9,42 +9,42 @@
     {
       "command": "npm run lint",
       "status": 0,
-      "ms": 661
+      "ms": 2431
     },
     {
       "command": "npm run typecheck",
       "status": 0,
-      "ms": 6341
+      "ms": 8337
     },
     {
       "command": "npm test",
       "status": 0,
-      "ms": 3855,
+      "ms": 3915,
       "passed": 88
     },
     {
       "command": "npm run offline",
       "status": 0,
-      "ms": 1798
+      "ms": 2235
     },
     {
       "command": "npm run samples",
       "status": 0,
-      "ms": 2221
+      "ms": 1707
     },
     {
       "command": "npm run build",
       "status": 0,
-      "ms": 2885
+      "ms": 2659
     },
     {
       "command": "npm run e2e -- --reporter=list",
       "status": 0,
-      "ms": 107103,
-      "passed": 42
+      "ms": 113463,
+      "passed": 48
     }
   ],
-  "finished": "2026-12-24T15:38:52.734Z",
+  "finished": "2026-12-24T21:40:16.002Z",
   "identicalStandalone": true,
   "localBrowserServer": "Reused current production server on 43156. Static preview launched from clean build on 43157."
 }

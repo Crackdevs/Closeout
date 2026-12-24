@@ -128,9 +128,20 @@ dialog {
     margin-left: -29px;
   }
   .funding {
-    font-size: clamp(12px, 3.6vw, 14px);
-    column-gap: clamp(10px, 4vw, 22px);
+    font-size: clamp(12px, 3.4vw, 14px);
   }
+  .manual-copy textarea {
+    font-size: 16px;
+    min-height: calc(3lh + 18px);
+  }
+  .filter-result {
+    font-size: 12.5px;
+  }
+  .tx .tooltip {
+    left: -72px;
+    transform: none;
+  }
+
   .funding[data-precise] {
     display: grid;
     overflow-wrap: anywhere;
@@ -319,6 +330,40 @@ dialog {
     margin-bottom: 8px;
   }
 }
+@media (max-width: 980px) {
+  .funding:not([data-precise]) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, auto));
+    justify-content: space-between;
+    gap: 4px 6px;
+    margin-block: 12px 3px;
+  }
+  .funding:not([data-precise]) b {
+    display: block;
+    margin: 1px 0 0;
+    font-weight: 570;
+    color: var(--ink);
+  }
+}
+@media (max-width: 845px) {
+  .editbar {
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 4px 4px;
+  }
+  .editbar .list-name {
+    display: block;
+    padding: 0;
+  }
+  .editbar .list-name span {
+    display: none;
+  }
+  .editbar .list-name em {
+    margin: 0;
+    text-align: center;
+    font-size: 12.5px;
+  }
+}
 @media (max-width: 350px) {
   .top .primary .lucide-arrow-up-right {
     display: none;
@@ -357,6 +402,14 @@ dialog {
   }
 }
 @media (min-width: 550px) and (max-width: 599px) and (max-height: 450px) {
+  .inspection:has([data-precise]) .fold .ledger-data {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 8px 14px;
+    margin-bottom: 12px;
+  }
+  .inspection:has([data-precise]) .fold dd {
+    margin-bottom: 0;
+  }
   .wallet-pair:not([data-precise]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -395,8 +448,7 @@ dialog {
   }
 }
 
-/* A normal tablet statement stays tabular. Use the phone comparison layout
-   for long references and high-precision amounts that need the full line. */
+/* Give long references and exact amounts a full line on every screen. */
 @media (max-width: 599px) {
   .roster {
     container: stacked-ledger / inline-size;
@@ -407,7 +459,7 @@ dialog {
     container: stacked-ledger / inline-size;
   }
 }
-@container stacked-ledger (max-width: 940px) {
+@container stacked-ledger (min-width: 0px) {
   .roster table,
   .roster tbody,
   .roster tfoot {

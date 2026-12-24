@@ -1,0 +1,407 @@
+{
+  "scope": "First-visit and interaction audit. This checks the interface offline with the production standalone file and local-agent UI assets. It contains no new measurements of the network or blockchain.",
+  "browser": "Google Chrome 159.0.8154.108",
+  "configuration": "Headless with a temporary browser context per viewport. English (US). Reduced motion. One CSS pixel per device pixel. Mouse input on desktop, Chrome touch emulation on mobile. No physical phones, native keyboards, screen reader or Safari.",
+  "sha256": {
+    "index-CPBvnOsG.css": "34a521b73dd52bb2d4bc6b366c004b82edc8739c1a29ebaa48e69d968e06c266",
+    "index-CxFB81hY.js": "27405d8b4b9177061ec312e8dd075b24beab5c11371038cc7a4f5bca6d303e4b",
+    "Closeout.html": "0465f6f238d40c6492426d081d98a022197de4d9aebbba1dddd15a81e49e956c"
+  },
+  "methodology": [
+    "Opened release/Closeout.html directly. Served the compiled static and agent views through an in-memory Playwright route, offline. No agent process or network service was contacted by these tests.",
+    "The harness allowed only the saved example A hash on the intercepted verification endpoint. Per viewport it paused a call for cancellation, interrupted a second call, replayed captured A for the UI and replayed it again to check duplicate use. It refreshed the test clock and injected synthetic route timings. Those screens are marked QA replays.",
+    "Capture counts include repeated viewport and full-page views and multiple scroll positions in long panels. Geometry observations use DOM measurements. The checks compare document and dialog scroll widths, reference and warning bounding boxes, and visible control dimensions against a 44 CSS pixel target. Visible edit fields on touch screens were checked against 16 CSS pixels. Deliberately hidden labels and hidden placeholders are excluded.",
+    "Downloads were read inside temporary contexts, checked for nonzero size and then discarded. The JSON files were parsed. The last evidence download in each run contains test values and is not proof of a live read.",
+    "Marked captures include local comparisons with synthetic input before any verification request, plus the intercepted request states, retry, history, and duplicate checks. The remaining captures use the shipped example and review interface. All data from the live review flow in this test is for interface QA only."
+  ],
+  "tests": [
+    "First load, setup instructions, guide, practice files, approval file format, privacy explanation and CSV download.",
+    "Changed wallet, previous and next, highlighted addresses, base units, exceptions, no search match, filter reset, swapped amounts.",
+    "Recorded evidence, transactions and contracts, finality, recorded Nym session trace and report download.",
+    "Local history, input preview, editing, invalid CSV and hash, proposal comparison, long reference and decimal values, proposal linking.",
+    "Pending, cancelled, interrupted, retried and saved reviews, evidence, practice history deletion cancelled, review reopening and duplicate transfer hold."
+  ],
+  "totals": {
+    "runs": 5,
+    "captures": 324,
+    "markedCaptures": 81,
+    "downloads": 50,
+    "interceptedVerificationRequests": 20,
+    "pageErrors": 0,
+    "blockedRequests": 0,
+    "shortButtons": 0,
+    "clip": 0,
+    "obstructed": 0,
+    "smallType": 0,
+    "labelOverlap": 0
+  },
+  "sourceCounts": {
+    "standalone": 25,
+    "recordedView": 128,
+    "localReview": 90,
+    "syntheticLocalInput": 21,
+    "interceptedVerification": 60
+  },
+  "capturesBySource": {
+    "standalone": [
+      "standalone",
+      "static-setup",
+      "static-help",
+      "help-csv",
+      "help-privacy"
+    ],
+    "recordedView": [
+      "recorded",
+      "recorded-viewport",
+      "changed",
+      "detail-top",
+      "detail-next",
+      "changed-detail",
+      "changed-detail-bottom",
+      "exceptions",
+      "search-empty",
+      "swap",
+      "swap-detail",
+      "evidence-top",
+      "evidence-contracts",
+      "evidence-finality",
+      "evidence",
+      "evidence-middle",
+      "evidence-bottom",
+      "guide",
+      "guide-middle",
+      "guide-bottom",
+      "nym-top",
+      "nym-session",
+      "nym-report",
+      "nym-report-middle",
+      "nym-report-bottom",
+      "navigation",
+      "changed-detail-middle"
+    ],
+    "localReview": [
+      "agent-recorded",
+      "local-blank",
+      "agent-guide",
+      "agent-guide-middle",
+      "agent-guide-bottom",
+      "history-empty",
+      "loaded",
+      "csv-edit",
+      "validation-position",
+      "validation",
+      "validation-correction",
+      "hash-position",
+      "hash-validation",
+      "hash-correction",
+      "before-signing-blank",
+      "before-signing",
+      "comparison",
+      "proposal-linked"
+    ],
+    "syntheticLocalInput": [
+      "stress-preview",
+      "stress-hold",
+      "stress-detail",
+      "stress-detail-bottom",
+      "stress-detail-middle"
+    ],
+    "interceptedVerification": [
+      "pending-position",
+      "pending",
+      "canceled",
+      "unconfirmed",
+      "result",
+      "proof-detail",
+      "saved-practice",
+      "saved-history",
+      "history-confirm",
+      "reuse-hold",
+      "reopen-history",
+      "reopened"
+    ]
+  },
+  "downloadsByFile": [
+    {
+      "name": "approved.csv",
+      "count": 5
+    },
+    {
+      "name": "changed.csv",
+      "count": 5
+    },
+    {
+      "name": "swapped.csv",
+      "count": 5
+    },
+    {
+      "name": "invalid.csv",
+      "count": 5
+    },
+    {
+      "name": "proposal.json",
+      "count": 5
+    },
+    {
+      "name": "illustrative-review.csv",
+      "count": 10
+    },
+    {
+      "name": "recorded-evidence.json",
+      "count": 5
+    },
+    {
+      "name": "closeout-routing.json",
+      "count": 5
+    },
+    {
+      "name": "nym-evidence.json",
+      "count": 5
+    }
+  ],
+  "firstRunDownloads": [
+    {
+      "name": "approved.csv",
+      "bytes": 233,
+      "lines": 5,
+      "source": "standalone"
+    },
+    {
+      "name": "changed.csv",
+      "bytes": 233,
+      "lines": 5,
+      "source": "standalone"
+    },
+    {
+      "name": "swapped.csv",
+      "bytes": 233,
+      "lines": 5,
+      "source": "standalone"
+    },
+    {
+      "name": "invalid.csv",
+      "bytes": 235,
+      "lines": 5,
+      "source": "standalone"
+    },
+    {
+      "name": "proposal.json",
+      "bytes": 1028,
+      "keys": [
+        "chainId",
+        "from",
+        "to",
+        "nonce",
+        "value",
+        "data"
+      ],
+      "source": "standalone"
+    },
+    {
+      "name": "illustrative-review.csv",
+      "bytes": 593,
+      "lines": 5,
+      "source": "standalone"
+    },
+    {
+      "name": "illustrative-review.csv",
+      "bytes": 594,
+      "lines": 5,
+      "source": "recordedView"
+    },
+    {
+      "name": "recorded-evidence.json",
+      "bytes": 7893,
+      "keys": [
+        "mode",
+        "chainId",
+        "txData",
+        "receipt",
+        "inclusionBlockSummary",
+        "finalizedHeadAtCapture"
+      ],
+      "source": "recordedView"
+    },
+    {
+      "name": "closeout-routing.json",
+      "bytes": 39053,
+      "keys": [
+        "benchmark",
+        "controls",
+        "isolation"
+      ],
+      "source": "recordedView"
+    },
+    {
+      "name": "nym-evidence.json",
+      "bytes": 27402,
+      "keys": [
+        "evidence",
+        "route"
+      ],
+      "source": "interceptedVerification"
+    }
+  ],
+  "flagNotes": [
+    "A shortButtons flag counts an observation of a control below the 43.9 CSS pixel threshold. Sizes in frame logs are rounded to whole pixels. The earlier desktop capture found 43.5-pixel-wide session columns. The report now reserves room for larger targets and splits the sessions into groups on narrower screens.",
+    "The obstruction check samples the center of a control while scrolling. Expanded disclosures and their contents are also inspected at the bottom of each panel."
+  ],
+  "runs": [
+    {
+      "width": 1366,
+      "height": 768,
+      "input": "Mouse",
+      "complete": true,
+      "captures": 64,
+      "markedCaptures": 16,
+      "sourceCounts": {
+        "standalone": 5,
+        "recordedView": 25,
+        "localReview": 18,
+        "syntheticLocalInput": 4,
+        "interceptedVerification": 12
+      },
+      "blockedRequests": 0,
+      "pageErrors": 0,
+      "standaloneLoads": 1,
+      "interceptedVerificationRequests": 4,
+      "downloads": 10,
+      "maxDocumentOverflow": 0,
+      "maxDialogOverflow": 0,
+      "shortButtons": 0,
+      "clip": 0,
+      "obstructed": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "filters": [
+        "- button \"All recipients 4\" [pressed]",
+        "- group \"Filter recipients\":\n  - button \"All recipients 4\"\n  - button \"Exceptions 1\" [pressed]"
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "input": "Mouse",
+      "complete": true,
+      "captures": 64,
+      "markedCaptures": 16,
+      "sourceCounts": {
+        "standalone": 5,
+        "recordedView": 25,
+        "localReview": 18,
+        "syntheticLocalInput": 4,
+        "interceptedVerification": 12
+      },
+      "blockedRequests": 0,
+      "pageErrors": 0,
+      "standaloneLoads": 1,
+      "interceptedVerificationRequests": 4,
+      "downloads": 10,
+      "maxDocumentOverflow": 0,
+      "maxDialogOverflow": 0,
+      "shortButtons": 0,
+      "clip": 0,
+      "obstructed": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "filters": [
+        "- button \"All recipients 4\" [pressed]",
+        "- group \"Filter recipients\":\n  - button \"All recipients 4\"\n  - button \"Exceptions 1\" [pressed]"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "input": "Touch emulation",
+      "complete": true,
+      "captures": 64,
+      "markedCaptures": 16,
+      "sourceCounts": {
+        "standalone": 5,
+        "recordedView": 25,
+        "localReview": 18,
+        "syntheticLocalInput": 4,
+        "interceptedVerification": 12
+      },
+      "blockedRequests": 0,
+      "pageErrors": 0,
+      "standaloneLoads": 1,
+      "interceptedVerificationRequests": 4,
+      "downloads": 10,
+      "maxDocumentOverflow": 0,
+      "maxDialogOverflow": 0,
+      "shortButtons": 0,
+      "clip": 0,
+      "obstructed": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "filters": [
+        "- button \"All recipients 4\" [pressed]",
+        "- group \"Filter recipients\":\n  - button \"All recipients 4\"\n  - button \"Exceptions 1\" [pressed]"
+      ]
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "input": "Touch emulation",
+      "complete": true,
+      "captures": 65,
+      "markedCaptures": 16,
+      "sourceCounts": {
+        "standalone": 5,
+        "recordedView": 26,
+        "localReview": 18,
+        "syntheticLocalInput": 4,
+        "interceptedVerification": 12
+      },
+      "blockedRequests": 0,
+      "pageErrors": 0,
+      "standaloneLoads": 1,
+      "interceptedVerificationRequests": 4,
+      "downloads": 10,
+      "maxDocumentOverflow": 0,
+      "maxDialogOverflow": 0,
+      "shortButtons": 0,
+      "clip": 0,
+      "obstructed": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "filters": [
+        "- button \"All 4\" [pressed]",
+        "- group \"Filter recipients\":\n  - button \"All 4\"\n  - button \"Exceptions 1\" [pressed]"
+      ]
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "input": "Touch emulation",
+      "complete": true,
+      "captures": 67,
+      "markedCaptures": 17,
+      "sourceCounts": {
+        "standalone": 5,
+        "recordedView": 27,
+        "localReview": 18,
+        "syntheticLocalInput": 5,
+        "interceptedVerification": 12
+      },
+      "blockedRequests": 0,
+      "pageErrors": 0,
+      "standaloneLoads": 1,
+      "interceptedVerificationRequests": 4,
+      "downloads": 10,
+      "maxDocumentOverflow": 0,
+      "maxDialogOverflow": 0,
+      "shortButtons": 0,
+      "clip": 0,
+      "obstructed": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "filters": [
+        "- button \"All recipients 4\" [pressed]",
+        "- group \"Filter recipients\":\n  - button \"All recipients 4\"\n  - button \"Exceptions 1\" [pressed]"
+      ]
+    }
+  ],
+  "flagged": []
+}

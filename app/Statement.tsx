@@ -341,10 +341,15 @@ export function Recipients({
           </button>
         </div>
       </div>
-      <div className="sr" aria-live="polite">
-        {sorted.length} recipients shown
+      <div className={query || onlyIssues ? 'filter-result' : 'sr'} aria-live="polite" aria-atomic="true">
+        <span>
+          {sorted.length} of {rows.length} shown
+        </span>
+        {(query || onlyIssues) && <span>CSV includes the full list</span>}
       </div>
-      <table aria-label="Expected and actual transfers in USDT">
+      <table
+        aria-label={pre ? 'Approved and proposed transfers in USDT' : 'Expected and actual transfers in USDT'}
+      >
         <thead>
           <tr>
             <th>Ref.</th>
@@ -438,7 +443,7 @@ export function Recipients({
       </table>
       <div className="hint">
         {recorded
-          ? 'The approval list is reconstructed. Changing it only affects this example.'
+          ? 'Open a row to compare full wallet addresses and exact amounts.'
           : 'Comparison stays in this browser. Keep exported files private.'}
       </div>
       {active && (
@@ -511,17 +516,52 @@ export function Verdict({
 }
 function Evidence({ p, live }: { p: Payment; live?: Live }) {
   const [show, set] = useState(false)
+  const [manual, setManual] = useState<HTMLButtonElement | null>(null)
+  const fullHash = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    if (manual) fullHash.current?.focus()
+  }, [manual])
+  const dismissCopy = () => {
+    setManual(null)
+    manual?.focus({ preventScroll: true })
+  }
   const raw = live?.evidence ?? archive
   return (
     <div className="proof">
       <div className="tx">
         <span>Transaction</span>
         <code>{short(p.hash)}</code>
-        <CopyValue name="transaction hash" value={p.hash} />
+        <CopyValue
+          name="transaction hash"
+          value={p.hash}
+          onResult={(copied, trigger) => {
+            setManual(copied ? null : trigger)
+            if (!copied) fullHash.current?.focus()
+          }}
+        />
       </div>
       <button className="text evidence" type="button" onClick={() => set(true)}>
         View evidence <ArrowUpRight />
       </button>
+      {manual && (
+        <div className="manual-copy">
+          <label htmlFor="manual-hash">Copy the full transaction hash</label>
+          <button className="icon" type="button" aria-label="Dismiss manual copy" onClick={dismissCopy}>
+            <X />
+          </button>
+          <textarea
+            readOnly
+            id="manual-hash"
+            value={p.hash}
+            rows={2}
+            ref={fullHash}
+            onFocus={(e) => e.currentTarget.select()}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') dismissCopy()
+            }}
+          />
+        </div>
+      )}
       {show && (
         <Drawer title="Payment evidence" kind="evidence" close={() => set(false)}>
           <div className="evidence-sheet">
@@ -547,12 +587,13 @@ function Evidence({ p, live }: { p: Payment; live?: Live }) {
             <p>
               {live
                 ? 'The transaction succeeded. Finality relies on the selected RPC provider. See the statement for the proposal check.'
-                : 'The transaction was final at capture. This example makes no live request. The original proposal is unknown.'}
+                : 'The transaction was final when recorded. These logs stay the same whichever sample list you choose. The original proposal is unknown.'}
             </p>
             <h3>Where the funds went</h3>
             <p>
-              Disperse received {money(p.funded)} USDT and paid it out in {p.payouts.length} transfers.
-              Counting the funding transfer again would double the payout to {money(p.total + p.funded)} USDT.
+              The payer sent {money(p.funded)} USDT to Disperse. Only the {p.payouts.length} outgoing
+              transfers count toward the recipient total. Adding the funding transfer would count the same
+              money twice and show {money(p.total + p.funded)} USDT.
             </p>
             <ol className="loglist" aria-label="Receipt events">
               <li className="log-label">
@@ -683,7 +724,7 @@ export function Statement({
                   ? 'P002’s approved wallet is missing. An unlisted wallet received 50 USDT.'
                   : hold
                     ? 'P001 received 70 USDT too much and P002 received 70 USDT too little.'
-                    : 'Each of the four approved wallets received the exact amount listed.'
+                    : 'All four transfers match the reconstructed approval list.'
               }
             />
           )}
@@ -695,7 +736,10 @@ export function Statement({
               Funded <b>{money(p.funded)} USDT</b>
             </span>
             <span>
-              Difference <b>{money(p.funded - p.total)} USDT</b>
+              Paid out <b>{money(p.total)} USDT</b>
+            </span>
+            <span>
+              Undistributed <b>{money(p.funded - p.total)} USDT</b>
             </span>
           </div>
           <Evidence p={p} live={live} />
@@ -704,12 +748,13 @@ export function Statement({
       {change && (
         <section className="editbar" aria-label="Example approval list">
           <div className="list-name">
-            The payment succeeded. <em>Did the right people get paid?</em>
+            <span>Compare approval lists</span>
+            <em>Try different lists against the same payment.</em>
           </div>
           <div className="choices">
             <button type="button" aria-pressed={!hold} onClick={() => change('approved')}>
               {hold && <RotateCcw />}
-              {hold ? 'Restore list' : 'Original list'}
+              {hold ? 'Restore list' : 'Sample list'}
             </button>
             <button type="button" aria-pressed={changed} onClick={() => change('changed')}>
               Change one recipient
