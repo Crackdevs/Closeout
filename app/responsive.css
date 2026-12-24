@@ -1,362 +1,606 @@
-@media (max-width: 1199px) {
+@media (max-width: 1120px) {
   :root {
-    --rail: 202px;
-    --gutter: 26px;
+    --gutter: 36px;
   }
+  .top,
   nav {
-    padding-inline: 10px;
+    gap: 20px;
+  }
+  .note {
+    min-height: 196px;
+    padding: 26px;
   }
   .statement {
-    gap: 20px;
-    grid-template-columns: minmax(0, 1fr) 235px;
+    gap: 36px;
   }
-  .proof {
-    padding-left: 18px;
+  .details {
+    font-size: 14px;
   }
-  .summary h1 {
-    font-size: 17px;
+  .funding {
+    font-size: 13px;
   }
-  .flow {
-    font-size: 12px;
+  .roster :is(td, th) {
+    padding-inline: 8px;
   }
-  .flow span + span:before {
-    margin-inline: 9px;
-  }
-  .editbar {
-    padding: 14px;
-    gap: 10px;
-  }
-  .changes {
-    gap: 8px;
-  }
-  .changes button {
-    padding-inline: 10px;
-    gap: 6px;
-  }
-  .test-label span {
-    font-size: 12px;
-  }
-  th:last-child,
-  td:last-child {
-    padding-left: 2.5%;
-  }
-  .address {
-    gap: 6px;
-  }
-  .ident {
-    width: 20px;
-    height: 20px;
-  }
-  .address code {
-    font-size: 12.5px;
-  }
-  th:first-child,
-  td:first-child {
-    padding-left: 10px;
-  }
-  td,
-  th {
-    padding-inline: 7px;
-  }
-  .chev {
-    right: 6px;
-  }
-  tbody td:last-child {
-    padding-right: 20px;
+  .roster :is(th, td):last-child {
+    padding-left: 2.2%;
   }
 }
-@media (max-width: 1010px) {
+@media (max-width: 980px) {
   :root {
-    --rail: 0px;
-    --gutter: 24px;
-  }
-  .sidebar,
-  .crumb {
-    display: none;
-  }
-  .small-brand {
-    display: block;
-  }
-  .wordmark {
-    padding: 0;
-    min-height: 0;
-    font-size: 21px;
-    gap: 7px;
-  }
-  .top {
-    min-height: 66px;
-    gap: 12px;
-  }
-  header {
-    background: var(--navy);
-    color: white;
-    border: none;
-  }
-  .top .menu {
-    display: flex;
-    color: white;
-    margin-left: -10px;
-  }
-  .menu svg {
-    width: 22px;
-    height: 22px;
+    --gutter: 26px;
   }
   .mode {
-    color: #d7e0f6;
+    display: none;
   }
-  .back {
-    color: var(--ink);
+  .top {
+    height: 70px;
   }
-  .compact-context {
+  main {
+    padding-top: 26px;
+  }
+  .compact-mode {
     display: block;
-    margin-top: 24px;
-    font-size: 12px;
-    color: var(--low);
   }
-  .compact-context span {
-    margin-inline: 4px;
-  }
-  .compact-context:has(+ .review-title) {
+  .full-mode {
     display: none;
   }
   .statement {
-    margin: 14px 0 24px;
+    gap: 26px;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
   }
-  .review-title {
-    margin-top: 24px;
+  .ref {
+    margin-bottom: 14px;
+  }
+  .proof {
+    margin-top: 14px;
+  }
+  .note {
+    padding: 24px 22px;
+    min-height: 185px;
+    align-self: center;
+    aspect-ratio: 2 / 1;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .amount {
+    gap: 8px;
+  }
+  .note-foot,
+  .note-top {
+    font-size: 12px;
+  }
+  .verdict h2 {
+    font-size: 30px;
+  }
+  .verdict .seal {
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+  }
+  .verdict {
+    gap: 10px;
+  }
+  .summary .details {
+    margin-left: -32px;
+  }
+  .verdict .seal svg {
+    width: 15px;
+    height: 15px;
+  }
+  .editbar {
+    margin-top: 22px;
+    gap: 21px;
+    padding-inline: 16px;
+  }
+  .list-name {
+    padding-right: 21px;
+  }
+  .choices {
+    gap: 24px;
+  }
+  .roster {
+    margin-top: 16px;
+  }
+  .roster .wide {
+    display: none;
+  }
+  .roster .narrow {
+    display: inline;
+  }
+  .roster th:nth-child(2),
+  .roster th:nth-child(3) {
+    width: 19%;
+  }
+  .roster th:nth-child(4),
+  .roster th:nth-child(5) {
+    width: 14%;
+  }
+  .outcome,
+  .roster tfoot td:last-child {
+    font-size: 12.5px;
+  }
+  .chev {
+    right: 3px;
+  }
+  .roster tbody td:last-child {
+    padding-right: 18px;
   }
   .workspace {
-    gap: 20px;
-  }
-  .form {
-    padding: 20px;
-  }
-  .notes {
-    padding: 18px;
+    gap: 34px;
   }
 }
 @media (max-width: 825px) {
-  .test-label span {
-    display: none;
+  nav {
+    gap: 16px;
   }
-  .test-label {
-    max-width: none;
+  .wordmark {
+    font-size: 30px;
   }
-  .search {
-    width: 190px;
+  .wordmark svg {
+    width: 30px;
+    height: 30px;
+  }
+  .top {
+    gap: 14px;
+  }
+  .top button {
+    font-size: 13px;
+  }
+  .note {
+    padding: 21px 18px;
+    min-height: 171px;
+  }
+
+  .choices button {
+    font-size: 13px;
+  }
+  .list-name {
+    font-size: 13px;
+  }
+  .roster th {
+    font-size: 12px;
   }
   .filters {
-    gap: 18px;
-  }
-  .outcome,
-  tfoot td:last-child {
-    font-size: 12px;
-  }
-  .details {
-    font-size: 13px;
-  }
-}
-@media (max-width: 820px) {
-  .editbar {
-    padding: 10px 12px;
-  }
-  .changes button,
-  .reset {
-    font-size: 12px;
-  }
-  .statement {
-    grid-template-columns: minmax(0, 1fr) 222px;
-  }
-  .proof,
-  .proof code {
-    font-size: 12px;
-  }
-  .ident {
-    width: 18px;
-    height: 18px;
+    gap: 16px;
   }
   .filters button {
-    gap: 5px;
+    font-size: 14px;
+  }
+  .actions {
+    gap: 14px;
+  }
+  .search {
+    width: 214px;
+  }
+  .roster :is(th, td):last-child {
+    padding-left: 1.3%;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --gutter: 20px;
+  }
+  .top {
+    gap: 10px;
+    height: 65px;
+  }
+  .top nav {
+    display: none;
+  }
+  .top .menu {
+    display: inline-flex;
+    margin-right: -10px;
+  }
+  .top .menu svg {
+    width: 21px;
+    height: 21px;
+  }
+  .top .primary,
+  .back {
+    margin-left: auto;
+    font-size: 13px;
+    padding: 6px 13px;
+    gap: 6px;
+  }
+  .statement {
+    gap: 20px;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  }
+  .note {
+    min-height: 164px;
+    padding: 19px 17px;
+  }
+
+  .note-foot {
+    gap: 6px;
+    font-size: 11.5px;
+  }
+  .summary .details,
+  .funding {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .summary .verdict h2 {
+    font-size: clamp(23px, 3.85vw, 29px);
+  }
+  .summary .verdict .seal {
+    width: 19px;
+    height: 19px;
+  }
+  .summary .verdict {
+    gap: 8px;
+  }
+  .summary .details {
+    margin-left: -27px;
+  }
+  .ref {
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  .proof {
+    gap: 8px;
+    padding: 0;
+    margin-top: 10px;
+  }
+  .tx span:first-child:not(.tooltip) {
+    display: none;
+  }
+  .evidence {
+    font-size: 12px;
+  }
+  .editbar {
+    padding: 0 10px;
+    min-height: 50px;
+    justify-content: center;
+  }
+  .choices {
+    gap: 24px;
+    width: 100%;
+    justify-content: space-evenly;
+  }
+  .list-name {
+    display: none;
+  }
+  .choices button {
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .roster {
+    margin-top: 9px;
+  }
+  .actions {
+    gap: 13px;
+  }
+  .search {
+    width: 174px;
+    gap: 6px;
+  }
+  .search input {
+    font-size: 12px;
+  }
+  .export {
+    font-size: 12.5px;
+    padding-left: 12px;
+    gap: 6px;
+  }
+  .filters button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .roster :is(td, th) {
+    font-size: 12.5px;
+    padding-inline: 4px;
+  }
+  .roster th {
+    font-size: 11.5px;
+    height: 39px;
+  }
+  .roster th:first-child {
+    width: 12.5%;
+  }
+  .roster th:nth-child(2),
+  .roster th:nth-child(3) {
+    width: 18.5%;
+  }
+  .roster :is(th, td):last-child {
+    padding-left: 1.3%;
+  }
+  .roster tbody td {
+    height: 49px;
+  }
+  .roster tfoot td {
+    height: 47px;
     font-size: 13px;
   }
-  .address {
-    gap: 4px;
+  .roster tfoot td:last-child,
+  .outcome {
+    font-size: 12px;
   }
-  .address code {
+  .roster button.rowhit,
+  .address {
     font-size: 12px;
   }
   .outcome {
     gap: 4px;
   }
-  th:last-child,
-  td:last-child {
-    padding-left: 1.5%;
+  .outcome svg {
+    width: 14px;
   }
-  .flow span + span:before {
-    margin-inline: 6px;
+  .roster tbody td:last-child {
+    padding-right: 14px;
   }
-  .summary h1 {
-    font-size: 16px;
-  }
-  .amount {
-    font-size: 38px;
-  }
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .form .switch,
-  .form .review-actions {
-    gap: 4px;
-  }
-  .form .switch button {
-    padding-inline: 8px;
+  .chev {
+    width: 13px;
+    right: 0;
   }
 }
-@media (max-width: 735px) {
+@media (max-width: 599px) {
   :root {
     --gutter: 18px;
   }
+  main {
+    padding: 18px 0 32px;
+  }
   .top {
     gap: 6px;
-    min-height: 62px;
   }
   .wordmark {
-    font-size: 19px;
     gap: 5px;
+    font-size: 28px;
   }
   .wordmark svg {
     width: 26px;
     height: 26px;
   }
-  .mode {
-    display: none;
+  .statement {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
   }
-  .top .primary,
-  .top .back {
-    margin-left: auto;
-    padding: 6px 10px;
-    font-size: 12px;
+  .note {
+    padding: 19px 21px;
+    min-height: 145px;
+    aspect-ratio: auto;
     gap: 5px;
   }
-  .compact-context {
-    margin-top: 17px;
+  .note-top {
+    font-size: 12.5px;
   }
-  .statement {
-    display: block;
-    margin: 10px 0 12px;
+  .note-foot {
+    font-size: 12px;
+    gap: 9px;
   }
-  .summary h1 {
-    max-width: 100%;
-    font-size: 17px;
-    margin: 0 0 10px;
+
+  .ref {
+    margin-bottom: 8px;
   }
-  .amount {
-    font-size: 36px;
-    gap: 8px;
+  .summary .verdict h2 {
+    font-size: 28px;
   }
-  .amount span {
-    font-size: 18px;
-    margin-bottom: 3px;
+  .summary .verdict .seal {
+    margin-top: 2px;
   }
-  .token.token {
-    width: 29px;
-    height: 29px;
-  }
-  .verdict {
-    margin: 10px 0 6px;
+  .summary .details {
+    font-size: 13.5px;
   }
   .proof {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0;
-    border: 0;
-    border-top: 1px solid var(--line);
-    margin-top: 12px;
+    margin-top: 10px;
   }
-  .proof dl div:not(:first-child),
-  .proof dt {
-    display: none;
-  }
-  .proof .evidence {
-    width: auto;
-    border: 0;
-    padding: 0;
-    margin: 0;
-    gap: 6px;
-  }
-  .flow {
+  .tx {
     font-size: 12px;
-    gap: 0 12px;
   }
-  .flow span + span:before {
-    display: none;
+  .tx code {
+    font-size: 12px;
   }
-  .flow span b {
-    margin: 0;
-    display: block;
+  .evidence {
+    font-size: 13px;
   }
   .editbar {
+    margin-top: 0;
+    padding: 0 4px;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: 0.84fr 1.1fr 1fr;
+    gap: 6px;
+  }
+  .choices button {
+    font-size: 12px;
+    gap: 7px;
+    text-align: left;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .choices button:before {
+    width: 13px;
+    height: 13px;
+  }
+  .tools {
+    flex-direction: column-reverse;
+    gap: 0;
+    align-items: stretch;
+  }
+  .filters {
+    gap: 26px;
+  }
+  .filters button {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .actions {
+    padding: 0;
+    gap: 16px;
+  }
+  .export,
+  .search input {
+    font-size: 13px;
+  }
+  .search {
+    flex: 1;
+    min-width: 0;
+    border-bottom: 0;
+  }
+  .actions:has(.search:focus-within) {
+    box-shadow: inset 0 -2px var(--green);
+  }
+  .roster table,
+  .roster tbody,
+  .roster tfoot {
+    display: block;
+  }
+  .roster thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .roster tbody tr:not(.empty) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 31%);
+    border-bottom: 1px solid var(--line);
+    padding: 0 4px 10px;
+  }
+  .roster tbody tr.exception {
+    padding-inline: 9px;
+    box-shadow: inset 3px 0 #bb660e;
+  }
+  .roster tr.exception td:first-child {
+    box-shadow: none;
+  }
+  .roster table tr td,
+  .roster table tr td:last-child {
+    border: none;
+    height: auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    font-size: 13px;
+  }
+  .roster .empty {
+    display: block;
+  }
+  .roster .empty td {
+    padding-block: 16px;
+    justify-content: center;
+  }
+  .roster tbody td:first-child {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .roster tbody td:last-child {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+    align-self: center;
+    justify-content: flex-end;
+  }
+  .outcome {
+    font-size: 12px;
+    white-space: nowrap;
+    padding-right: 18px;
+  }
+  .chev {
+    top: 22px;
+    right: 4px;
+  }
+  .exception .chev {
+    right: 8px;
+  }
+  .roster button.rowhit {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .roster tbody td:nth-child(2),
+  .roster tbody td:nth-child(3) {
+    grid-column: 1;
+    min-height: 25px;
+  }
+  .roster tbody td:nth-child(2):before,
+  .roster tbody td:nth-child(3):before,
+  .roster tfoot td[data-label]:before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 430;
+    color: var(--low);
+    min-width: 68px;
+    text-align: left;
+  }
+  .address {
+    font-size: 13px;
+  }
+  .roster tbody td:nth-child(4),
+  .roster tbody td:nth-child(5) {
+    grid-column: 2;
+    justify-content: center;
+    align-items: flex-end;
+    flex-direction: column;
+    font-size: 13px;
+  }
+  .roster tbody td:nth-child(4) {
+    grid-row: 2;
+  }
+  .roster tbody td:nth-child(5) {
+    grid-row: 3;
+  }
+  .roster tfoot tr {
     display: grid;
     grid-template-columns: 1fr auto;
-    padding: 0 12px 12px;
-    gap: 0 8px;
+    row-gap: 6px;
+    border-bottom: 3px double #94a096;
+    padding: 14px 4px;
   }
-  .test-label {
-    max-width: none;
+  .roster tfoot td:last-child {
+    grid-row: 1;
+    grid-column: 2;
+    justify-content: flex-end;
   }
-  .test-label h2 {
-    font-size: 13px;
-  }
-  .changes {
+  .roster tfoot td[data-label] {
     grid-column: 1 / -1;
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    justify-content: space-between;
   }
-  .changes button {
+  .hint {
     font-size: 12px;
-    line-height: 1.3;
-    padding: 8px;
-  }
-  .reset {
-    justify-self: end;
-    gap: 5px;
-  }
-  .roster {
-    margin-top: 12px;
-  }
-  footer {
-    flex-wrap: wrap;
-    padding: 16px 0;
-    margin-top: 24px;
-    gap: 0 12px;
   }
   .drawer-head {
-    padding: 10px 12px 10px 20px;
+    padding: 9px 10px 9px 18px;
   }
-  .drawer-body {
-    padding: 18px 20px;
-  }
-  .drawer-body nav {
-    margin: -18px -20px;
-    min-height: calc(100dvh - 66px);
-  }
-  .codebox {
-    padding: 8px;
-  }
-  .review-title h1 {
+  .drawer-head h2 {
     font-size: 25px;
   }
+  .drawer-body {
+    padding: 18px;
+  }
+  .codebox {
+    padding: 7px;
+  }
   .review-title {
-    margin-bottom: 18px;
+    margin-bottom: 14px;
+    padding-bottom: 13px;
   }
-  .form {
-    padding: 0;
-    border: 0;
+  .review-title h1 {
+    font-size: 31px;
   }
-  .form .switch button {
-    font-size: 13px;
+  .review-actions {
+    gap: 6px;
+  }
+  .review-actions button {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .form .primary {
+    width: 100%;
   }
   .form .split {
     gap: 4px;
@@ -364,229 +608,80 @@
   .form .split p {
     font-size: 12px;
   }
-  .form .primary {
-    width: 100%;
+  .form .switch {
+    gap: 22px;
   }
-  .form .upload {
-    padding-inline: 6px;
+  .switch button {
+    font-size: 14px;
   }
-  .review-actions {
-    gap: 8px;
-  }
-  .review-actions button {
-    padding-inline: 10px;
-    font-size: 12px;
-  }
-}
-@media (max-width: 460px) {
-  .summary h1 span {
-    display: block;
-  }
-  .changes button {
-    padding-inline: 6px;
+  .stepper {
     gap: 4px;
-  }
-  .changes svg {
-    display: none;
-  }
-  .flow {
-    justify-content: space-between;
-    gap: 2px;
-  }
-  .flow b {
-    font-size: 12px;
-  }
-}
-@media (max-width: 375px) {
-  :root {
-    --gutter: 14px;
-  }
-  .changes button {
-    font-size: 12px;
-  }
-  .top .primary svg,
-  .top .back svg {
-    display: none;
-  }
-  .top .primary,
-  .top .back {
-    padding-inline: 8px;
-  }
-  .editbar {
-    padding-inline: 8px;
-  }
-  .flow {
-    font-size: 11.5px;
-  }
-  .search input {
-    font-size: 12px;
-  }
-  .search {
-    padding: 0 6px;
-  }
-  .wordmark {
-    font-size: 17px;
-  }
-  .wordmark svg {
-    width: 22px;
-    height: 22px;
-  }
-  .filters {
-    gap: 16px;
-  }
-  .address .ident {
-    display: none;
-  }
-  .outcome {
-    font-size: 11.5px;
-  }
-  tbody td:nth-child(2):before,
-  tbody td:nth-child(3):before {
-    min-width: 62px;
-  }
-  .drawer-body {
-    padding-inline: 16px;
-  }
-  .drawer-body nav {
-    margin-inline: -16px;
-  }
-}
-@media (max-height: 540px) {
-  header {
-    position: static;
-  }
-  html {
-    scroll-padding-top: 8px;
-  }
-}
-
-@media (min-width: 736px) {
-  .phone-label {
-    display: none;
-  }
-  .compact-context .tablet-label {
-    margin: 0;
-  }
-  .statement .flow {
-    margin-top: 6px;
-  }
-}
-@media (min-width: 736px) and (max-height: 840px) {
-  .statement {
-    margin: 20px 0;
-  }
-  .editbar {
-    padding-block: 10px;
-  }
-  .roster {
-    margin-top: 10px;
-  }
-  tbody td {
-    height: 51px;
-  }
-  tfoot td {
-    height: 48px;
-  }
-  .actions {
-    padding-block: 8px;
-  }
-  .example h1 {
-    margin-bottom: 9px;
-  }
-  .verdict {
-    margin-top: 10px;
-  }
-}
-@media (min-width: 736px) and (max-width: 1080px) {
-  .test-label span {
-    font-size: 11.5px;
-  }
-  .flow {
-    font-size: 12px;
-  }
-  .test-label h2 {
-    font-size: 13px;
-  }
-  .outcome {
-    font-size: 12px;
-  }
-  tfoot td:last-child {
-    font-size: 12px;
-  }
-}
-@media (max-width: 735px) {
-  .tablet-label {
-    display: none;
-  }
-  .compact-context .phone-label {
-    margin: 0;
-  }
-  .editbar .reset {
-    font-size: 12px;
-  }
-  .example .verdict h2 {
-    font-size: 15px;
   }
   .form .progress {
     font-size: 13px;
   }
 }
-@media (max-width: 460px) {
-  .summary h1 {
-    font-size: 16px;
+@media (max-width: 401px) {
+  :root {
+    --gutter: 14px;
   }
-  .example .details {
-    font-size: 13px;
+  .wordmark {
+    font-size: 25px;
   }
-  .flow {
-    gap: 14px;
-    justify-content: start;
+  .wordmark svg {
+    width: 24px;
+    height: 24px;
   }
-  .flow span {
-    flex: 1;
-  }
-  .flow span:last-child {
-    text-align: right;
-  }
-  .flow span:nth-child(2) {
-    text-align: center;
-  }
-  .changes button {
-    min-height: 46px;
-    font-size: 13px;
-    padding: 5px 4px;
-    text-wrap: balance;
-  }
-  .filters button {
-    font-size: 13px;
-  }
-  .flow span b {
-    font-size: 13px;
-    margin-top: 2px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  button,
-  nav button,
-  .upload,
-  .progress span::before {
-    animation: none;
-    transition: none;
-  }
-}
-
-@media (max-width: 375px) {
-  .editbar .changes button {
+  .top .primary,
+  .top .back {
     font-size: 12px;
-    padding-inline: 3px;
+    padding-inline: 10px;
+  }
+  .top .primary svg,
+  .top .back svg {
+    display: none;
+  }
+  .choices button {
+    gap: 4px;
+  }
+  .tx > span:first-child {
+    display: none;
+  }
+  .summary .verdict h2 {
+    font-size: 26px;
+  }
+
+  .search input {
+    font-size: 12px;
+  }
+  .actions {
+    gap: 6px;
   }
 }
-@media (max-width: 338px) {
-  .editbar .changes button {
-    padding-inline: 13px;
+@media (max-width: 345px) {
+  .wordmark {
+    font-size: 23px;
   }
-  .outcome {
-    font-size: 11px;
+  .wordmark svg {
+    width: 21px;
+    height: 21px;
+  }
+  .top .primary,
+  .top .back {
+    padding-inline: 6px;
+  }
+  .choices button {
+    font-size: 11.5px;
+  }
+  .note {
+    padding-left: 16px;
+  }
+
+  .address {
+    font-size: 12px;
+  }
+  .search input {
+    font-size: 11.5px;
   }
 }
 @supports not (field-sizing: content) {
@@ -601,310 +696,232 @@
     }
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  button,
+  nav button,
+  .upload,
+  .progress span:before {
+    animation: none;
+    transition: none;
+  }
+}
 
-@media (max-width: 599px) {
-  .tools {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 0;
-    align-items: stretch;
-  }
-  .filters {
-    gap: 24px;
-  }
-  .filters button {
-    font-size: 13px;
-    gap: 6px;
-  }
-  .actions {
-    padding: 0 0 4px;
-    gap: 8px;
-  }
-  .export,
-  .search {
-    padding: 0 10px;
-    gap: 6px;
-    font-size: 12px;
-  }
-  .search {
-    flex: 1;
-    min-width: 0;
-  }
-  .search input {
-    font-size: 13px;
-  }
-  table,
-  tbody,
-  tfoot {
-    display: block;
-  }
-  thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  tbody tr:not(.empty) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 32%);
-    border-bottom: 1px solid var(--line);
-    padding: 0 0 12px;
-  }
-  tbody tr.exception {
-    padding-inline: 8px;
-    box-shadow: inset 3px 0 #d38a28;
-  }
-  tr.exception td:first-child {
-    box-shadow: none;
-  }
-  table tr td,
-  table tr td:first-child,
-  table tr td:last-child {
-    border: none;
-    height: auto;
-    display: flex;
-    align-items: center;
-    padding: 0;
-    min-width: 0;
-  }
-  .empty {
-    display: block;
-  }
-  .empty td {
-    padding-block: 12px;
-    justify-content: center;
-  }
-  tbody td:first-child {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  tbody td:last-child {
-    grid-row: 1;
-    grid-column: 2;
-    justify-self: end;
-    align-self: center;
-    justify-content: flex-end;
-  }
-  .outcome {
-    font-size: 12px;
-    white-space: nowrap;
-    padding-right: 22px;
-  }
-  .chev {
-    top: 22px;
-    right: 0;
-  }
-  tr.exception .chev {
-    right: 7px;
-  }
-  .rowhit {
-    font-weight: 600;
-  }
-  tbody td:nth-child(2),
-  tbody td:nth-child(3) {
-    grid-column: 1;
-    min-height: 27px;
-  }
-  tbody td:nth-child(2):before,
-  tbody td:nth-child(3):before,
-  tfoot td[data-label]:before {
-    content: attr(data-label);
-    font-size: 12px;
-    font-weight: 430;
-    color: var(--low);
-    min-width: 68px;
-    text-align: left;
-  }
-  .address code {
-    font-size: 13px;
-  }
-  .address {
-    gap: 6px;
-  }
-  tbody td:nth-child(4),
-  tbody td:nth-child(5) {
-    grid-column: 2;
-    justify-content: flex-end;
-    font-size: 13px;
-  }
-  tbody td:nth-child(4) {
-    grid-row: 2;
-  }
-  tbody td:nth-child(5) {
-    grid-row: 3;
-  }
-  tfoot tr {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    row-gap: 6px;
-    border-bottom: 1px solid var(--line);
-    padding: 14px 0;
-  }
-  tfoot td:last-child {
-    grid-row: 1;
-    grid-column: 2;
-    justify-content: flex-end;
-  }
-  tfoot td[data-label] {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    font-size: 13px;
-  }
+.funding {
+  display: flex;
+  gap: 8px 22px;
+  flex-wrap: wrap;
 }
-@media (min-width: 461px) and (max-width: 599px) {
-  .flow {
-    gap: 24px;
+.funding b {
+  font-weight: 540;
+  color: var(--mid);
+  margin-left: 3px;
+}
+.note.long .amount {
+  flex-direction: column;
+}
+.note.long .amount strong {
+  font-size: clamp(23px, 9cqw, 36px);
+  max-width: 100%;
+}
+.note.long .amount span {
+  display: none;
+}
+.note.long .note-top span {
+  display: inline;
+}
+@container (max-width: 275px) {
+  .plate {
+    right: -5%;
+    width: 51%;
   }
-  .flow span b {
+  .note-top span {
     display: inline;
-    margin-left: 4px;
   }
-}
-@media (min-width: 600px) and (max-width: 735px) {
-  :root {
-    --gutter: 18px;
-  }
-  .statement {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 201px;
-    gap: 14px;
-    margin: 10px 0 16px;
-  }
-  .proof {
-    display: block;
-    border-top: 0;
-    border-left: 1px solid var(--line);
-    padding-left: 14px;
-    margin-top: 28px;
-  }
-  .proof dt {
-    display: block;
-  }
-  .proof dl div:not(:first-child) {
-    display: flex;
-    min-height: 28px;
-  }
-  .proof .evidence {
-    border-top: 1px solid var(--line);
-    width: 100%;
-    margin-top: 4px;
-  }
-  .summary h1 {
-    width: calc(100% + 212px);
-    max-width: none;
-    font-size: 18px;
-    margin-bottom: 14px;
-  }
-  .details {
-    font-size: 13px;
-  }
-  .flow {
-    gap: 18px;
-  }
-  .flow span b {
-    font-size: 13px;
-  }
-  .editbar {
-    display: flex;
-    padding: 10px 12px;
-    gap: 10px;
-  }
-  .changes {
-    display: flex;
-    gap: 7px;
-  }
-  .changes button {
-    padding-inline: 9px;
-  }
-  .changes button svg {
+  .amount span {
     display: none;
   }
-  .test-label h2 {
-    line-height: 1.3;
+  .amount strong {
+    font-size: 18cqw;
+  }
+  .note-foot {
+    font-size: clamp(10px, 4.9cqw, 12px);
+  }
+}
+@container (min-width: 276px) and (max-width: 343px) {
+  .amount strong {
+    font-size: 13.2cqw;
+  }
+  .amount span {
+    font-size: 4.6cqw;
+  }
+  .plate {
+    width: 48%;
+  }
+}
+@media (max-width: 1100px) {
+  .list-name {
+    font-size: 16px;
+    max-width: 220px;
+    padding-right: 0;
+  }
+  .choices {
+    gap: 20px;
+  }
+}
+@media (max-width: 845px) {
+  .list-name {
+    display: none;
+  }
+  .choices {
+    justify-content: space-evenly;
+    width: 100%;
+  }
+  .funding {
+    gap: 4px 14px;
+  }
+}
+@media (max-width: 760px) {
+  .funding {
+    font-size: 12px;
+    gap: 4px 12px;
+  }
+  .note-foot {
+    max-width: 94%;
+  }
+  .roster tbody tr.exception td:first-child {
+    padding-left: 9px;
+  }
+  .roster .exception .rowhit {
+    min-width: 0;
+  }
+  .plate {
+    width: 50%;
+    right: -4%;
+  }
+  .note {
+    min-height: 151px;
+  }
+}
+@media (max-width: 599px) {
+  .choices {
+    gap: 0;
+    grid-template-columns: 0.84fr 1.2fr 1.1fr;
+  }
+  .choices button {
+    font-size: 12.5px;
+    line-height: 1.27;
+    text-wrap: balance;
+    text-align: center;
+    border-radius: 3px;
+    font-weight: 500;
+    justify-content: center;
+    gap: 0;
+    padding-inline: 8px;
+  }
+  .choices button:before {
+    display: none;
+  }
+  .choices button[aria-pressed="true"] {
+    background: var(--pine);
+    color: white;
+  }
+  .choices button[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--pine);
+    color: white;
+  }
+  .editbar {
+    padding: 4px;
+    border: 0;
+    border-radius: 4px;
+  }
+  .plate {
+    width: 44%;
+    right: -4%;
+  }
+  .note {
+    min-height: 142px;
+  }
+  .note-top {
+    font-size: 13px;
+  }
+  .funding {
+    font-size: 12.5px;
+    justify-content: flex-start;
+    gap: 4px 18px;
+  }
+  .proof {
+    border: 0;
+    margin-top: 1px;
+  }
+  .amount strong {
+    font-size: clamp(40px, 14cqw, 58px);
+  }
+  .amount span {
+    display: inline;
+    font-size: 15px;
+  }
+  .note-top span {
+    display: none;
+  }
+  .summary .details {
+    font-size: 13px;
+  }
+  .hint {
+    margin-top: 14px;
+  }
+  .statement {
+    gap: 16px;
+  }
+  .roster button.rowhit {
+    font-size: 13px;
+  }
+}
+@media (max-width: 366px) {
+  .choices button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .funding {
+    font-size: 12px;
+    gap: 5px 10px;
+  }
+  .amount span {
+    font-size: 13px;
+  }
+  .amount strong {
+    font-size: 13.5cqw;
+  }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .top {
+    height: 67px;
+  }
+  main {
+    padding-top: 24px;
+  }
+  .note {
+    min-height: 185px;
+    padding-block: 22px;
+  }
+  .editbar {
+    min-height: 52px;
+    margin-top: 20px;
+    padding-block: 3px;
   }
   .roster {
-    margin-top: 6px;
-  }
-  .tools {
-    gap: 8px;
-  }
-  .filters {
-    gap: 15px;
-  }
-  .filters button {
-    font-size: 12.5px;
-    white-space: nowrap;
+    margin-top: 12px;
   }
   .actions {
-    gap: 8px;
-    padding-block: 8px;
+    padding-block: 6px;
   }
-  .search {
-    width: 166px;
-    padding: 0 8px;
-    gap: 5px;
+  .roster tbody td {
+    height: 49px;
   }
-  .search input {
-    font-size: 12px;
-  }
-  .export {
-    padding-inline: 10px;
-    font-size: 12px;
-  }
-  table {
-    font-size: 13px;
-  }
-  td,
-  th,
-  td:first-child,
-  th:first-child {
-    padding-inline: 4px;
-  }
-  td:last-child,
-  th:last-child {
-    padding-left: 10px;
-  }
-  th:first-child {
-    width: 9%;
-  }
-  th:nth-child(2),
-  th:nth-child(3) {
-    width: 20%;
-  }
-  th:nth-child(4),
-  th:nth-child(5) {
-    width: 13.5%;
-  }
-  .rowhit {
-    font-size: 12px;
-  }
-  tbody td {
+  .roster tfoot td {
     height: 48px;
   }
-  tfoot td {
-    height: 46px;
-    font-size: 13px;
-  }
-  .outcome {
-    font-size: 12px;
-  }
-  .outcome svg {
-    width: 15px;
-    height: 15px;
-  }
-  .chev {
-    right: 1px;
-  }
-  .address {
-    gap: 4px;
-  }
-  .address .ident {
-    width: 17px;
-    height: 17px;
-  }
-  .address code {
-    font-size: 12px;
+  .roster th {
+    height: 39px;
   }
   .hint {
     margin-top: 12px;

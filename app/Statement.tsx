@@ -1,18 +1,15 @@
 import { useState, type ReactNode } from 'react'
 import {
   AlertTriangle,
-  CircleCheck,
+  Check,
   Search,
   ChevronRight,
   ChevronLeft,
   CircleAlert,
   Download,
-  FileText,
-  LockKeyhole,
-  RotateCcw,
-  ArrowLeftRight,
-  UserRoundPen,
+  ArrowUpRight,
 } from 'lucide-react'
+import { PayoutNote } from './PayoutNote.tsx'
 import { exportCSV, type Row, type Payment, TOKEN, DISPERSE } from '../core/index.ts'
 import { Drawer, CopyValue, short, money, download } from './common.tsx'
 import type { Live } from './api.ts'
@@ -48,7 +45,7 @@ function RowDetails({ row: r, pre }: { row: Row; pre: boolean }) {
       <p className={r.outcome === 'match' ? 'green' : 'amber'}>
         {phrases[r.outcome]} {r.logIndex !== undefined && ' · Transfer log ' + r.logIndex}
       </p>
-      <h3>Expected wallet</h3>
+      <h3>Approved wallet</h3>
       <Wallet value={r.expected} other={r.actual} />
       <p>{money(r.expectedAmount)} USDT</p>
       <h3>{pre ? 'Proposed' : 'Paid'} wallet</h3>
@@ -72,50 +69,33 @@ function RowDetails({ row: r, pre }: { row: Row; pre: boolean }) {
   )
 }
 
-// Local, deterministic cues for scanning the two columns. Only compare() decides equality.
-function Identicon({ value }: { value: string }) {
-  let seed = 2166136261
-  for (const char of value.toLowerCase()) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619)
-  const colors = [
-    ['#5868ab', '#e8edff'],
-    ['#7664c9', '#e8e3ff'],
-    ['#418b7b', '#def6ed'],
-    ['#4076be', '#d8eaff'],
-    ['#8d68b4', '#efe2fd'],
-    ['#bd7036', '#ffe9d4'],
-    ['#328879', '#d7f4eb'],
-  ]
-  const [ink, paper] = colors[(seed >>> 0) % colors.length]
-  // Six facets around the centre repeat the angles in the Closeout mark.
-  const facets = [
-    'M12 12V1l9.53 5.5Z',
-    'M12 12l9.53-5.5v11Z',
-    'M12 12l9.53 5.5L12 23Z',
-    'M12 12v11l-9.53-5.5Z',
-    'M12 12l-9.53 5.5v-11Z',
-    'M12 12 2.47 6.5 12 1Z',
-  ]
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="ident">
-      <path d="M12 1l9.53 5.5v11L12 23l-9.53-5.5v-11Z" fill={paper} />
-      {facets.map((path, i) => (
-        <path key={path} d={path} fill={ink} opacity={0.1 + ((seed >>> (i * 4)) & 7) / 8} />
-      ))}
-      <path d="M12 6.5l4.76 2.75v5.5L12 17.5l-4.76-2.75v-5.5Z" fill={seed & 1 ? paper : ink} opacity=".8" />
-    </svg>
-  )
-}
 function Address({ value, other }: { value?: string; other?: string }) {
   if (!value) return <>—</>
+  // Retain the same character positions in a pair, and show hidden differences on inspection.
+  const abbreviated = value.slice(0, 9) + '…' + value.slice(-6)
+  const render = (v: string) =>
+    [...v].map((char, i) => {
+      const index = i < v.indexOf('…') ? i : value.length - v.length + i
+      return char !== '…' && other && other[index] !== char ? (
+        <strong key={value.slice(0, index + 1)}>{char}</strong>
+      ) : (
+        char
+      )
+    })
   return (
-    <span className="address">
-      <Identicon value={value} />
-      <code>
-        {[...short(value)].map((c, i) => {
-          const pos = i < 6 ? i : value.length - 11 + i
-          return i !== 6 && other && other[pos] !== c ? <strong key={value.slice(0, pos + 1)}>{c}</strong> : c
-        })}
-      </code>
+    <code className="address">
+      <span className="wide">{render(abbreviated)}</span>
+      <span className="narrow">{render(short(value))}</span>
+    </code>
+  )
+}
+function Delta({ r }: { r: Row }) {
+  if (r.outcome !== 'amount' || r.expectedAmount === undefined || r.actualAmount === undefined) return null
+  const n = r.actualAmount - r.expectedAmount
+  return (
+    <span className="delta">
+      {n > 0n ? '+' : ''}
+      {money(n)}
     </span>
   )
 }
@@ -166,7 +146,7 @@ export function Recipients({
               autoComplete="off"
               spellCheck={false}
               aria-label="Search reference or wallet"
-              placeholder="Search ref or wallet"
+              placeholder="Find wallet or reference"
             />
           </label>
           <button
@@ -189,9 +169,9 @@ export function Recipients({
         <thead>
           <tr>
             <th>Ref.</th>
-            <th>Expected wallet</th>
+            <th>Approved wallet</th>
             <th>{actual} wallet</th>
-            <th>Expected</th>
+            <th>Approved</th>
             <th>{actual}</th>
             <th>Outcome</th>
           </tr>
@@ -212,17 +192,20 @@ export function Recipients({
                   {r.reference || '—'}
                 </button>
               </td>
-              <td data-label="Expected">
+              <td data-label="Approved">
                 <Address value={r.expected} other={r.actual} />
               </td>
               <td data-label={actual}>
                 <Address value={r.actual} other={r.expected} />
               </td>
               <td className={r.outcome === 'amount' ? 'diff' : ''}>{money(r.expectedAmount)}</td>
-              <td className={r.outcome === 'amount' ? 'diff' : ''}>{money(r.actualAmount)}</td>
+              <td className={r.outcome === 'amount' ? 'diff' : ''}>
+                {money(r.actualAmount)}
+                <Delta r={r} />
+              </td>
               <td>
                 <span className="outcome">
-                  {r.outcome === 'match' ? <CircleCheck /> : <CircleAlert />}
+                  {r.outcome === 'match' ? <Check /> : <CircleAlert />}
                   {phrases[r.outcome]}
                 </span>
                 <ChevronRight className="chev" />
@@ -252,7 +235,7 @@ export function Recipients({
             <td colSpan={3}>
               {query || onlyIssues ? 'Full list total' : 'Total'} <span>USDT</span>
             </td>
-            <td data-label="Expected">{money(expected)}</td>
+            <td data-label="Approved">{money(expected)}</td>
             <td data-label={actual}>{money(total)}</td>
             <td>
               {matches} of {rows.length} matched
@@ -261,9 +244,8 @@ export function Recipients({
         </tfoot>
       </table>
       <div className="hint">
-        <LockKeyhole />
         {recorded
-          ? 'Illustrative approval list. Changes stay on this device.'
+          ? 'This example uses a reconstructed approval list. Changes stay on this device.'
           : 'Comparison stays in this browser. Keep exported files private.'}
       </div>
       {active && (
@@ -309,7 +291,7 @@ export function Verdict({
   return (
     <div className={'verdict ' + tone} role="status">
       <span className="seal">
-        {tone === 'good' ? <CircleCheck /> : tone === 'hold' ? <AlertTriangle /> : <CircleAlert />}
+        {tone === 'good' ? <Check /> : tone === 'hold' ? <AlertTriangle /> : <CircleAlert />}
       </span>
       <div>
         <h2>{title}</h2>
@@ -319,43 +301,18 @@ export function Verdict({
     </div>
   )
 }
-export function NetworkIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17">
-      <path
-        fill="#f5bd21"
-        d="M12 0 19 7 16.5 9.5 12 5 7.5 9.5 5 7ZM2.5 9.5 5 12l-2.5 2.5L0 12ZM12 9l3 3-3 3-3-3ZM21.5 9.5 24 12l-2.5 2.5L19 12ZM5 17l2.5-2.5L12 19l4.5-4.5L19 17l-7 7Z"
-      />
-    </svg>
-  )
-}
-
 function Evidence({ p, live }: { p: Payment; live?: Live }) {
   const [show, set] = useState(false)
   const raw = live?.evidence ?? archive
   return (
     <div className="proof">
-      <dl>
-        <div>
-          <dt>Transaction</dt>
-          <dd>
-            <code>{short(p.hash)}</code>
-            <CopyValue name="transaction hash" value={p.hash} />
-          </dd>
-        </div>
-        <div>
-          <dt>Block</dt>
-          <dd>{BigInt(p.blockNumber).toLocaleString('en-US')}</dd>
-        </div>
-        <div>
-          <dt>Proposal</dt>
-          <dd>{live ? 'See local check' : 'Unverified'}</dd>
-        </div>
-      </dl>
+      <div className="tx">
+        <span>Transaction</span>
+        <code>{short(p.hash)}</code>
+        <CopyValue name="transaction hash" value={p.hash} />
+      </div>
       <button className="text evidence" type="button" onClick={() => set(true)}>
-        <FileText />
-        View evidence
-        <ChevronRight />
+        View evidence <ArrowUpRight />
       </button>
       {show && (
         <Drawer title="Payment evidence" close={() => set(false)}>
@@ -442,19 +399,6 @@ function Evidence({ p, live }: { p: Payment; live?: Live }) {
     </div>
   )
 }
-function Token() {
-  return (
-    <svg className="token" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <circle cx="16" cy="16" r="16" fill="#229e80" />
-      <path
-        d="M7.5 7.8h17v4H18v3c5.6.2 9.25 1.1 9.25 2.4 0 1.25-3.65 2.2-9.25 2.4v6.1h-4v-6.1c-5.6-.2-9.25-1.15-9.25-2.4 0-1.3 3.65-2.2 9.25-2.4v-3H7.5zm6.5 7.6c-4.65.15-8.1.85-8.1 1.65 0 .9 4.52 1.72 10.1 1.72s10.1-.82 10.1-1.72c0-.8-3.45-1.5-8.1-1.65v2.3h-4z"
-        fill="white"
-        fillRule="evenodd"
-      />
-    </svg>
-  )
-}
-
 type Situation = 'approved' | 'changed' | 'swapped'
 export function Statement({
   p,
@@ -477,63 +421,53 @@ export function Statement({
   return (
     <>
       <section className="statement" aria-label="Payment statement">
-        <div className={scenario ? 'summary example' : 'summary'}>
+        <PayoutNote amount={p.total} count={p.payouts.length} />
+        <div className="summary">
           {scenario && (
-            <h1>
-              The payment succeeded. <span>Did the right people get paid?</span>
+            <h1 className="ref">
+              {' '}
+              <span className="compact-mode">Recorded example</span>
+              <span className="full-mode">Payment review</span> <span className="serial">CO-0001</span>
             </h1>
           )}
-          <div className="amount">
-            <Token />
-            <strong>{money(p.total)}</strong> <span>USDT</span>
-          </div>
           {decision ?? (
             <Verdict
               tone={hold ? 'hold' : 'good'}
               title={hold ? 'Hold for review' : 'Finalized and reconciled'}
               description={
                 changed
-                  ? 'P002’s wallet is missing. An unlisted wallet received 50 USDT.'
+                  ? 'P002’s approved wallet is missing. An unlisted wallet received 50 USDT.'
                   : hold
-                    ? 'P001 and P002 received each other’s amounts.'
-                    : 'All 4 wallets and amounts match the example list.'
+                    ? 'P001 received 70 USDT too much and P002 received 70 USDT too little.'
+                    : 'All four wallets and amounts match the approval list.'
               }
             />
           )}
-          <div className="flow">
+          <div className="funding">
             <span>
-              Funded <b>{money(p.funded)}</b>
-            </span>
-            <span>
-              Paid <b>{money(p.total)}</b>
+              Disperse funding <b>{money(p.funded)}</b>
             </span>
             <span>
               Difference <b>{money(p.funded - p.total)} USDT</b>
             </span>
           </div>
+          <Evidence p={p} live={live} />
         </div>
-        <Evidence p={p} live={live} />
       </section>
       {change && (
-        <section className="editbar" aria-label="Test the approval list">
-          <div className="test-label">
-            <h2>Test the approval list</h2>
-            <span>{hold ? 'Payment unchanged · List edited' : 'Only the example list changes'}</span>
-          </div>
-          <div className="changes">
+        <section className="editbar" aria-label="Example approval list">
+          <div className="list-name">The payment succeeded. Did the right people get paid?</div>
+          <div className="choices">
+            <button type="button" aria-pressed={!hold} onClick={() => change('approved')}>
+              {hold ? 'Restore list' : 'Original list'}
+            </button>
             <button type="button" aria-pressed={changed} onClick={() => change('changed')}>
-              <UserRoundPen />
               Change one recipient
             </button>
             <button type="button" aria-pressed={scenario === 'swapped'} onClick={() => change('swapped')}>
-              <ArrowLeftRight />
               Swap two amounts
             </button>
           </div>
-          <button type="button" className="text reset" disabled={!hold} onClick={() => change('approved')}>
-            <RotateCcw />
-            Restore list
-          </button>
         </section>
       )}
       <Recipients key={scenario} rows={rows} recorded={!!scenario} />

@@ -1,0 +1,86 @@
+#csv[hidden] {
+  display: none;
+}
+.approval-label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.approval-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.approval-controls :is(button.text, .upload) {
+  min-height: 44px;
+  font-size: 13px;
+  padding-inline: 0;
+}
+.form .list-summary strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.approval-preview {
+  container: approvals / inline-size;
+  overflow: auto;
+  max-height: min(290px, 42vh);
+  border-block: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+}
+.approval-preview table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+.approval-preview :is(th, td) {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  padding: 9px 10px;
+  vertical-align: top;
+}
+.approval-preview thead th {
+  position: sticky;
+  top: 0;
+  background: #f8f8f3;
+  color: var(--low);
+  font-weight: 500;
+  font-size: 12px;
+  text-align: left;
+}
+.approval-preview tr > :first-child {
+  width: 21%;
+}
+.approval-preview tr > :last-child {
+  width: 33%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.approval-preview tbody tr > * {
+  border-top: 1px solid var(--line);
+}
+.approval-preview tbody th {
+  font-weight: 550;
+  text-align: left;
+}
+.approval-preview tbody code {
+  font: 12px / 1.5 var(--mono);
+  color: var(--low);
+}
+.approval-preview tbody td:last-child {
+  color: #153c30;
+  font-weight: 550;
+}
+@container approvals (max-width: 440px) {
+  .approval-extra {
+    display: none;
+  }
+  .approval-preview :is(th, td) {
+    padding: 9px 5px;
+    font-size: 13px;
+  }
+}

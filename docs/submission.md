@@ -14,7 +14,7 @@ The recorded example needs no wallet or installation. Live verification runs loc
 
 ## Finished film
 
-The supplied `Closeout-demo.mp4` runs for 2 minutes 41 seconds at 1920 × 1080, H.264, 25 fps. It is a silent, captioned edit of real production browser captures. The [capture log](../reports/ui-capture.json) records a user cancellation, an explicit retry through Nym, a verified evidence download and reopening of the saved review. The live wait is shortened and labeled. The four worker interruptions come from the [separate benchmark](../reports/routing.json). The final form also previews the approved count and total, added after filming. The alternative narration below has a different duration and shot order.
+The supplied `Closeout-demo.mp4` runs for 2 minutes 41 seconds at 1920 × 1080, H.264, 25 fps. It is a silent, captioned edit of real production browser captures. The [capture log](../reports/ui-capture.json) records a user cancellation, an explicit retry through Nym, a verified evidence download and reopening of the saved review. The live wait is shortened and labeled. The four worker interruptions come from the [separate benchmark](../reports/routing.json). The alternative narration below has a different duration and shot order.
 
 ## Video script and shot list
 

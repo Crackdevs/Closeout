@@ -242,6 +242,7 @@ test('CSV validation, exact one-unit difference, public export excludes private 
   expect(Object.keys(JSON.parse(text))).toEqual(['evidence', 'route'])
   await page.keyboard.press('Escape')
   await btn(page, 'Edit inputs').click()
+  await btn(page, 'Edit CSV').click()
   await page.locator('#csv').fill(file('approved.csv'))
   await btn(page, 'Verify through Nym').click()
   await expect(heading(page, 'Finalized and reconciled')).toBeVisible()
@@ -349,6 +350,7 @@ test('local approval preview counts exact units before a lookup and clears on in
       .locator('#hash')
       .evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1),
   ).toBe(true)
+  await btn(page, 'Edit CSV').click()
   await page.locator('#csv').fill(file('approved.csv').replace('120\n', '120.000000000000000001\n'))
   await expect(summary).toContainText('380.000000000000000001 USDT')
   await page.locator('#csv').fill(file('invalid.csv'))

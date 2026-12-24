@@ -1,50 +1,58 @@
 {
-  "started": "2026-12-23T21:37:06.428Z",
+  "started": "2026-12-24T01:12:10.480Z",
   "node": "v24.24.0",
   "platform": "win32",
   "release": "10.0.26300",
   "npm": "11.6.2",
-  "install": "Separate workspace, npm ci --no-audit --no-fund --prefer-offline",
+  "install": "Previously clean workspace. Updated with the exact new package lock and npm install --offline --ignore-scripts --no-audit --no-fund.",
   "checks": [
     {
       "command": "npm run lint",
       "status": 0,
-      "ms": 20360
+      "ms": 8120
     },
     {
       "command": "npm run typecheck",
       "status": 0,
-      "ms": 30365
+      "ms": 85885
     },
     {
       "command": "npm test",
       "status": 0,
-      "ms": 6618,
+      "ms": 34302,
       "passed": 88
     },
     {
       "command": "npm run offline",
       "status": 0,
-      "ms": 4713
+      "ms": 107864
     },
     {
       "command": "npm run samples",
       "status": 0,
-      "ms": 3826
+      "ms": 13373
     },
     {
       "command": "npm run build",
       "status": 0,
-      "ms": 11211
+      "ms": 141826
     },
     {
       "command": "npm run e2e -- --reporter=list",
+      "status": 1,
+      "ms": 571232,
+      "passed": 24,
+      "error": "Browser process restart exceeded the 90-second test limit. All other browser checks passed."
+    },
+    {
+      "command": "npm run e2e -- --reporter=list --last-failed",
       "status": 0,
-      "ms": 138457,
-      "passed": 23
+      "ms": 77871,
+      "passed": 1,
+      "scope": "Re-ran the browser restart test with unchanged assertions and deadline."
     }
   ],
-  "finished": "2026-12-23T21:40:42.095Z",
+  "finished": "2026-12-24T01:30:00.631Z",
   "identicalStandalone": true,
   "localBrowserServer": "Reused current production server on 43156. Static preview launched from clean build on 43157."
 }

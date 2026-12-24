@@ -92,6 +92,7 @@ export function Drawer({
 export function Guide({ start }: { start?: () => void }) {
   return (
     <>
+      <h3 className="opening">The payment succeeded. Did the right people get paid?</h3>
       <p>
         Closeout checks a public BNB Smart Chain payout against a separate approval file. You don’t need a
         wallet. Closeout cannot sign or send payments.

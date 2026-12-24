@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-23T21:25:10.187Z",
+  "capturedAt": "2026-12-24T01:15:52.572Z",
   "example": "A",
   "browser": "159.0.8154.108",
   "posts": 2,
@@ -13,7 +13,7 @@
         "reading",
         "finality"
       ],
-      "ms": 29122,
+      "ms": 64785,
       "verdict": "Finalized and reconciled"
     }
   ],
@@ -21,51 +21,51 @@
   "canceledByUser": true,
   "successfulAttempt": 0,
   "route": {
-    "setupMs": 8863,
+    "setupMs": 20114,
     "calls": [
       {
         "method": "eth_chainId",
-        "ms": 4748,
+        "ms": 12682,
         "ok": true
       },
       {
         "method": "eth_getTransactionDataAndReceipt",
-        "ms": 559,
+        "ms": 1284,
         "ok": true
       },
       {
         "method": "eth_getBlockByNumber",
-        "ms": 784,
+        "ms": 1453,
         "ok": true
       },
       {
         "method": "eth_getBlockByNumber",
-        "ms": 2882,
+        "ms": 4298,
         "ok": true
       },
       {
         "method": "eth_getCode",
-        "ms": 892,
+        "ms": 1254,
         "ok": true
       },
       {
         "method": "eth_getCode",
-        "ms": 2613,
+        "ms": 4619,
         "ok": true
       },
       {
         "method": "eth_getCode",
-        "ms": 1562,
+        "ms": 1349,
         "ok": true
       },
       {
         "method": "eth_call",
-        "ms": 2854,
+        "ms": 5561,
         "ok": true
       }
     ],
-    "elapsedMs": 22782,
-    "completedAt": 1798061145299,
+    "elapsedMs": 55365,
+    "completedAt": 1798075028032,
     "observer": {
       "threads": 1,
       "setupSockets": 5,
@@ -84,7 +84,7 @@
       "lookups": 5,
       "active": 1,
       "dispatches": 8,
-      "setupMs": 8862,
+      "setupMs": 20111,
       "requests": 8,
       "state": "ready"
     },
@@ -110,5 +110,5 @@
   },
   "verifiedDownload": true,
   "passed": true,
-  "finishedAt": "2026-12-23T21:25:48.932Z"
+  "finishedAt": "2026-12-24T01:17:25.603Z"
 }

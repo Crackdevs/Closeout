@@ -1,23 +1,10 @@
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  BookOpen,
-  ChevronRight,
-  CirclePlay,
-  Files,
-  History,
-  Menu,
-  MonitorCheck,
-  Network,
-  Plus,
-  ShieldCheck,
-} from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Menu, Plus } from 'lucide-react'
 import f from '../fixtures/A.json'
 import { compare, parseCSV, verify } from '../core/index.ts'
 import { Drawer, examples, Guide } from './common.tsx'
-import { Statement, NetworkIcon } from './Statement.tsx'
+import { Statement } from './Statement.tsx'
 import { Report } from './Report.tsx'
 import { Local } from './Local.tsx'
 import { local } from './api.ts'
@@ -25,16 +12,17 @@ import './style.css'
 import './responsive.css'
 
 const payment = verify(f, f.txData.hash, 'archived')
+
 function Brand() {
   return (
     <div className="wordmark">
-      <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" width="34" height="34">
-        <path fill="#a5bbff" d="M2 10 18 1l16 9-8 4.5-8-4.5-8 4.5Z" />
-        <path fill="#708fff" d="M2 10v16l8-4.5v-7Z" />
-        <path fill="#fff" d="m2 26 8-4.5 8 4.5 8-4.5 8 4.5-16 9Z" />
-        <path fill="#c3d0ff" d="m14 17.5 4-2.25 4 2.25-4 2.25Z" />
+      <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.35">
+        <path d="M35.8 12A17.7 17.7 0 1 0 35.8 28" />
+        <path d="M32 14A13.4 13.4 0 1 0 32 26" />
+        <path d="M28.1 16A9.1 9.1 0 1 0 28.1 24" />
+        <path d="M20 18.8h18v2.4H20z" stroke="none" fill="currentColor" />
       </svg>
-      Closeout
+      <span>Closeout</span>
     </div>
   )
 }
@@ -52,21 +40,9 @@ function App() {
   }
   const open = () => setPanel('guide')
   const rows = compare(parseCSV(examples[scenario + '.csv']), payment.payouts)
+
   const navigation = (
     <nav aria-label="Workspace">
-      <div className="group-label">Workspace</div>
-      <button
-        className="current"
-        type="button"
-        aria-current="page"
-        onClick={() => {
-          close()
-          window.scrollTo(0, 0)
-        }}
-      >
-        <Files />
-        Payment review
-      </button>
       {local && (
         <button
           type="button"
@@ -77,112 +53,65 @@ function App() {
             setDrawer(true)
           }}
         >
-          <History />
           Local history
         </button>
       )}
-      <div className="group-label">Resources</div>
       <button type="button" onClick={() => setPanel('report')}>
-        <Network />
         Nym routing report
       </button>
       <button type="button" onClick={open}>
-        <BookOpen />
         Review guide
       </button>
-      <div className="chain">
-        <NetworkIcon />
-        <div>
-          BNB Smart Chain<small>Mainnet · Read only</small>
-        </div>
-      </div>
     </nav>
   )
   return (
     <>
-      <aside className="sidebar">
-        <Brand />
-        {navigation}
-      </aside>
-      <div className="sheet" id="review">
-        <header>
-          <div className="wrap top">
+      <header>
+        <div className="wrap top">
+          <Brand />
+          <div className="mode">{review ? 'Local agent' : 'Recorded example'}</div>
+          {navigation}
+          {review ? (
             <button
               type="button"
-              className="icon menu"
-              aria-label="Open navigation"
-              onClick={() => setPanel('menu')}
+              className="back"
+              disabled={busy}
+              onClick={() => {
+                setReview(false)
+                change('approved')
+                window.scrollTo(0, 0)
+              }}
             >
-              <Menu />
+              <ArrowLeft /> Recorded example
             </button>
-            <div className="small-brand">
-              <Brand />
-            </div>
-            <div className="crumb">
-              Payment review{' '}
-              {!review && (
-                <>
-                  <ChevronRight /> <span>CO-0001</span>
-                </>
-              )}
-            </div>
-            <div className="mode">
-              {review ? <MonitorCheck /> : <CirclePlay />}
-              {review ? 'Local agent' : 'Recorded example'}
-            </div>
-            {review ? (
-              <button
-                type="button"
-                className="back"
-                disabled={busy}
-                onClick={() => {
-                  setReview(false)
-                  change('approved')
-                  window.scrollTo(0, 0)
-                }}
-              >
-                <ArrowLeft />
-                Recorded example
-              </button>
-            ) : local ? (
-              <button type="button" className="primary" onClick={start}>
-                <Plus />
-                Start local review
-              </button>
-            ) : (
-              <button type="button" className="primary" onClick={open}>
-                How to run live
-                <ArrowUpRight />
-              </button>
-            )}
-          </div>
-        </header>
-        <main className="wrap">
-          <div className="compact-context">
-            {!review && (
-              <>
-                CO-0001 <span> / </span>
-                <span className="tablet-label">Payment review</span>
-                <span className="phone-label">Recorded example</span>
-              </>
-            )}
-          </div>
-          {review ? (
-            <Local guide={open} drawer={drawer} setDrawer={setDrawer} setBusy={setBusy} />
+          ) : local ? (
+            <button type="button" className="primary" onClick={start}>
+              <Plus />
+              Start local review
+            </button>
           ) : (
-            <Statement p={payment} rows={rows} scenario={scenario} change={change} />
-          )}
-          <footer>
-            <span>
-              <ShieldCheck />
-              Read-only · No wallet connection
-            </span>
-            <button type="button" className="text" onClick={open}>
-              Privacy &amp; review guide <ChevronRight />
+            <button type="button" className="primary" onClick={open}>
+              How to run live
+              <ArrowUpRight />
             </button>
-          </footer>
-        </main>
-      </div>
+          )}
+          <button
+            type="button"
+            className="icon menu"
+            aria-label="Open navigation"
+            onClick={() => setPanel('menu')}
+          >
+            <Menu />
+          </button>
+        </div>
+      </header>
+      <main className="wrap">
+        {review ? (
+          <Local guide={open} drawer={drawer} setDrawer={setDrawer} setBusy={setBusy} />
+        ) : (
+          <Statement p={payment} rows={rows} scenario={scenario} change={change} />
+        )}
+      </main>
       {panel === 'menu' && (
         <Drawer key="menu" title="Navigation" close={close}>
           {navigation}

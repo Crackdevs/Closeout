@@ -12,7 +12,7 @@ try {
   await page.goto('http://127.0.0.1:43156/')
   await page.getByText('Finalized and reconciled').waitFor({ timeout: 5000 })
   await page.evaluate(() => document.fonts.ready)
-  for (const width of [1440, 1280, 1024, 768, 390, 360]) {
+  for (const width of [1440, 1280, 1024, 768, 620, 390, 360]) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 980 })
     for (const mode of ['match', 'changed']) {
       if (mode === 'changed') await page.getByText('Change one recipient').click()

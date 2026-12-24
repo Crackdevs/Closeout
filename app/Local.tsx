@@ -1,6 +1,7 @@
 import { useMemo, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, FileUp, RotateCcw, ShieldCheck, X } from 'lucide-react'
-import { compare, parseCSV, proposal, ReviewError, LIMIT, type Row } from '../core/index.ts'
+import { compare, parseCSV, proposal, ReviewError, LIMIT, type Approved, type Row } from '../core/index.ts'
+import { ApprovalPreview } from './ApprovalPreview.tsx'
 import archive from '../fixtures/A.json'
 import { request } from './api.ts'
 import {
@@ -34,14 +35,19 @@ function FileField({
   change,
   value,
   fail,
+  approvals,
 }: {
   name: string
   type: 'csv' | 'json'
   change: (text: string) => void
   value: string
   fail: (msg: string) => void
+  approvals?: Approved[]
 }) {
   const seq = useRef(0)
+  const editor = useRef<HTMLTextAreaElement>(null)
+  const [editing, setEditing] = useState(false)
+  const preview = approvals && !editing
   useEffect(
     () => () => {
       seq.current++
@@ -51,40 +57,61 @@ function FileField({
   return (
     <div className="field">
       <div className="split">
-        <label htmlFor={type}>{name}</label>
-        <label className="upload">
-          <FileUp /> Choose file
-          <input
-            aria-label={'Choose ' + type + ' file'}
-            type="file"
-            accept={'.' + type}
-            onChange={async (e) => {
-              const file = e.currentTarget.files?.[0]
-              e.currentTarget.value = ''
-              if (!file) return
-              const s = ++seq.current
-              change('')
-              if (file.size > LIMIT) return fail('Use a UTF-8 file up to 128 KiB.')
-              try {
-                const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
-                  await file.arrayBuffer(),
-                )
-                if (seq.current === s) change(raw)
-              } catch {
-                if (seq.current === s) fail('Cannot read this file. Use UTF-8 text.')
-              }
-            }}
-          />
-        </label>
+        {preview ? <span className="approval-label">{name}</span> : <label htmlFor={type}>{name}</label>}
+        <div className="approval-controls">
+          {approvals && (
+            <button
+              type="button"
+              className="text"
+              onClick={() => {
+                setEditing(!editing)
+                if (!editing) requestAnimationFrame(() => editor.current?.focus())
+              }}
+            >
+              {editing ? 'Preview' : 'Edit CSV'}
+            </button>
+          )}
+          <label className="upload">
+            <FileUp /> Choose file
+            <input
+              aria-label={'Choose ' + type + ' file'}
+              type="file"
+              accept={'.' + type}
+              onChange={async (e) => {
+                const file = e.currentTarget.files?.[0]
+                e.currentTarget.value = ''
+                if (!file) return
+                const s = ++seq.current
+                change('')
+                if (file.size > LIMIT) return fail('Use a UTF-8 file up to 128 KiB.')
+                try {
+                  const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
+                    await file.arrayBuffer(),
+                  )
+                  if (seq.current === s) {
+                    setEditing(false)
+                    change(raw)
+                  }
+                } catch {
+                  if (seq.current === s) fail('Cannot read this file. Use UTF-8 text.')
+                }
+              }}
+            />
+          </label>
+        </div>
       </div>
+      {preview && <ApprovalPreview rows={approvals} />}
       <textarea
         id={type}
+        ref={editor}
+        hidden={preview}
         spellCheck={false}
         autoComplete="off"
         rows={type === 'csv' ? 5 : 4}
         value={value}
         onChange={(e) => {
           seq.current++
+          setEditing(true)
           change(e.target.value)
         }}
         placeholder={type === 'csv' ? 'reference,recipient,amount' : 'Paste the unsigned envelope here'}
@@ -93,22 +120,13 @@ function FileField({
   )
 }
 
-function ListSummary({ csv }: { csv: string }) {
-  const summary = useMemo(() => {
-    if (!csv) return
-    try {
-      const rows = parseCSV(csv)
-      return { count: rows.length, total: money(rows.reduce((total, row) => total + row.amount, 0n)) }
-    } catch {
-      return
-    }
-  }, [csv])
-  return summary ? (
+function ListSummary({ rows }: { rows?: Approved[] }) {
+  return rows ? (
     <p className="list-summary" aria-live="polite">
       <span>
-        {summary.count} {summary.count === 1 ? 'recipient' : 'recipients'}
+        {rows.length} {rows.length === 1 ? 'recipient' : 'recipients'}
       </span>
-      <strong>{summary.total} USDT</strong>
+      <strong>{money(rows.reduce((total, row) => total + row.amount, 0n))} USDT</strong>
     </p>
   ) : (
     <p className="muted">
@@ -136,6 +154,16 @@ export function Local({
   const [bound, setBound] = useState<Saved>()
   const [hash, setHash] = useState('')
   const [csv, setCSV] = useState('')
+  const [listVersion, setListVersion] = useState(0)
+  const approvals = useMemo(() => {
+    if (!csv) return
+    try {
+      return parseCSV(csv)
+    } catch {
+      // Keep invalid input editable. The review action reports the exact row and reason.
+      return
+    }
+  }, [csv])
   const [payer, setPayer] = useState('')
   const [json, setJSON] = useState('')
   const [progress, setProgress] = useState('')
@@ -210,6 +238,7 @@ export function Local({
     setView(mode)
     setId(record?.id ?? randomId())
     setCSV('')
+    setListVersion((n) => n + 1)
     setHash('')
     setPayer('')
     setJSON('')
@@ -223,6 +252,7 @@ export function Local({
   function fill() {
     clear()
     setCSV(examples['approved.csv'])
+    setListVersion((n) => n + 1)
     if (pre) {
       setPayer(sample.from)
       setJSON(examples['proposal.json'])
@@ -488,7 +518,9 @@ export function Local({
                 </>
               )}
               <FileField
+                key={listVersion}
                 type="csv"
+                approvals={approvals}
                 name="Approved list · CSV"
                 value={csv}
                 fail={fileFail}
@@ -500,7 +532,7 @@ export function Local({
               {(pre ? json === examples['proposal.json'] : practice) && (
                 <p className="practice">Example A uses a separate practice history.</p>
               )}
-              <ListSummary csv={csv} />
+              <ListSummary rows={approvals} />
               {!inFlight && !compared && (
                 <button type="button" className="primary" onClick={run}>
                   {pre ? 'Compare locally' : error ? 'Retry through Nym' : 'Verify through Nym'}{' '}
@@ -540,8 +572,7 @@ export function Local({
           </section>
           <aside className="side">
             <section className="panel notes">
-              <ShieldCheck />
-              <h2>{pre ? 'Offline comparison' : 'Protected lookup'}</h2>
+              <h2>{pre ? 'Offline comparison' : 'What leaves this device?'}</h2>
               <p>
                 {pre
                   ? 'The file and unsigned transaction stay in this tab. Save a local fingerprint to check the executed call later. Gas terms may change.'
@@ -560,8 +591,8 @@ export function Local({
             </section>
             <p>Local history protects this browser profile only. Private windows can lose it when closed.</p>
             <p>
-              Supported scope · BSC mainnet, Disperse, USDT at 0x55d3…7955. Never repeat a payment because
-              evidence is unavailable.
+              Only Disperse payouts in USDT on BNB Smart Chain are supported. If evidence is missing, check
+              again before making another payment.
             </p>
           </aside>
         </div>
