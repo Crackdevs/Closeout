@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Download } from 'lucide-react'
 import data from '../reports/routing.json'
 import controls from '../reports/controls.json'
@@ -52,11 +52,61 @@ function issue(s: Session) {
   return 'Exit unverified'
 }
 
+// Keep a single semantic table at every size. Narrow drawers split the
+// sessions into groups so each trace has at least 44px of touch width.
 function SessionRecord() {
+  const frame = useRef<HTMLElement>(null)
+  const [columns, setColumns] = useState(data.sessions.length)
   const [hovered, setHovered] = useState<number>()
+  const [selected, select] = useState<number>()
+  useLayoutEffect(() => {
+    const element = frame.current
+    if (!element) return
+    const measure = () => {
+      const width = element.clientWidth
+      // The enclosing native dialog may still be closed on the first layout.
+      if (!width) return
+      setColumns(
+        width >= 465 ? data.sessions.length : Math.min(5, Math.max(1, Math.floor((width - 62) / 44))),
+      )
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  const compact = columns < data.sessions.length
+  const groups = Array.from({ length: Math.ceil(data.sessions.length / columns) }, (_, i) =>
+    data.sessions.slice(i * columns, (i + 1) * columns),
+  )
+  const traced = compact ? selected : hovered
+  const active = data.sessions.find((s) => s.index === selected)
+  const toggle = (index: number) => select((current) => (current === index ? undefined : index))
+  const heading = (group: Session[]) => (
+    <tr className="nr-session-head">
+      <th scope="col">Session</th>
+      {group.map((s) => (
+        <th scope="col" id={'nr-session-' + s.index} key={s.index}>
+          {compact ? (
+            <button
+              type="button"
+              className="nr-trace"
+              aria-label={'Trace session ' + twoDigits(s.index)}
+              aria-pressed={selected === s.index}
+              onClick={() => toggle(s.index)}
+            >
+              {twoDigits(s.index)}
+            </button>
+          ) : (
+            twoDigits(s.index)
+          )}
+        </th>
+      ))}
+    </tr>
+  )
   const incomplete = data.sessions.filter((s) => !stages.every((stage) => stage.outcome(s) === 'Passed'))
   return (
-    <section>
+    <section ref={frame}>
       <div className="nr-date">
         <span>Recorded benchmark</span>
         <time dateTime={data.started}>{date} UTC</time>
@@ -64,14 +114,15 @@ function SessionRecord() {
       <h3 className="nr-result">
         {data.sessions.length - incomplete.length} of {data.sessions.length} sessions completed
       </h3>
-      <p>
-        {data.setup.success} tunnels opened. Median setup took {(data.setup.medianMs / 1000).toFixed(2)}{' '}
-        seconds.
+      <p className="nr-overview">
+        {data.setup.success} tunnels opened. Median setup took{' '}
+        <span>{(data.setup.medianMs / 1000).toFixed(2)} seconds.</span>
       </p>
       <table
-        className="nr-stages"
+        className={compact ? 'nr-stages nr-touch' : 'nr-stages'}
         aria-label="Nym benchmark outcomes by session"
         onPointerOver={(event) => {
+          if (compact || event.pointerType === 'touch') return
           const cell = event.target instanceof Element ? event.target.closest('td, th') : null
           if (cell instanceof HTMLTableCellElement) setHovered(data.sessions[cell.cellIndex - 1]?.index)
         }}
@@ -79,38 +130,52 @@ function SessionRecord() {
       >
         <colgroup>
           <col />
-          {data.sessions.map((s) => (
-            <col key={s.index} className={hovered === s.index ? 'traced' : undefined} />
+          {groups[0].map((s) => (
+            <col key={s.index} className={!compact && traced === s.index ? 'traced' : undefined} />
           ))}
         </colgroup>
-        <thead>
-          <tr>
-            <th scope="col">Session</th>
-            {data.sessions.map((s) => (
-              <th scope="col" key={s.index}>
-                {twoDigits(s.index)}
-              </th>
+        <thead>{heading(groups[0])}</thead>
+        {groups.map((group, batch) => (
+          <tbody key={group[0].index}>
+            {batch > 0 && heading(group)}
+            {stages.map((stage, i) => (
+              <tr key={stage.title}>
+                <th scope="row" id={`nr-stage-${batch}-${i}`}>
+                  {stage.title}
+                </th>
+                {group.map((s) => {
+                  const outcome = stage.outcome(s)
+                  const join = i > 0 && stages[i - 1].outcome(s) === 'Passed' && outcome !== 'Not run'
+                  return (
+                    <td
+                      key={s.index}
+                      headers={`nr-session-${s.index} nr-stage-${batch}-${i}`}
+                      data-selected={compact && selected === s.index ? 'true' : undefined}
+                      className={join ? 'nr-link' : undefined}
+                    >
+                      <span className="sr">{outcome}</span>
+                      <span aria-hidden="true" className="nr-mark" data-outcome={outcome} />
+                    </td>
+                  )
+                })}
+              </tr>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {stages.map((stage, i) => (
-            <tr key={stage.title}>
-              <th scope="row">{stage.title}</th>
-              {data.sessions.map((s) => {
-                const outcome = stage.outcome(s)
-                const join = i > 0 && stages[i - 1].outcome(s) === 'Passed' && outcome !== 'Not run'
-                return (
-                  <td key={s.index} className={join ? 'nr-link' : undefined}>
-                    <span className="sr">{outcome}</span>
-                    <span aria-hidden="true" className="nr-mark" data-outcome={outcome} />
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
-        </tbody>
+          </tbody>
+        ))}
       </table>
+      {compact && (
+        <p className="nr-timing" role="status">
+          {active ? (
+            <>
+              <strong>Session {twoDigits(active.index)}</strong> ·{' '}
+              {active.setup === 'ready' ? 'Opened in' : 'Setup failed after'}{' '}
+              {milliseconds(active.stats.setupMs)} ms
+            </>
+          ) : (
+            'Select a session to see its setup time.'
+          )}
+        </p>
+      )}
       <div className="nr-key" aria-hidden="true">
         {['Passed', 'Failed', 'Not run'].map((label) => (
           <span key={label}>
@@ -124,15 +189,29 @@ function SessionRecord() {
           {incomplete.map((s) => (
             <li
               key={s.index}
-              className={hovered === s.index ? 'traced' : undefined}
-              onPointerEnter={() => setHovered(s.index)}
+              className={traced === s.index ? 'traced' : undefined}
+              onPointerEnter={() => {
+                if (!compact) setHovered(s.index)
+              }}
               onPointerLeave={() => setHovered(undefined)}
             >
-              <span>
-                <span className="sr">Session </span>
-                {twoDigits(s.index)}
-              </span>
-              {issue(s)}
+              {compact ? (
+                <button type="button" aria-pressed={selected === s.index} onClick={() => toggle(s.index)}>
+                  <span>
+                    <span className="sr">Session </span>
+                    {twoDigits(s.index)}
+                  </span>
+                  {issue(s)}
+                </button>
+              ) : (
+                <>
+                  <span>
+                    <span className="sr">Session </span>
+                    {twoDigits(s.index)}
+                  </span>
+                  {issue(s)}
+                </>
+              )}
             </li>
           ))}
         </ul>

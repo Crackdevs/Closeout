@@ -350,62 +350,27 @@
   }
 }
 @media (max-width: 599px) {
-  :root {
-    --gutter: 18px;
-  }
   main {
     padding: 18px 0 32px;
   }
-  .top {
-    gap: 6px;
-  }
   .wordmark {
     gap: 5px;
-    font-size: 28px;
-  }
-  .wordmark svg {
-    width: 26px;
-    height: 26px;
   }
   .statement {
     display: flex;
     align-items: stretch;
     flex-direction: column;
-    gap: 18px;
   }
   .note {
-    padding: 19px 21px;
-    min-height: 145px;
     aspect-ratio: auto;
     gap: 5px;
-  }
-  .note-top {
-    font-size: 12.5px;
   }
   .note-foot {
     font-size: 12px;
     gap: 9px;
   }
 
-  .ref {
-    margin-bottom: 8px;
-  }
-  .summary .verdict h2 {
-    font-size: 28px;
-  }
-  .summary .verdict .seal {
-    margin-top: 2px;
-  }
-  .summary .details {
-    font-size: 13.5px;
-  }
-  .proof {
-    margin-top: 10px;
-  }
   .tx {
-    font-size: 12px;
-  }
-  .tx code {
     font-size: 12px;
   }
   .evidence {
@@ -413,163 +378,13 @@
   }
   .editbar {
     margin-top: 0;
-    padding: 0 4px;
-  }
-  .choices {
-    display: grid;
-    grid-template-columns: 0.84fr 1.1fr 1fr;
-    gap: 6px;
-  }
-  .choices button {
-    font-size: 12px;
-    gap: 7px;
-    text-align: left;
-    line-height: 1.3;
-    text-wrap: balance;
-  }
-
-  .tools {
-    flex-direction: column-reverse;
-    gap: 0;
-    align-items: stretch;
-  }
-  .filters {
-    gap: 26px;
   }
   .filters button {
     font-size: 14px;
-    gap: 7px;
-  }
-  .actions {
-    padding: 0;
-    gap: 16px;
-  }
-  .export,
-  .search input {
-    font-size: 13px;
   }
   .search {
-    flex: 1;
     min-width: 0;
     border-bottom: 0;
-  }
-  .roster table,
-  .roster tbody,
-  .roster tfoot {
-    display: block;
-  }
-  .roster thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .roster tbody tr:not(.empty) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 31%);
-    border-bottom: 1px solid var(--line);
-    padding: 0 4px 10px;
-  }
-  .roster tbody tr.exception {
-    padding-inline: 9px;
-    box-shadow: inset 3px 0 #bb660e;
-  }
-  .roster tr.exception td:first-child {
-    box-shadow: none;
-  }
-  .roster table tr td,
-  .roster table tr td:last-child {
-    border: none;
-    height: auto;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    padding: 0;
-    font-size: 13px;
-  }
-  .roster .empty {
-    display: block;
-  }
-  .roster .empty td {
-    flex-direction: column;
-    padding-block: 16px;
-    justify-content: center;
-  }
-  .roster tbody td:first-child {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  .roster tbody td:last-child {
-    grid-row: 1;
-    grid-column: 2;
-    justify-self: end;
-    align-self: center;
-    justify-content: flex-end;
-  }
-  .outcome {
-    font-size: 12px;
-    white-space: nowrap;
-    padding-right: 18px;
-  }
-  .chev {
-    top: 22px;
-    right: 4px;
-  }
-  .exception .chev {
-    right: 8px;
-  }
-  .roster button.rowhit {
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .roster tbody td:nth-child(2),
-  .roster tbody td:nth-child(3) {
-    grid-column: 1;
-    min-height: 25px;
-  }
-  .roster tbody td:nth-child(2):before,
-  .roster tbody td:nth-child(3):before,
-  .roster tfoot td[data-label]:before {
-    content: attr(data-label);
-    font-size: 12px;
-    font-weight: 430;
-    color: var(--low);
-    min-width: 68px;
-    text-align: left;
-  }
-  .address {
-    font-size: 13px;
-  }
-  .roster tbody td:nth-child(4),
-  .roster tbody td:nth-child(5) {
-    grid-column: 2;
-    justify-content: center;
-    align-items: flex-end;
-    flex-direction: column;
-    font-size: 13px;
-  }
-  .roster tbody td:nth-child(4) {
-    grid-row: 2;
-  }
-  .roster tbody td:nth-child(5) {
-    grid-row: 3;
-  }
-  .roster tfoot tr {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    row-gap: 6px;
-    border-bottom: 3px double #94a096;
-    padding: 14px 4px;
-  }
-  .roster tfoot td:last-child {
-    grid-row: 1;
-    grid-column: 2;
-    justify-content: flex-end;
-  }
-  .roster tfoot td[data-label] {
-    grid-column: 1 / -1;
-    justify-content: space-between;
   }
   .hint {
     font-size: 12px;
@@ -610,67 +425,9 @@
     font-size: 13px;
   }
 }
-@media (max-width: 401px) {
-  :root {
-    --gutter: 14px;
-  }
-  .wordmark {
-    font-size: 25px;
-  }
-  .wordmark svg {
-    width: 24px;
-    height: 24px;
-  }
-  .top .primary,
-  .top .back {
-    font-size: 12px;
-    padding-inline: 10px;
-  }
-  .top .primary svg,
-  .top .back svg {
-    display: none;
-  }
-  .choices button {
-    gap: 4px;
-  }
-  .tx > span:first-child {
-    display: none;
-  }
-  .summary .verdict h2 {
-    font-size: 26px;
-  }
-
-  .search input {
-    font-size: 12px;
-  }
-  .actions {
-    gap: 6px;
-  }
-}
 @media (max-width: 345px) {
-  .wordmark {
-    font-size: 23px;
-  }
-  .wordmark svg {
-    width: 21px;
-    height: 21px;
-  }
-  .top .primary,
-  .top .back {
-    padding-inline: 6px;
-  }
-  .choices button {
-    font-size: 11.5px;
-  }
-  .note {
-    padding-left: 16px;
-  }
-
   .address {
     font-size: 12px;
-  }
-  .search input {
-    font-size: 11.5px;
   }
 }
 @supports not (field-sizing: content) {
@@ -796,12 +553,16 @@
   }
 }
 @media (max-width: 599px) {
+  .editbar {
+    padding: 4px;
+    border: 0;
+    border-radius: 4px;
+  }
   .choices {
-    gap: 0;
+    display: grid;
     grid-template-columns: 0.84fr 1.2fr 1.1fr;
   }
   .choices button {
-    font-size: 12.5px;
     line-height: 1.27;
     text-wrap: balance;
     text-align: center;
@@ -809,35 +570,19 @@
     font-weight: 500;
     justify-content: center;
     gap: 0;
-    padding-inline: 8px;
-  }
-
-  .editbar {
-    padding: 4px;
-    border: 0;
-    border-radius: 4px;
   }
   .plate {
     width: 44%;
     right: -4%;
   }
-  .note {
-    min-height: 142px;
-  }
   .note-top {
     font-size: 13px;
   }
   .funding {
-    font-size: 12.5px;
-    justify-content: flex-start;
-    gap: 4px 18px;
+    row-gap: 4px;
   }
   .proof {
     border: 0;
-    margin-top: 1px;
-  }
-  .amount strong {
-    font-size: clamp(40px, 14cqw, 58px);
   }
   .amount span {
     display: inline;
@@ -846,33 +591,8 @@
   .note-top span {
     display: none;
   }
-  .summary .details {
-    font-size: 13px;
-  }
   .hint {
     margin-top: 14px;
-  }
-  .statement {
-    gap: 16px;
-  }
-  .roster button.rowhit {
-    font-size: 13px;
-  }
-}
-@media (max-width: 366px) {
-  .choices button {
-    font-size: 12px;
-    padding-inline: 5px;
-  }
-  .funding {
-    font-size: 12px;
-    gap: 5px 10px;
-  }
-  .amount span {
-    font-size: 13px;
-  }
-  .amount strong {
-    font-size: 13.5cqw;
   }
 }
 @media (min-width: 761px) and (max-height: 820px) {
@@ -964,15 +684,7 @@
   .roster .empty strong {
     font-size: 22px;
   }
-  .choices button {
-    padding-inline: 6px;
-  }
   .roster .exception button.rowhit {
     padding: 0;
-  }
-}
-@media (max-width: 366px) {
-  .choices button {
-    padding-inline: 3px;
   }
 }

@@ -19,6 +19,8 @@ Open the supplied standalone **Closeout.html** in a modern browser, including of
 
 Choose **Exceptions** to isolate discrepancies. Press **Ctrl + /** to search by reference or full wallet address. In a recipient view, the left and right arrow keys follow the filtered list. Expand **Amounts in base units** for the exact values. Totals and exported CSV files include the full list. Keep exports private.
 
+On a phone, tap the magnifying glass to search. Open a [recipient](docs/screens/phone-wallet.png) and use **Previous** and **Next**, or swipe sideways across the explanation. Addresses remain selectable. Open the menu for the [routing report](docs/screens/phone-route.png) and tap a session number to see its recorded setup time. The standalone page uses the recorded example. Live reviews require the local agent on the device running the browser.
+
 [Desktop example](docs/screens/match-1440.png) · [Narrow pane](docs/screens/pane.png) · [Approval preview](docs/screens/local.png) · [Amount exceptions](docs/screens/issues.png) · [Mobile review](docs/screens/changed-360.png) · [Address details](docs/screens/detailmobile.png) · [Receipt](docs/screens/receipt.png) · [Routing report](docs/screens/route.png)
 
 ## Run the real agent on Windows

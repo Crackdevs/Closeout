@@ -1,0 +1,577 @@
+/* Keep the paper inside the display cutout, including after rotation. */
+:root {
+  --safe-x: max(env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.wrap {
+  width: min(calc(100% - 2 * max(var(--gutter), var(--safe-x))), 1112px);
+}
+header {
+  padding-top: env(safe-area-inset-top);
+}
+body {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+dialog {
+  --inset: max(clamp(18px, 5vw, 34px), var(--safe-x));
+  --trim: max(clamp(12px, 4vw, 26px), env(safe-area-inset-right));
+  max-height: 100dvh;
+}
+.drawer-head {
+  padding-top: calc(15px + env(safe-area-inset-top));
+}
+.drawer-body {
+  padding-bottom: calc(38px + env(safe-area-inset-bottom));
+}
+.icon.search-close,
+.step-direction {
+  display: none;
+}
+.full-reference {
+  color: var(--low);
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+.full-reference code {
+  display: block;
+  margin-top: 2px;
+}
+@media (pointer: coarse) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  button:enabled:active:not(.primary, .rowhit),
+  summary:active,
+  .upload:active {
+    background-color: #163d2911;
+  }
+  :is(button, summary, .upload) {
+    touch-action: manipulation;
+  }
+  .inspection {
+    touch-action: pan-y pinch-zoom;
+  }
+  .search {
+    height: 46px;
+  }
+  .search input {
+    font-size: 16px;
+    min-width: 0;
+  }
+  .search input::placeholder {
+    font-size: 12px;
+  }
+  .search kbd {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  :root {
+    --gutter: clamp(14px, 4.6vw, 22px);
+  }
+  .top {
+    height: 68px;
+    gap: 9px;
+  }
+  .wordmark {
+    font-size: clamp(25px, 7.5vw, 32px);
+  }
+  .wordmark svg {
+    width: 1em;
+    height: 1em;
+  }
+  .review-instruction {
+    display: inline-block;
+  }
+  .review-instruction::first-letter {
+    text-transform: uppercase;
+  }
+  .review-instruction span,
+  .top .full-label {
+    display: none;
+  }
+  .top :is(.primary, .back) {
+    font-size: 13px;
+    gap: 5px;
+    padding-inline: clamp(9px, 3.2vw, 14px);
+  }
+  .top :is(.primary, .back) > span::first-letter {
+    text-transform: uppercase;
+  }
+  .top :is(.primary, .back) svg {
+    display: inline;
+    width: 16px;
+  }
+  .note {
+    min-height: clamp(142px, 40vw, 180px);
+    padding-inline: clamp(17px, 5.5vw, 26px);
+  }
+  .amount strong {
+    font-size: clamp(38px, 15cqw, 62px);
+  }
+  .amount span {
+    font-size: clamp(13px, 4.8cqw, 18px);
+  }
+  .statement {
+    gap: 19px;
+  }
+  .summary .verdict h2 {
+    font-size: clamp(25px, 7.6vw, 32px);
+  }
+  .summary .verdict .seal {
+    width: 21px;
+    height: 21px;
+  }
+  .summary .details {
+    font-size: 14px;
+    line-height: 1.45;
+    margin-left: -29px;
+  }
+  .funding {
+    font-size: clamp(12px, 3.6vw, 14px);
+    column-gap: clamp(10px, 4vw, 22px);
+  }
+  .funding[data-precise] {
+    display: grid;
+    overflow-wrap: anywhere;
+  }
+  .funding[data-precise] b {
+    display: block;
+    margin: 0;
+  }
+  .tx code {
+    font-size: 13px;
+  }
+  .proof {
+    margin-block: 3px 4px;
+  }
+  .choices button {
+    font-size: clamp(12.5px, 3.5vw, 14px);
+    min-height: 48px;
+    padding-inline: clamp(3px, 1.4vw, 8px);
+  }
+
+  /* The search field itself is the tap target, preserving keyboard focus
+     when the toolbar opens. Filters never change position. */
+  .roster .tools {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    z-index: 3;
+    background: var(--paper);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+    grid-template-rows: 48px;
+    gap: 0;
+  }
+  .tools .filters {
+    grid-area: 1 / 1;
+    gap: clamp(14px, 4.4vw, 24px);
+    min-width: 0;
+  }
+  .filters button {
+    min-width: 44px;
+    gap: 5px;
+  }
+  .tools[data-many] .recipient-label,
+  .export span,
+  button.export::before,
+  button.export::after {
+    display: none;
+  }
+  .tools .actions {
+    display: contents;
+  }
+  .export,
+  .tools .search,
+  .tools .search-close {
+    color: var(--pine);
+    width: 44px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+    grid-area: 1 / 2;
+  }
+  .tools .export {
+    grid-column: 3;
+  }
+  .actions svg {
+    width: 19px;
+    height: 19px;
+  }
+  .tools:not([data-search]) .search input {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+  }
+  .tools .search input {
+    min-width: 0;
+    font-size: 16px;
+  }
+  .tools .search input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  .tools .search input::placeholder {
+    font-size: 15px;
+  }
+  .tools:not([data-search]) input::placeholder {
+    color: transparent;
+  }
+  .tools[data-search] .search-close {
+    display: inline-flex;
+  }
+  .tools[data-search] .search {
+    grid-area: 2 / 1 / 3 / -1;
+    width: 100%;
+    gap: 10px;
+    padding-left: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .tools[data-search] .filters .selection {
+    bottom: 0;
+  }
+  .roster tbody tr {
+    scroll-margin-top: 104px;
+  }
+  dialog {
+    width: 100%;
+    border-left: none;
+  }
+  .drawer-head {
+    padding-top: calc(9px + env(safe-area-inset-top));
+    flex: none;
+  }
+  .drawer-body .codebox code {
+    font-size: 14px;
+    text-wrap: balance;
+  }
+  .drawer-body :is(.guide, .evidence-sheet, .finding, .fold) p {
+    font-size: 14px;
+    line-height: 1.52;
+  }
+  .stack button {
+    min-height: 54px;
+    font-size: 14px;
+  }
+  .stack code {
+    font-size: 12px;
+  }
+  /* Keep navigation at thumb level and reserve its full footprint in flow. */
+  .drawer-recipient[open] {
+    display: flex;
+    flex-direction: column;
+    scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  .drawer-recipient .drawer-body {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+  .drawer-recipient .inspection {
+    padding-block: 22px 12px;
+  }
+  .drawer-body .stepper {
+    position: sticky;
+    bottom: 0;
+    order: 2;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    margin: auto calc(-1 * var(--inset)) 0;
+    padding: 6px var(--trim) max(6px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--edge);
+    background: var(--paper);
+  }
+  .stepper button {
+    width: 100%;
+    min-height: 48px;
+    gap: 5px;
+    justify-content: flex-start;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  .stepper button:last-child {
+    justify-content: flex-end;
+  }
+  .stepper > span {
+    grid-area: 1 / 2;
+    color: var(--mid);
+    font-size: 14px;
+  }
+  .stepper .step-label {
+    display: none;
+  }
+  .step-direction {
+    display: inline;
+  }
+  .wallet-pair[data-precise] .entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .entry strong {
+    font-size: 15px;
+  }
+  .inspection:has([data-precise]) .ledger-data {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .inspection:has([data-precise]) dd {
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 350px) {
+  .top .primary .lucide-arrow-up-right {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .tools .recipient-label {
+    display: none;
+  }
+  .tools[data-many] .filters {
+    gap: 8px;
+  }
+  .tools[data-many] .filters button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 599px) and (max-height: 680px) {
+  .drawer-recipient .inspection {
+    padding-block: 12px 4px;
+  }
+  .inspection .finding {
+    padding-bottom: 10px;
+  }
+  .inspection .wallet-pair .entry {
+    padding-top: 12px;
+    row-gap: 5px;
+  }
+  .inspection .char-diff {
+    padding-top: 9px;
+    line-height: 1.55;
+  }
+  .inspection > .ledger-data {
+    margin-block: 14px 12px;
+    padding-top: 12px;
+    row-gap: 8px;
+  }
+}
+@media (min-width: 550px) and (max-width: 599px) and (max-height: 450px) {
+  .wallet-pair:not([data-precise]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  .wallet-pair:not([data-precise]) .entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .wallet-pair:not([data-precise]) .codebox {
+    padding-inline: 8px 1px;
+    gap: 2px;
+  }
+  .wallet-pair:not([data-precise]) .codebox code {
+    font-size: 13px;
+  }
+  .wallet-pair:not([data-precise]) .entry strong {
+    font-size: 14px;
+  }
+}
+@media (max-height: 450px) {
+  .drawer-head {
+    padding-block: calc(3px + env(safe-area-inset-top)) 3px;
+  }
+  .drawer-body .stepper {
+    padding-block: 0;
+  }
+}
+@media (max-width: 599px) and (max-height: 450px) {
+  .drawer-body .stepper {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
+  .tools[data-search] :is(.search, .search-close) {
+    animation: fade-in var(--quick) var(--ease-out);
+  }
+}
+
+/* A normal tablet statement stays tabular. Use the phone comparison layout
+   for long references and high-precision amounts that need the full line. */
+@media (max-width: 599px) {
+  .roster {
+    container: stacked-ledger / inline-size;
+  }
+}
+@media (min-width: 600px) {
+  .roster:has([data-precise], [data-long-ref]) {
+    container: stacked-ledger / inline-size;
+  }
+}
+@container stacked-ledger (max-width: 940px) {
+  .roster table,
+  .roster tbody,
+  .roster tfoot {
+    display: block;
+  }
+  .roster thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .roster tbody tr:not(.empty) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 31%);
+    border-bottom: 1px solid var(--line);
+  }
+  .roster tbody tr.exception {
+    box-shadow: inset 3px 0 #bb660e;
+  }
+  .roster tr.exception td:first-child {
+    box-shadow: none;
+  }
+  .roster table tr td,
+  .roster table tr td:last-child {
+    border: none;
+    height: auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    font-size: 13px;
+  }
+  .roster .empty {
+    display: block;
+  }
+  .roster .empty td {
+    flex-direction: column;
+    padding-block: 16px;
+    justify-content: center;
+  }
+  .roster tbody td:last-child {
+    justify-self: end;
+    align-self: center;
+    justify-content: flex-end;
+  }
+  .outcome {
+    white-space: nowrap;
+    padding-right: 18px;
+  }
+  .chev {
+    top: 22px;
+    right: 4px;
+  }
+  .exception .chev {
+    right: 8px;
+  }
+  .roster tbody td:nth-child(2):before,
+  .roster tbody td:nth-child(3):before,
+  .roster tfoot td[data-label]:before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 430;
+    color: var(--low);
+    min-width: 68px;
+    text-align: left;
+  }
+  .address {
+    font-size: 13px;
+  }
+  .roster tbody td:nth-child(4),
+  .roster tbody td:nth-child(5) {
+    justify-content: center;
+    align-items: flex-end;
+    flex-direction: column;
+  }
+  .roster tfoot tr {
+    display: grid;
+    row-gap: 6px;
+    border-bottom: 3px double #94a096;
+    padding: 14px 4px;
+  }
+  .roster tfoot td:last-child {
+    grid-row: 1;
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+  .roster tfoot td[data-label] {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  .roster tbody tr:not(.empty) {
+    grid-template-areas: "ref result" "approved expected" "actual paid";
+    padding: 0 6px 12px;
+  }
+  .roster tbody tr.exception:not(.empty) {
+    padding-inline: 11px;
+  }
+  .roster tbody tr[data-long-ref] {
+    grid-template-areas: "result result" "ref ref" "approved expected" "actual paid";
+  }
+  .roster tbody tr[data-precise] {
+    grid-template-areas: "ref result" "approved approved" "expected expected" "actual actual" "paid paid";
+  }
+  .roster tbody tr[data-long-ref][data-precise] {
+    grid-template-areas: "result result" "ref ref" "approved approved" "expected expected" "actual actual" "paid paid";
+  }
+  .roster tbody tr:not(.empty) td:first-child {
+    grid-area: ref;
+    padding: 0 56px 0 0;
+  }
+  .roster tbody tr[data-long-ref]:not(.empty) td:first-child {
+    padding: 0 0 7px;
+  }
+  .roster button.rowhit {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .roster tr[data-long-ref] button.rowhit {
+    font: 500 13.5px / 1.5 var(--mono);
+    min-height: 0;
+  }
+  .roster tbody tr:not(.empty) td:nth-child(2) {
+    grid-area: approved;
+  }
+  .roster tbody tr:not(.empty) td:nth-child(3) {
+    grid-area: actual;
+  }
+  .roster tbody tr:not(.empty) td:nth-child(4) {
+    grid-area: expected;
+  }
+  .roster tbody tr:not(.empty) td:nth-child(5) {
+    grid-area: paid;
+  }
+  .roster tbody tr:not(.empty) td:last-child {
+    grid-area: result;
+    width: max-content;
+    min-height: 44px;
+  }
+  .roster tbody tr:not(.empty) td:nth-child(n + 2):nth-child(-n + 5) {
+    font-size: 14px;
+    min-height: 26px;
+  }
+  .roster tbody tr[data-precise] td:is(:nth-child(2), :nth-child(3)) {
+    justify-content: space-between;
+  }
+  .roster tbody tr[data-precise] td:nth-child(4) {
+    padding-bottom: 8px;
+  }
+  .outcome {
+    font-size: 13px;
+  }
+  .roster tfoot[data-precise] td[data-label] {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 14px;
+  }
+  .roster tfoot[data-precise] td[data-label]::before {
+    align-self: flex-start;
+  }
+  .roster tfoot tr {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 10px;
+  }
+}

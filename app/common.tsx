@@ -87,6 +87,64 @@ export function Drawer({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const outside = useRef(false)
+  useLayoutEffect(() => {
+    const sheet = ref.current
+    if (!onStep || !sheet) return
+    let start: { x: number; y: number; time: number } | undefined
+    const cancel = () => {
+      start = undefined
+    }
+    const begin = (event: TouchEvent) => {
+      cancel()
+      if (
+        event.touches.length !== 1 ||
+        !(event.target instanceof Element) ||
+        !event.target.closest('.inspection') ||
+        event.target.closest('button, summary, details, code, .codebox') ||
+        (window.visualViewport?.scale ?? 1) > 1 ||
+        window.getSelection()?.toString()
+      )
+        return
+      const { clientX: x, clientY: y } = event.touches[0]
+      if (x > 26 && x < window.innerWidth - 26) start = { x, y, time: event.timeStamp }
+    }
+    // Only claim a clear horizontal gesture. Native fling handling would otherwise
+    // swallow the next tap, even after the new recipient is already on screen.
+    const move = (event: TouchEvent) => {
+      if (!start || event.touches.length !== 1) return cancel()
+      const touch = event.touches[0]
+      const dx = Math.abs(touch.clientX - start.x)
+      const dy = Math.abs(touch.clientY - start.y)
+      if (dy > 10 && dy * 2.5 >= dx) return cancel()
+      if (dx > 12 && dx > dy * 2.5 && event.cancelable) event.preventDefault()
+    }
+    const end = (event: TouchEvent) => {
+      const origin = start
+      cancel()
+      if (
+        !origin ||
+        event.touches.length ||
+        event.timeStamp - origin.time > 650 ||
+        window.getSelection()?.toString() ||
+        sheet.dataset.closing
+      )
+        return
+      const touch = event.changedTouches[0]
+      const dx = touch.clientX - origin.x
+      const dy = touch.clientY - origin.y
+      if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 2.5) onStep(dx < 0 ? 1 : -1)
+    }
+    sheet.addEventListener('touchstart', begin, { passive: true })
+    sheet.addEventListener('touchmove', move, { passive: false })
+    sheet.addEventListener('touchcancel', cancel)
+    sheet.addEventListener('touchend', end)
+    return () => {
+      sheet.removeEventListener('touchstart', begin)
+      sheet.removeEventListener('touchmove', move)
+      sheet.removeEventListener('touchcancel', cancel)
+      sheet.removeEventListener('touchend', end)
+    }
+  }, [onStep])
   const dismiss = () => {
     const sheet = ref.current
     if (!sheet || sheet.dataset.closing) return
@@ -106,7 +164,43 @@ export function Drawer({
     const root = document.documentElement
     root.style.setProperty('--scrollbar-gap', window.innerWidth - root.clientWidth + 'px')
     element?.showModal()
+
+    // A disclosure at the foot of a phone screen can open entirely below it.
+    // Reveal the missing portion once the native expansion has settled.
+    const reveal = async (event: Event) => {
+      const fold = event.target
+      if (
+        !element ||
+        !(fold instanceof HTMLDetailsElement) ||
+        !fold.open ||
+        !window.matchMedia('(max-width: 760px), (pointer: coarse)').matches
+      )
+        return
+      const anchor = fold.querySelector('summary')
+      const before = element.scrollTop
+      const turns = anchor?.getAnimations({ subtree: true }) ?? []
+      await Promise.allSettled(turns.map((animation) => animation.finished))
+      if (!fold.open || !element.open || !fold.isConnected || Math.abs(element.scrollTop - before) > 2) return
+      const footer = element.querySelector('.stepper')
+      const head = element.querySelector('.drawer-head')
+      const top = head?.getBoundingClientRect().bottom ?? 0
+      const bottom = Math.min(
+        element.getBoundingClientRect().bottom,
+        footer && getComputedStyle(footer).position === 'sticky'
+          ? footer.getBoundingClientRect().top
+          : Infinity,
+      )
+      const bounds = fold.getBoundingClientRect()
+      const dy = Math.min(bounds.top - top - 6, bounds.bottom - bottom + 12)
+      if (dy > 1)
+        element.scrollBy({
+          top: dy,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        })
+    }
+    element?.addEventListener('toggle', reveal, true)
     return () => {
+      element?.removeEventListener('toggle', reveal, true)
       // Close while still mounted so native focus restoration has a valid target.
       element?.close()
       root.style.removeProperty('--scrollbar-gap')
@@ -195,7 +289,11 @@ export function Guide({ start }: { start?: () => void }) {
               <CopyValue value={'npm ci\nnpm start'} name="setup commands" />
             </div>
             <p>
-              Open <code>http://127.0.0.1:43156</code> and select <b>Start local review</b>.
+              Open <code>http://127.0.0.1:43156</code> and select{' '}
+              <b className="review-instruction">
+                <span>Start </span>local review
+              </b>
+              .
             </p>
           </>
         )}

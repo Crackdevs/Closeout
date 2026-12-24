@@ -1,0 +1,215 @@
+{
+  "scope": "Offline layout and touch QA on the local production build. Chrome mobile emulation and marked local replays only. No live Nym read, RPC, payment, physical device, virtual keyboard or Safari test.",
+  "browser": "Chrome 159.0.8154.108",
+  "emulation": {
+    "isMobile": true,
+    "hasTouch": true,
+    "deviceScaleFactor": 1,
+    "reducedMotion": "reduce",
+    "locale": "en-US",
+    "offline": true
+  },
+  "assets": [
+    "ibm-plex-mono-latin-400-normal-B6RhGwqP.woff2",
+    "index-AzggbJqT.css",
+    "index-D8E2D4-p.js",
+    "inter-latin-wght-normal-B-_oQOMI.woff2",
+    "newsreader-latin-standard-normal-s-izfB6B.woff2"
+  ],
+  "sha256": {
+    "index-AzggbJqT.css": "c92e4c35c96078eb3f632c0415e9496c5111074c805601e44e0db97c97de67e8",
+    "index-D8E2D4-p.js": "637014c771d0a6808f5e09d9a42e58b4eee3d797eb45b8cba7a18c367183c345"
+  },
+  "accessibility": "Playwright accessibility snapshots confirmed the initial filter name and pressed state, then the Filter recipients group with Exceptions 1 pressed. Reduced motion was verified via matchMedia. No speech or screen reader test.",
+  "comparison": "Byte comparison of recorded-example PNG captures before starting the local form, using the preceding index-CSaKV49B.js and index-B20UaGJC.css build. Screens with generated review IDs and dates are excluded.",
+  "requests": "All page routes intercepted in memory. Each size used four local /verify requests for example A only. Pause then cancel, forced interruption, fixture replay and reuse replay. Fixture time refreshed for UI tests. Displayed replay timings and outcomes are synthetic.",
+  "tests": [
+    "Recorded review, change and swap, exception filtering, empty search, recipient next and previous, base units",
+    "Evidence, contracts and finality disclosures, review guide and routing report",
+    "Local example A, CSV preview and editing, invalid row and hash, corrective actions",
+    "Before signing, 64-character reference with 18-decimal amount, proposal comparison and linking",
+    "Pending, cancel, unconfirmed, retry, payment result and route disclosure",
+    "Empty history, practice save, reload, deletion confirmation retained, transfer reuse hold"
+  ],
+  "totals": {
+    "runs": 5,
+    "captures": 264,
+    "sheets": 35,
+    "interceptedVerificationRequests": 20,
+    "shortButtons": 0,
+    "smallType": 0,
+    "labelOverlap": 0,
+    "clip": 134,
+    "obstructed": 1,
+    "unclassifiedClipFlags": 0,
+    "comparedPNGs": 124,
+    "byteIdenticalPNGs": 107
+  },
+  "runs": [
+    {
+      "width": 320,
+      "height": 640,
+      "touchPoints": 1,
+      "completed": true,
+      "captures": 54,
+      "markedQA": 14,
+      "sheets": 7,
+      "allFilter": "All 4",
+      "comparedPNGs": 26,
+      "differentPNGs": [
+        "evidence-contracts",
+        "evidence-finality"
+      ],
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "shortButtons": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "clip": 34,
+      "obstructed": 0,
+      "unexpectedRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 360,
+      "height": 780,
+      "touchPoints": 1,
+      "completed": true,
+      "captures": 54,
+      "markedQA": 14,
+      "sheets": 7,
+      "allFilter": "All 4",
+      "comparedPNGs": 26,
+      "differentPNGs": [
+        "changed",
+        "changed-detail",
+        "changed-detail-bottom",
+        "evidence-contracts",
+        "evidence",
+        "nym-report-middle"
+      ],
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "shortButtons": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "clip": 34,
+      "obstructed": 0,
+      "unexpectedRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "touchPoints": 1,
+      "completed": true,
+      "captures": 52,
+      "markedQA": 14,
+      "sheets": 7,
+      "allFilter": "All recipients 4",
+      "comparedPNGs": 24,
+      "differentPNGs": [
+        "evidence-contracts",
+        "evidence-finality",
+        "evidence"
+      ],
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "shortButtons": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "clip": 34,
+      "obstructed": 0,
+      "unexpectedRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "touchPoints": 1,
+      "completed": true,
+      "captures": 56,
+      "markedQA": 15,
+      "sheets": 7,
+      "allFilter": "All recipients 4",
+      "comparedPNGs": 27,
+      "differentPNGs": [
+        "detail-next",
+        "exceptions",
+        "evidence-contracts",
+        "evidence-finality"
+      ],
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "shortButtons": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "clip": 32,
+      "obstructed": 1,
+      "unexpectedRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "touchPoints": 1,
+      "completed": true,
+      "captures": 48,
+      "markedQA": 13,
+      "sheets": 7,
+      "allFilter": "All recipients 4",
+      "comparedPNGs": 21,
+      "differentPNGs": [
+        "evidence-contracts",
+        "evidence-finality"
+      ],
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "shortButtons": 0,
+      "smallType": 0,
+      "labelOverlap": 0,
+      "clip": 0,
+      "obstructed": 0,
+      "unexpectedRequests": 0,
+      "pageErrors": 0
+    }
+  ],
+  "metrics": "Counts refer to per-capture flags, including repeated elements. shortButtons tests effective button, summary, file label, search and textarea boxes against 44 CSS px with 0.1px tolerance. Recipient targets use the row. smallType checks edit fields below 16px. labelOverlap compares recipient reference text with the outcome and chevron.",
+  "hiddenLabelFlags": [
+    {
+      "flag": "placeholder Find wallet or reference in 44",
+      "source": "phone.css",
+      "count": 40,
+      "explanation": "The collapsed search control shows an icon. Its transparent placeholder belongs to the expanded input."
+    },
+    {
+      "flag": "SPAN BNB Smart Chain USDT via Disperse +51px",
+      "source": "local.css",
+      "count": 88,
+      "explanation": "The mobile heading intentionally clips the network label in a 1px accessibility box."
+    },
+    {
+      "flag": "TH USDT +8px",
+      "source": "preview.css",
+      "count": 6,
+      "explanation": "In the wide-value layout the column heading is visually hidden and each amount has a visible USDT label."
+    }
+  ],
+  "unclassifiedClips": [],
+  "scrollOcclusions": [
+    {
+      "width": 568,
+      "state": "stress-detail-middle",
+      "controls": [
+        "Amounts in base units"
+      ]
+    }
+  ],
+  "findings": [
+    "Each initial recorded page matched the preceding build byte for byte. The complete set of recorded-example captures varied. Spot checks found different scroll positions in expanded evidence panels and temporary tap highlights on controls.",
+    "No blocking interaction failure. Long references no longer overlap the outcome. The compact search input now meets the measured touch threshold.",
+    "At 320×640, the base-unit disclosure was visible on opening recipient P002. At 568×320, both wallet copy controls were visible side by side for the recorded comparison.",
+    "At 768×1024 the 18-decimal stress-test amount fits on one line in the recipient comparison and total. It wraps onto two lines inside the narrower drawer.",
+    "At 568×320, the expanded base-unit disclosure scrolled behind the navigation footer at the sampled halfway position in the long-value drawer. It opened successfully and further scrolling revealed the base units."
+  ]
+}

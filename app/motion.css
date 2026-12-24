@@ -14,7 +14,7 @@ html:has(dialog[open]) {
   overflow-y: hidden;
   padding-right: var(--scrollbar-gap, 0px);
 }
-@media (max-width: 495px), (min-width: 600px) and (max-width: 930px) {
+@media (max-width: 510px), (min-width: 600px) and (max-width: 930px) {
   .ref + .verdict .details {
     min-height: 2lh;
     text-wrap: balance;
@@ -114,10 +114,10 @@ html:has(dialog[open]) {
     opacity: 0.35;
   }
 }
+/* Make labels readable as soon as the new view appears. */
 @keyframes arrive {
   from {
-    opacity: 0.45;
-    transform: translateY(5px);
+    transform: translateY(4px);
   }
 }
 @keyframes draw-check {

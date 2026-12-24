@@ -291,7 +291,7 @@ summary {
   margin: 0 -9px 18px 0;
   padding-top: 9px;
 }
-.stepper span {
+.stepper > span {
   margin-right: auto;
   font-size: 13px;
   color: var(--low);

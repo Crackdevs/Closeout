@@ -3,9 +3,11 @@ import { money } from './common.tsx'
 import './preview.css'
 
 export function ApprovalPreview({ rows }: { rows: Approved[] }) {
+  const amounts = rows.map(({ amount }) => money(amount))
+  const wide = rows.some(({ reference }, i) => reference.length > 6 || amounts[i].length > 10)
   return (
     <div className="approval-preview">
-      <table aria-label="Approved recipients">
+      <table aria-label="Approved recipients" data-wide={wide || undefined}>
         <thead>
           <tr>
             <th scope="col">Ref.</th>
@@ -14,7 +16,7 @@ export function ApprovalPreview({ rows }: { rows: Approved[] }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ reference, recipient, amount }) => (
+          {rows.map(({ reference, recipient }, i) => (
             <tr key={reference}>
               <th scope="row">{reference}</th>
               <td>
@@ -28,7 +30,7 @@ export function ApprovalPreview({ rows }: { rows: Approved[] }) {
                   </span>
                 </code>
               </td>
-              <td>{money(amount)}</td>
+              <td>{amounts[i]}</td>
             </tr>
           ))}
         </tbody>

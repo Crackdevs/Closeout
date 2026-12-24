@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, FileUp, Trash2, ShieldCheck, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { type Approved, compare, LIMIT, parseCSV, proposal, ReviewError, type Row } from '../core/index.ts'
 import archive from '../fixtures/A.json'
 import { ApprovalPreview } from './ApprovalPreview.tsx'
@@ -140,8 +141,10 @@ function FileField({
               type="button"
               className="text"
               onClick={() => {
-                setMode(preview ? 'edit' : 'preview')
-                if (preview) requestAnimationFrame(() => editor.current?.focus())
+                if (!preview) return setMode('preview')
+                // Keep the focus change inside the tap that opens the mobile keyboard.
+                flushSync(() => setMode('edit'))
+                editor.current?.focus()
               }}
             >
               {preview ? 'Edit CSV' : 'Preview'}
@@ -184,7 +187,9 @@ function FileField({
         hidden={preview}
         data-mode={mode}
         aria-invalid={invalid || undefined}
+        aria-describedby={type === 'csv' && !approvals ? 'csv-hint' : undefined}
         spellCheck={false}
+        autoCorrect="off"
         autoCapitalize="off"
         autoComplete="off"
         rows={value ? (type === 'csv' ? 5 : 2) : 1}
@@ -201,22 +206,25 @@ function FileField({
 }
 
 function ListSummary({ rows }: { rows?: Approved[] }) {
-  return rows ? (
+  if (!rows)
+    return (
+      <div className="file-hint" id="csv-hint">
+        <p>
+          CSV header <code>reference,recipient,amount</code>
+        </p>
+        <p>Use unique references and wallets. Up to 500 recipients per UTF-8 file (128 KiB).</p>
+      </div>
+    )
+  const total = money(rows.reduce((sum, row) => sum + row.amount, 0n))
+  return (
     <p className="list-summary" aria-live="polite">
       <span>
         {rows.length} {rows.length === 1 ? 'recipient' : 'recipients'}
       </span>
-      <strong>
-        {money(rows.reduce((total, row) => total + row.amount, 0n))} <span>USDT</span>
+      <strong data-precise={total.length > 12 || undefined}>
+        {total} <span>USDT</span>
       </strong>
     </p>
-  ) : (
-    <div className="file-hint">
-      <p>
-        CSV header <code>reference,recipient,amount</code>
-      </p>
-      <p>Use unique references and wallets. Up to 500 recipients per UTF-8 file (128 KiB).</p>
-    </div>
   )
 }
 export function Local({
@@ -491,9 +499,6 @@ export function Local({
               title="Finalized and reconciled"
               description="This is a historical decision. No live check is running."
             />
-            <button type="button" className="primary" onClick={() => reset()}>
-              New review <ArrowRight />
-            </button>
           </div>
           <dl className="receipt-details" key={saved.id}>
             <div>
@@ -521,6 +526,9 @@ export function Local({
               </dd>
             </div>
           </dl>
+          <button type="button" className="primary" onClick={() => reset()}>
+            New review <ArrowRight />
+          </button>
         </section>
       ) : result ? (
         <>
@@ -568,7 +576,9 @@ export function Local({
               <div className="intake-mode">
                 {bound ? (
                   <div className="split intake-bound">
-                    <strong>Proposal linked · {label(id)}</strong>
+                    <strong>
+                      Proposal linked<span> · {label(id)}</span>
+                    </strong>
                     <button type="button" className="text" onClick={() => reset()}>
                       New review
                     </button>
@@ -607,6 +617,7 @@ export function Local({
                     id="payer"
                     rows={1}
                     autoCapitalize="off"
+                    autoCorrect="off"
                     value={payer}
                     onChange={(e) => {
                       clear()
@@ -635,6 +646,7 @@ export function Local({
                   aria-invalid={editField === 'hash' || undefined}
                   rows={1}
                   autoCapitalize="off"
+                  autoCorrect="off"
                   value={hash}
                   onChange={(e) => {
                     clear()
@@ -671,7 +683,7 @@ export function Local({
                 )}
               </div>
             </fieldset>
-            <div className="response" ref={responseArea}>
+            <div className="response" ref={responseArea} data-compared={compared ? true : undefined}>
               {inFlight && (
                 <div className="progress">
                   <span role="status">
@@ -709,6 +721,7 @@ export function Local({
               )}
             </div>
           </section>
+          {compared && <Recipients rows={compared.rows} pre />}
           <aside className="side">
             <section className="notes" key={view}>
               <h2>{pre ? 'Proposal check' : 'Privacy during review'}</h2>
@@ -739,7 +752,6 @@ export function Local({
           </aside>
         </div>
       )}
-      {compared && <Recipients rows={compared.rows} pre />}
       {drawer && (
         <Drawer title="Local history" close={() => setDrawer(false)}>
           <div className="review-history">

@@ -1,5 +1,5 @@
 import { Agent, createServer, get } from 'node:http'
-import { Worker, parentPort, workerData } from 'node:worker_threads'
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { once } from 'node:events'
 import { Socket } from 'node:net'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -65,7 +65,9 @@ export async function localControl() {
     server.close()
   }
 }
-if (import.meta.main) {
+// This file is also the worker entry point, where import.meta.main can be true.
+// Only the parent may launch the loopback server and write the CLI report.
+if (isMainThread && import.meta.main) {
   const sample = await localControl()
   mkdirSync(new URL('../reports/', import.meta.url), { recursive: true })
   writeFileSync(new URL('../reports/controls.json', import.meta.url), JSON.stringify(sample, null, 2))

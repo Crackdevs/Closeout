@@ -12,6 +12,7 @@ import './style.css'
 import './responsive.css'
 import './panels.css'
 import './motion.css'
+import './phone.css'
 
 const payment = verify(f, f.txData.hash, 'archived')
 
@@ -86,6 +87,7 @@ function App() {
             <button
               type="button"
               className="back"
+              aria-label="Recorded example"
               disabled={busy}
               onClick={() => {
                 setReview(false)
@@ -93,16 +95,21 @@ function App() {
                 window.scrollTo(0, 0)
               }}
             >
-              <ArrowLeft /> Recorded example
+              <ArrowLeft />{' '}
+              <span>
+                <span className="full-label">Recorded </span>example
+              </span>
             </button>
           ) : local ? (
-            <button type="button" className="primary" onClick={start}>
+            <button type="button" className="primary" aria-label="Start local review" onClick={start}>
               <Plus />
-              Start local review
+              <span>
+                <span className="full-label">Start </span>local review
+              </span>
             </button>
           ) : (
-            <button type="button" className="primary" onClick={open}>
-              How to run live
+            <button type="button" className="primary" aria-label="How to run live" onClick={open}>
+              <span>How to run live</span>
               <ArrowUpRight />
             </button>
           )}
@@ -110,6 +117,8 @@ function App() {
             type="button"
             className="icon menu"
             aria-label="Open navigation"
+            aria-expanded={panel === 'menu'}
+            aria-haspopup="dialog"
             ref={menu}
             onClick={() => {
               setFromMenu(true)

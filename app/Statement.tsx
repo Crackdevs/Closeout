@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AlertTriangle,
   Check,
   Search,
+  X,
   RotateCcw,
   ChevronRight,
   ChevronLeft,
@@ -31,7 +32,7 @@ const phrases = {
   unexpected: 'Unexpected',
   amount: 'Wrong amount',
 }
-export function Wallet({ value, other }: { value?: string; other?: string }) {
+export function Wallet({ value, other, name }: { value?: string; other?: string; name?: string }) {
   if (!value) return <span>—</span>
   return (
     <div className="codebox">
@@ -40,7 +41,7 @@ export function Wallet({ value, other }: { value?: string; other?: string }) {
           other && other[i] !== letter ? <mark key={value.slice(0, i + 1)}>{letter}</mark> : letter,
         )}
       </code>
-      <CopyValue value={value} />
+      <CopyValue value={value} name={name} />
     </div>
   )
 }
@@ -57,6 +58,11 @@ function RowDetails({ row: r, pre, direction }: { row: Row; pre: boolean; direct
   const matched = r.outcome === 'match'
   return (
     <div className="inspection" data-step={direction}>
+      {r.reference && r.reference.length > 14 && (
+        <div className="full-reference">
+          Reference <code>{r.reference}</code>
+        </div>
+      )}
       <div className={'finding ' + (matched ? 'clear' : 'flag')}>
         <h3>
           {matched ? <Check /> : <CircleAlert />}
@@ -76,7 +82,7 @@ function RowDetails({ row: r, pre, direction }: { row: Row; pre: boolean; direct
           {r.outcome === 'unexpected' && 'The wallet is absent from the approval list.'}
         </p>
       </div>
-      <div className="wallet-pair">
+      <div className="wallet-pair" data-precise={needsSpace(r) || undefined}>
         <div className="entry">
           <h4>Approved wallet</h4>
           {r.expectedAmount !== undefined && (
@@ -84,7 +90,11 @@ function RowDetails({ row: r, pre, direction }: { row: Row; pre: boolean; direct
               {money(r.expectedAmount)} <span>USDT</span>
             </strong>
           )}
-          {r.expected ? <Wallet value={r.expected} other={r.actual} /> : <p>No approval on file</p>}
+          {r.expected ? (
+            <Wallet name="approved wallet" value={r.expected} other={r.actual} />
+          ) : (
+            <p>No approval on file</p>
+          )}
         </div>
         <div className="entry">
           <h4>{actual} wallet</h4>
@@ -93,7 +103,11 @@ function RowDetails({ row: r, pre, direction }: { row: Row; pre: boolean; direct
               {money(r.actualAmount)} <span>USDT</span>
             </strong>
           )}
-          {r.actual ? <Wallet value={r.actual} other={r.expected} /> : <p>No matching transfer</p>}
+          {r.actual ? (
+            <Wallet name={actual.toLowerCase() + ' wallet'} value={r.actual} other={r.expected} />
+          ) : (
+            <p>No matching transfer</p>
+          )}
         </div>
       </div>
       {changes.length > 0 && (
@@ -170,6 +184,14 @@ function Address({ value, other }: { value?: string; other?: string }) {
     </code>
   )
 }
+// A signed difference can be wider than either amount. Keep the entire value.
+function needsSpace(r: Row) {
+  const difference =
+    r.actualAmount !== undefined && r.expectedAmount !== undefined ? r.actualAmount - r.expectedAmount : 0n
+  return (
+    money(r.actualAmount).length > 9 || money(r.expectedAmount).length > 9 || money(difference).length > 8
+  )
+}
 function Delta({ r }: { r: Row }) {
   if (r.outcome !== 'amount' || r.expectedAmount === undefined || r.actualAmount === undefined) return null
   const n = r.actualAmount - r.expectedAmount
@@ -189,12 +211,27 @@ export function Recipients({
   pre?: boolean
   recorded?: boolean
 }) {
+  const roster = useRef<HTMLElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [active, setActive] = useState<Row>()
   const [direction, setDirection] = useState(0)
   const [onlyIssues, setOnlyIssues] = useState(false)
   const [search, setSearch] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const resetSearch = () => {
+    setSearch('')
+    setSearchOpen(false)
+    if (window.matchMedia('(max-width: 599px)').matches) input.current?.blur()
+  }
   const query = search.trim().toLowerCase()
+  // Show the first result when a long list is narrowed from the sticky toolbar.
+  useLayoutEffect(() => {
+    const list = roster.current
+    if (!list || !window.matchMedia('(max-width: 599px)').matches) return
+    const top = list.getBoundingClientRect().top
+    const filtering = searchOpen || query || onlyIssues
+    if (top < 0 || (filtering && top > innerHeight * 0.4)) list.scrollIntoView({ block: 'start' })
+  }, [query, onlyIssues, searchOpen])
   const total = rows.reduce((s, r) => s + (r.actualAmount ?? 0n), 0n)
   const expected = rows.reduce((s, r) => s + (r.expectedAmount ?? 0n), 0n)
   const matches = rows.filter((r) => r.outcome === 'match').length
@@ -237,11 +274,18 @@ export function Recipients({
     }
   }
   return (
-    <section className="roster" aria-label="Recipient comparison">
-      <div className="tools">
+    <section ref={roster} className="roster" aria-label="Recipient comparison">
+      <div
+        className="tools"
+        data-search={searchOpen || !!query || undefined}
+        data-many={rows.length >= 100 || undefined}
+      >
         <fieldset className="filters" aria-label="Filter recipients">
           <button type="button" aria-pressed={!onlyIssues} onClick={() => setOnlyIssues(false)}>
-            All recipients <span>{rows.length}</span>
+            <b>
+              All<span className="recipient-label"> recipients</span>
+            </b>{' '}
+            <span>{rows.length}</span>
           </button>
           <button type="button" aria-pressed={onlyIssues} onClick={() => setOnlyIssues(true)}>
             Exceptions <span className={issues ? 'attention' : ''}>{issues}</span>
@@ -250,16 +294,21 @@ export function Recipients({
         </fieldset>
         <div className="actions">
           <label className="search">
-            <Search />
+            <Search aria-hidden="true" />
             <input
               ref={input}
               type="search"
+              autoCapitalize="off"
+              autoCorrect="off"
+              enterKeyHint="search"
+              onFocus={() => setSearchOpen(true)}
               aria-keyshortcuts="Control+/ Meta+/"
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   e.preventDefault()
-                  setSearch('')
+                  resetSearch()
                 }
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur()
               }}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -272,14 +321,23 @@ export function Recipients({
           </label>
           <button
             type="button"
+            className="icon search-close"
+            aria-label="Clear and close search"
+            onClick={resetSearch}
+          >
+            <X />
+          </button>
+          <button
+            type="button"
             className="export"
+            aria-label="Export CSV"
             title="Export all recipients"
             onClick={() =>
               download(recorded ? 'illustrative-review.csv' : 'private-review.csv', exportCSV(rows))
             }
           >
             <Download />
-            Export CSV
+            <span>Export CSV</span>
           </button>
         </div>
       </div>
@@ -301,6 +359,8 @@ export function Recipients({
           {sorted.map((r) => (
             <tr
               key={(r.reference || 'extra') + r.actual}
+              data-precise={needsSpace(r) || undefined}
+              data-long-ref={r.reference && r.reference.length > 14 ? true : undefined}
               className={r.outcome === 'match' ? '' : 'exception'}
             >
               <td>
@@ -354,7 +414,7 @@ export function Recipients({
                   className="text"
                   onClick={() => {
                     setOnlyIssues(false)
-                    setSearch('')
+                    resetSearch()
                   }}
                 >
                   {query ? 'Clear filters' : 'Show all recipients'}
@@ -363,7 +423,7 @@ export function Recipients({
             </tr>
           )}
         </tbody>
-        <tfoot>
+        <tfoot data-precise={money(total).length > 10 || money(expected).length > 10 || undefined}>
           <tr>
             <td colSpan={3}>
               {query || onlyIssues ? 'Full list total' : 'Total'} <span>USDT</span>
@@ -386,12 +446,17 @@ export function Recipients({
           kind="recipient"
           onStep={step}
           stepIndex={index}
-          title={'Recipient ' + (active.reference || 'details')}
+          title={
+            active.reference && active.reference.length > 14
+              ? 'Recipient details'
+              : 'Recipient ' + (active.reference || 'details')
+          }
           close={() => setActive(undefined)}
         >
           <div className="stepper">
             <span aria-live="polite">
-              Recipient {index + 1} of {sorted.length}
+              <span className="step-label">Recipient </span>
+              {index + 1} of {sorted.length}
             </span>
             <button
               type="button"
@@ -400,6 +465,7 @@ export function Recipients({
               onClick={() => step(-1)}
             >
               <ChevronLeft />
+              <span className="step-direction">Previous</span>
             </button>
             <button
               type="button"
@@ -407,6 +473,7 @@ export function Recipients({
               disabled={index < 0 || index === sorted.length - 1}
               onClick={() => step(1)}
             >
+              <span className="step-direction">Next</span>
               <ChevronRight />
             </button>
           </div>
@@ -523,13 +590,13 @@ function Evidence({ p, live }: { p: Payment; live?: Live }) {
             <details className="fold">
               <summary>Transaction and contracts</summary>
               <h4>Transaction hash</h4>
-              <Wallet value={p.hash} />
+              <Wallet name="transaction hash" value={p.hash} />
               <h4>Payer</h4>
-              <Wallet value={p.from} />
+              <Wallet name="payer" value={p.from} />
               <h4>Disperse · disperseToken</h4>
-              <Wallet value={DISPERSE} />
+              <Wallet name="Disperse contract" value={DISPERSE} />
               <h4>USDT contract · 18 decimals</h4>
-              <Wallet value={TOKEN} />
+              <Wallet name="USDT contract" value={TOKEN} />
             </details>
             <details className="fold">
               <summary>Block and finality</summary>
@@ -542,7 +609,7 @@ function Evidence({ p, live }: { p: Payment; live?: Live }) {
                 <dd>{p.finalizedNumber}</dd>
               </dl>
               <h4>Canonical block hash</h4>
-              <Wallet value={p.blockHash} />
+              <Wallet name="block hash" value={p.blockHash} />
               <p>
                 The provider reported this transaction in the canonical block at{' '}
                 {live ? 'verification' : 'capture'}.
@@ -620,7 +687,10 @@ export function Statement({
               }
             />
           )}
-          <div className="funding">
+          <div
+            className="funding"
+            data-precise={money(p.funded).length > 9 || money(p.funded - p.total).length > 9 || undefined}
+          >
             <span>
               Funded <b>{money(p.funded)} USDT</b>
             </span>

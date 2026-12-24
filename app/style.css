@@ -617,7 +617,10 @@ main {
 .filters button[aria-pressed="true"] {
   font-weight: 610;
 }
-.filters span {
+.filters b {
+  font-weight: inherit;
+}
+.filters > button > span {
   font: 400 13px var(--mono);
   color: var(--low);
 }

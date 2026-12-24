@@ -94,7 +94,12 @@
     gap: 12px;
   }
   .approval-controls :is(button.text, .upload) {
-    font-size: 12.5px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 354px) {
+  .approval-controls button + .upload svg {
+    display: none;
   }
 }
 @container approvals (max-width: 440px) {
@@ -102,10 +107,68 @@
     display: none;
   }
   .approval-preview :is(th, td) {
-    padding: 9px 5px;
-    font-size: 13px;
+    padding: 8px 5px;
+    font-size: 13.5px;
+  }
+  .approval-preview thead th {
+    font-size: 12px;
+  }
+  .approval-preview tr > :first-child {
+    width: 23%;
+  }
+  .approval-preview tr > :last-child {
+    width: 37%;
   }
   .approval-preview tbody code {
+    font-size: 12.5px;
+  }
+}
+
+/* Reserve an entire line for exact amounts if any entry outgrows a phone column. */
+@container approvals (max-width: 520px) {
+  .approval-preview table[data-wide],
+  .approval-preview [data-wide] :is(thead, tbody) {
+    display: block;
+  }
+  .approval-preview [data-wide] thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .approval-preview [data-wide] tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .approval-preview [data-wide] tr > * {
+    width: auto;
+    min-width: 0;
+  }
+  .approval-preview [data-wide] tr > :nth-child(2) {
+    text-align: right;
+  }
+  .approval-preview [data-wide] thead th:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+  }
+  .approval-preview [data-wide] tbody tr > :last-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-column: 1 / -1;
+    align-items: baseline;
+    gap: 12px;
+    padding-top: 0;
+    border-top: none;
+  }
+  .approval-preview [data-wide] tbody td:last-child::before {
+    content: "USDT";
+    color: var(--low);
     font-size: 12px;
+    font-weight: 450;
+  }
+  .approval-preview [data-wide] tbody tr > :not(:last-child) {
+    padding-bottom: 4px;
   }
 }

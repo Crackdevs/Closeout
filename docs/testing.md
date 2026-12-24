@@ -10,7 +10,7 @@ The 24 December 2026 UTC release check used a separate Windows workspace with No
 | Node tests | 88 passed, no skips |
 | Offline verification | Archive A reproduces four transfers and 380 total |
 | Vite production build and single-file export | Passed |
-| Playwright with Chrome | 34 passed, including five interaction cases, keyboard return, filtered search, the 500-row mobile preview, accessibility, storage and offline cases |
+| Playwright with Chrome | 42 passed, including eight mobile cases, motion, keyboard return, filtered search, the 500-row preview, accessibility, storage and offline cases |
 
 Run from the project folder with npm and Node 24.24. Install Chrome on Windows or run `npx playwright install --with-deps chromium` on Linux first. Stop any other Closeout server before testing.
 
@@ -30,17 +30,28 @@ The [CI definition](../.github/workflows/check.yml) targets Windows and Ubuntu. 
 ## What these checks establish
 
 - The [financial tests](../tests/core-evidence.test.ts) and [proposal tests](../tests/core-review.test.ts) exercise archived and previously captured evidence, signed byte integrity, recipient counts, precision, mismatches and malformed cases. [RPC tests](../tests/rpc.test.ts) inject a transport and validate fallback and stale evidence handling. [Agent tests](../tests/agent.test.ts) use real loopback HTTP with substitute child and HTML reads.
+- The loopback control previously reentered its command-line path in a test worker. A failed run showed the guard denying that duplicate connection. The command-line path now runs only on the main thread. The guard stayed enabled for the worker. Eight consecutive isolated reruns passed before the full suite.
 - [Transport tests](../tests/transport.test.ts) check the method allowlist, startup deadline, loopback socket controls and reporting. [Isolation controls](../tests/isolation.test.ts) exercise both RPC shapes and intentionally altered traces. No live BSC fixture is created by the default suite.
 - [Browser tests](../tests/review.spec.ts) serve the production UI and static bundle. They exercise the offline file with networking disabled, both synthetic changes, exact wallet highlights, keyboard focus, Escape, visible controls, CSV and proposal errors, one base unit, exports, cancellation, simultaneous completion and denied storage. Deterministic review cases intercept the loopback route with saved public A and a test timestamp. They never qualify as live proofs.
 - [Approval preview tests](../tests/preview.spec.ts) check a one-base-unit edit and the exact total, a 500-row CSV at 360 pixels and correction of invalid uploads in place.
 - [Durability tests](../tests/durability.spec.ts) restart Chrome with a temporary persistent profile. They confirm the saved ID reopens, a new review is held, a prior success disappears on a failed lookup and stale results cannot be completed. The first deeply nested Windows test profile could not write IndexedDB. The app withheld completion. A shorter test-only profile path allowed the restart test to pass.
-- The production UI was inspected at 1440, 1280, 1024, 768, 620, 390 and 360 CSS pixels. Automated reflow checks also cover 640 and 320, doubled pixel density and Chromium's 2× visual viewport zoom. The suite tests reduced motion, all visible control heights on the recorded review, and the status live region. Automated axe WCAG A/AA checks found no violations on the four tested surfaces. Human screen-reader testing, additional browser engines and a complete accessibility audit remain unverified.
+- The production UI was inspected at 1440, 1280, 1024, 768, 620, 390 and 360 CSS pixels. Automated reflow checks also cover 640 and 320, doubled pixel density and Chromium's 2× visual viewport zoom. The suite tests reduced motion, all visible control heights on the recorded review, and the status live region. Automated axe WCAG A/AA checks cover four desktop and four mobile states. An earlier scan caught low contrast during the form entrance. The page now enters at full opacity. The 320-pixel scan also caught a mismatch between the shortened All filter and its spoken name. The button now uses its visible text as the accessible name. Human screen-reader testing, additional browser engines and a complete accessibility audit remain unverified.
 
 Search is case-insensitive across complete addresses and references. Filters change the visible rows and the detail panel navigation. Totals and CSV exports include the full list. The [amount exception view](screens/issues.png), [local approval preview](screens/form.png) and [character comparison](screens/detailmobile.png) show these controls.
 
 Inspect [the matched statement](screens/match-1440.png), [the synthetic wallet substitution](screens/changed-1280.png) and [the mobile hold](screens/changed-360.png). For new screen captures, start the production agent and run `node scripts/screens.ts` from a second terminal. Screens go to the ignored `test-results/screens` folder.
 
 An earlier [offline layout pass](../reports/layout.json) captured 157 states across 320, 360, 620 and 1366 CSS pixels. The checks found no horizontal overflow in the document or dialogs and no visible buttons shorter than 44 CSS pixels. The harness intercepted every verification request locally and labeled the replayed states. This pass preceded the final search field and form spacing adjustments. The production screenshot script checked the search hint at seven widths from 360 to 1440 pixels on both matched and changed lists. The [receipt](screens/receipt.png) and [routing report](screens/route.png) show the evidence drawers.
+
+## Mobile review
+
+The [touch tests](../tests/mobile.spec.ts) cover opening and clearing search, combining filters, finding the first match from deep in a 114-row list, swiping a filtered list and tapping Close immediately afterward. They exercise vertical scrolling, address selection, rotation with an expanded disclosure, a 64-character reference alongside an 18-decimal amount and tracing the recorded failure in session 06.
+
+The [mobile layout review](../reports/mobile.json) uses Chrome touch emulation in portrait, landscape and tablet sizes. A local harness serves the production assets from memory. It intercepts every verification request, including cancellations, interruptions and replays of fixture A. Those screens only test how the UI responds. The harness made no live network measurements. The [recorded example](screens/phone.png), [recipient detail](screens/phone-wallet.png), [CSV preview](screens/phone-form.png) and [session trace](screens/phone-route.png) can be inspected independently.
+
+Across 264 captures at 320, 360, 390, 568 and 768 CSS pixels, the harness found no horizontal document or dialog overflow, reference collisions or measured touch targets under 44 × 44 CSS pixels. The [landscape comparison](screens/phone-landscape.png) keeps both wallet copy controls visible. A long-value case at 568 × 320 required further scrolling when the expanded disclosure passed behind the bottom navigation. The report separates those observations from clipping flags on intentionally hidden content.
+
+For a small-screen check, open **Change one recipient**, tap **P002** and compare the highlighted digits. Open **Amounts in base units**, then rotate the phone and step through the recipients. Tap **Exceptions** after closing the panel. In a long list the toolbar stays available as you scroll. Use the magnifying glass to find a reference, then close search to restore the list. Phone hardware, Safari and the behavior of native on-screen keyboards still need device testing.
 
 ## Interaction checks
 
