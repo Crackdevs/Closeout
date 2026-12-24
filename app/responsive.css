@@ -453,9 +453,6 @@
     min-width: 0;
     border-bottom: 0;
   }
-  .actions:has(.search:focus-within) {
-    box-shadow: inset 0 -2px var(--green);
-  }
   .roster table,
   .roster tbody,
   .roster tfoot {
@@ -815,15 +812,6 @@
     padding-inline: 8px;
   }
 
-  .choices button[aria-pressed="true"] {
-    border-color: var(--pine);
-    background: var(--pine);
-    color: white;
-  }
-  .choices button[aria-pressed="true"]:hover:not(:disabled) {
-    background: var(--pine);
-    color: white;
-  }
   .editbar {
     padding: 4px;
     border: 0;
@@ -976,16 +964,6 @@
   .roster .empty strong {
     font-size: 22px;
   }
-  .choices button[aria-pressed="true"] {
-    background: var(--paper);
-    color: var(--pine);
-    border-color: #b8c6b9;
-    font-weight: 610;
-  }
-  .choices button[aria-pressed="true"]:hover:not(:disabled) {
-    background: var(--paper);
-    color: var(--pine);
-  }
   .choices button {
     padding-inline: 6px;
   }
@@ -996,17 +974,5 @@
 @media (max-width: 366px) {
   .choices button {
     padding-inline: 3px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .roster tbody tr:not(.empty) {
-    transition: background-color 0.13s;
-  }
-  .chev {
-    transition: transform 0.15s;
-  }
-  .roster tr:is(:focus-within, :hover) .chev {
-    transform: translate(2px, -50%);
-    color: var(--pine);
   }
 }

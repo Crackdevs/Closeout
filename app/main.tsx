@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ChevronRight, ArrowLeft, ArrowUpRight, Menu, Plus } from 'lucide-react'
 import f from '../fixtures/A.json'
 import { compare, parseCSV, verify } from '../core/index.ts'
@@ -11,6 +11,7 @@ import { local } from './api.ts'
 import './style.css'
 import './responsive.css'
 import './panels.css'
+import './motion.css'
 
 const payment = verify(f, f.txData.hash, 'archived')
 
@@ -34,11 +35,11 @@ function App() {
   const [drawer, setDrawer] = useState(false)
   const [busy, setBusy] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
-  const fromMenu = useRef(false)
+  const [fromMenu, setFromMenu] = useState(false)
   const close = () => {
     setPanel(null)
-    if (fromMenu.current) requestAnimationFrame(() => menu.current?.focus({ preventScroll: true }))
-    fromMenu.current = false
+    if (fromMenu) requestAnimationFrame(() => menu.current?.focus({ preventScroll: true }))
+    setFromMenu(false)
   }
   const start = () => {
     close()
@@ -46,7 +47,7 @@ function App() {
     window.scrollTo(0, 0)
   }
   const open = () => setPanel('guide')
-  const rows = compare(parseCSV(examples[scenario + '.csv']), payment.payouts)
+  const rows = useMemo(() => compare(parseCSV(examples[scenario + '.csv']), payment.payouts), [scenario])
 
   const navigation = (
     <nav aria-label="Workspace">
@@ -111,7 +112,7 @@ function App() {
             aria-label="Open navigation"
             ref={menu}
             onClick={() => {
-              fromMenu.current = true
+              setFromMenu(true)
               setPanel('menu')
             }}
           >
@@ -119,7 +120,7 @@ function App() {
           </button>
         </div>
       </header>
-      <main className="wrap">
+      <main className="wrap" key={review ? 'local' : 'example'}>
         {review ? (
           <Local guide={open} drawer={drawer} setDrawer={setDrawer} setBusy={setBusy} />
         ) : (
@@ -132,12 +133,12 @@ function App() {
         </Drawer>
       )}
       {panel === 'guide' && (
-        <Drawer key="guide" title="Review guide" close={close}>
+        <Drawer key="guide" title="Review guide" close={close} fromMenu={fromMenu}>
           <Guide start={local && !review ? start : undefined} />
         </Drawer>
       )}
       {panel === 'report' && (
-        <Drawer key="report" title="Nym routing report" close={close}>
+        <Drawer key="report" title="Nym routing report" close={close} fromMenu={fromMenu}>
           <Report />
         </Drawer>
       )}

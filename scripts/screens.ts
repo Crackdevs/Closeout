@@ -17,6 +17,7 @@ try {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 980 })
     for (const mode of ['match', 'changed']) {
       if (mode === 'changed') await page.getByText('Change one recipient').click()
+      await page.mouse.move(0, 0)
       await page.evaluate(() => window.scrollTo(0, 0))
       const fits = await page.getByRole('searchbox').evaluate((input: HTMLInputElement) => {
         const probe = document.createElement('canvas').getContext('2d')

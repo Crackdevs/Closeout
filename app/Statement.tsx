@@ -10,6 +10,7 @@ import {
   Download,
   ArrowUpRight,
 } from 'lucide-react'
+import { Selection } from './Selection.tsx'
 import { PayoutNote } from './PayoutNote.tsx'
 import { exportCSV, type Row, type Payment, TOKEN, DISPERSE } from '../core/index.ts'
 import { Drawer, CopyValue, short, money, download } from './common.tsx'
@@ -43,7 +44,7 @@ export function Wallet({ value, other }: { value?: string; other?: string }) {
     </div>
   )
 }
-function RowDetails({ row: r, pre }: { row: Row; pre: boolean }) {
+function RowDetails({ row: r, pre, direction }: { row: Row; pre: boolean; direction: number }) {
   const changes =
     r.expected && r.actual
       ? [...r.expected].map((c, i) => (r.actual?.[i] === c ? 0 : i - 1)).filter(Boolean)
@@ -55,7 +56,7 @@ function RowDetails({ row: r, pre }: { row: Row; pre: boolean }) {
   const actual = pre ? 'Proposed' : 'Paid'
   const matched = r.outcome === 'match'
   return (
-    <div className="inspection">
+    <div className="inspection" data-step={direction}>
       <div className={'finding ' + (matched ? 'clear' : 'flag')}>
         <h3>
           {matched ? <Check /> : <CircleAlert />}
@@ -190,6 +191,7 @@ export function Recipients({
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [active, setActive] = useState<Row>()
+  const [direction, setDirection] = useState(0)
   const [onlyIssues, setOnlyIssues] = useState(false)
   const [search, setSearch] = useState('')
   const query = search.trim().toLowerCase()
@@ -229,7 +231,10 @@ export function Recipients({
   }, [])
   const step = (direction: number) => {
     const row = sorted[index + direction]
-    if (row) setActive(row)
+    if (row) {
+      setDirection(direction)
+      setActive(row)
+    }
   }
   return (
     <section className="roster" aria-label="Recipient comparison">
@@ -241,6 +246,7 @@ export function Recipients({
           <button type="button" aria-pressed={onlyIssues} onClick={() => setOnlyIssues(true)}>
             Exceptions <span className={issues ? 'attention' : ''}>{issues}</span>
           </button>
+          <Selection index={onlyIssues ? 1 : 0} />
         </fieldset>
         <div className="actions">
           <label className="search">
@@ -291,7 +297,7 @@ export function Recipients({
             <th>Outcome</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody data-filter={onlyIssues ? 'exceptions' : 'all'}>
           {sorted.map((r) => (
             <tr
               key={(r.reference || 'extra') + r.actual}
@@ -301,7 +307,10 @@ export function Recipients({
                 <button
                   className="rowhit"
                   type="button"
-                  onClick={() => setActive(r)}
+                  onClick={() => {
+                    setDirection(0)
+                    setActive(r)
+                  }}
                   aria-label={'Inspect ' + (r.reference || r.actual) + ' full addresses and amounts'}
                 >
                   {r.reference || '—'}
@@ -376,6 +385,7 @@ export function Recipients({
         <Drawer
           kind="recipient"
           onStep={step}
+          stepIndex={index}
           title={'Recipient ' + (active.reference || 'details')}
           close={() => setActive(undefined)}
         >
@@ -400,7 +410,7 @@ export function Recipients({
               <ChevronRight />
             </button>
           </div>
-          <RowDetails key={index} pre={pre} row={active} />
+          <RowDetails key={index} pre={pre} row={active} direction={direction} />
         </Drawer>
       )}
     </section>
@@ -419,12 +429,14 @@ export function Verdict({
 }) {
   return (
     <div className={'verdict ' + tone} role="status">
-      <span className="seal">
+      <span className="seal" key={tone}>
         {tone === 'good' ? <Check /> : tone === 'hold' ? <AlertTriangle /> : <CircleAlert />}
       </span>
       <div>
-        <h2>{title}</h2>
-        <div className="details">{description}</div>
+        <h2 key={title}>{title}</h2>
+        <div className="details" key={typeof description === 'string' ? description : title}>
+          {description}
+        </div>
       </div>
       {children}
     </div>
@@ -604,7 +616,7 @@ export function Statement({
                   ? 'P002’s approved wallet is missing. An unlisted wallet received 50 USDT.'
                   : hold
                     ? 'P001 received 70 USDT too much and P002 received 70 USDT too little.'
-                    : 'All four wallets and amounts match the approval list.'
+                    : 'Each of the four approved wallets received the exact amount listed.'
               }
             />
           )}
@@ -635,6 +647,7 @@ export function Statement({
             <button type="button" aria-pressed={scenario === 'swapped'} onClick={() => change('swapped')}>
               Swap two amounts
             </button>
+            <Selection index={changed ? 1 : hold ? 2 : 0} />
           </div>
         </section>
       )}

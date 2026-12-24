@@ -103,6 +103,10 @@
   outline: 2px solid var(--green);
   outline-offset: 0;
 }
+.intake .form textarea[aria-invalid="true"] {
+  border-color: var(--amber);
+  background: #fff9ef;
+}
 .intake .form textarea::placeholder {
   font:
     400 13.5px / 1.5 Inter,
@@ -174,15 +178,28 @@
   padding: 20px 0 16px;
 }
 .intake .response .progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5ch auto;
   margin-top: 14px;
   padding: 9px 0;
   border-block: 1px solid var(--edge);
   background: transparent;
   color: var(--pine);
 }
+.intake .progress [role="status"] {
+  display: flex;
+  align-items: center;
+}
+.intake .progress [role="status"]::before {
+  flex: none;
+}
+.intake .progress b {
+  font-weight: 530;
+}
 .intake .progress time {
   font: 400 13px var(--mono);
   color: var(--low);
+  text-align: right;
 }
 .intake .response .progress button {
   padding: 0 9px;
@@ -433,5 +450,30 @@
   }
   .intake .intake-file {
     margin-top: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The initial page and history drawer already have their own entrances. */
+  .intake[data-switched] :is(.intake-mode > label, .identifier, #json, .notes),
+  .intake .file-source[data-mode="edit"],
+  .intake .progress b,
+  .intake .response > button {
+    animation: fade-in var(--quick) var(--ease-out);
+  }
+  .intake .approval-preview,
+  .intake .intake-bound,
+  .intake-saved .receipt-details,
+  .review-history .history-confirm {
+    animation: arrive var(--settle) var(--ease-out);
+  }
+  .intake .form textarea[aria-invalid="true"] {
+    transition:
+      border-color var(--quick) var(--ease-move),
+      background-color var(--quick) var(--ease-move);
+  }
+  /* The existing ring stays mounted across stage changes and clock updates. */
+  .intake .progress [role="status"]::before {
+    animation-duration: 1.15s;
   }
 }

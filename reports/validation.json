@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-24T04:58:43.472Z",
+  "started": "2026-12-24T05:34:26.815Z",
   "node": "v24.24.0",
   "platform": "win32",
   "release": "10.0.26300",
@@ -9,57 +9,43 @@
     {
       "command": "npm run lint",
       "status": 0,
-      "ms": 15886
+      "ms": 2357
     },
     {
       "command": "npm run typecheck",
       "status": 0,
-      "ms": 60154
+      "ms": 10517
     },
     {
       "command": "npm test",
       "status": 0,
-      "ms": 12691,
+      "ms": 5873,
       "passed": 88
     },
     {
       "command": "npm run offline",
       "status": 0,
-      "ms": 4129
+      "ms": 2597
     },
     {
       "command": "npm run samples",
       "status": 0,
-      "ms": 16210
+      "ms": 2134
     },
     {
       "command": "npm run build",
       "status": 0,
-      "ms": 144751
-    },
-    {
-      "command": "npm run e2e -- --reporter=list",
-      "status": 1,
-      "ms": 605995,
-      "passed": 28,
-      "error": "Restart test exceeded the nine-second navigation timeout for the local page. The other 28 browser cases passed."
-    },
-    {
-      "command": "npm run build",
-      "status": 0,
-      "ms": 6103
+      "ms": 4380
     },
     {
       "command": "npm run e2e -- --reporter=list",
       "status": 0,
-      "ms": 134291,
-      "passed": 29
+      "ms": 85708,
+      "passed": 34
     }
   ],
-  "finished": "2026-12-24T05:15:39.925Z",
+  "finished": "2026-12-24T05:36:20.403Z",
   "identicalStandalone": true,
   "localBrowserServer": "Reused current production server on 43156. Static preview launched from clean build on 43157.",
-  "finalSearchLayout": "Widened the search box on desktop, hid the shortcut hint at tablet width and added a text-fit check in the screenshot script. No change to application logic.",
-  "identicalFinalStandalone": true,
-  "screens": "Production Chrome screenshots and search hint measurements passed at 1440, 1280, 1024, 768, 620, 390 and 360 CSS pixels after the field was widened."
+  "screens": "Final production Chrome screenshots and search hint checks at 1440, 1280, 1024, 768, 620, 390 and 360 CSS pixels. Screenshot capture used reduced motion. Motion tests separately covered both preference settings."
 }

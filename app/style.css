@@ -123,10 +123,6 @@ button,
   border-radius: 5px;
   background: transparent;
   padding: 7px 16px;
-  transition:
-    background-color 0.14s,
-    color 0.14s,
-    border-color 0.14s;
 }
 button:hover:not(:disabled),
 .upload:hover {
@@ -570,12 +566,12 @@ main {
   width: 15px;
   height: 15px;
 }
-.choices button[aria-pressed="true"] {
-  font-weight: 590;
+.choices button[aria-pressed="true"],
+.choices button[aria-pressed="true"]:hover:not(:disabled) {
   color: var(--pine);
-  background: #fffefa;
-  border-color: #c5cec0;
-  box-shadow: 0 1px 2px #1f33240c;
+  font-weight: 590;
+  border-color: transparent;
+  background: transparent;
 }
 .choices button:not([aria-pressed="true"]):hover:not(:disabled) {
   background: #e2e7dd;
@@ -621,15 +617,6 @@ main {
 .filters button[aria-pressed="true"] {
   font-weight: 610;
 }
-.filters button[aria-pressed="true"]:after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--pine);
-}
 .filters span {
   font: 400 13px var(--mono);
   color: var(--low);
@@ -668,10 +655,10 @@ main {
   border-radius: 3px;
 }
 .search:focus-within kbd {
-  display: none;
+  opacity: 0;
 }
 .search:focus-within {
-  border-bottom: 2px solid var(--green);
+  color: var(--green);
 }
 input::placeholder,
 textarea::placeholder {
@@ -922,7 +909,6 @@ fieldset {
   font-size: 15px;
 }
 .switch button[aria-pressed="true"] {
-  border-bottom-color: var(--pine);
   color: var(--pine);
   font-weight: 600;
 }

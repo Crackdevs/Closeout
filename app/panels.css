@@ -1,7 +1,4 @@
 /* Detail sheets share the statement's measures, rules and type. */
-body:has(dialog[open]) {
-  overflow: hidden;
-}
 dialog {
   width: min(566px, 100%);
   max-width: 100%;
@@ -21,32 +18,6 @@ dialog {
 }
 dialog::backdrop {
   background: rgba(13, 38, 31, 0.34);
-}
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open] {
-    animation: enter-sheet 0.18s cubic-bezier(0.2, 0.8, 0.35, 1) both;
-  }
-  dialog[open]::backdrop {
-    animation: shade 0.18s both;
-  }
-  @keyframes enter-sheet {
-    from {
-      transform: translateX(20px);
-      opacity: 0.4;
-    }
-    to {
-      transform: none;
-      opacity: 1;
-    }
-  }
-  @keyframes shade {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
 }
 .drawer-head {
   display: flex;

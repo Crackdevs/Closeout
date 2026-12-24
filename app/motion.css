@@ -1,0 +1,343 @@
+:root {
+  --quick: 130ms;
+  --settle: 190ms;
+  --ease-out: cubic-bezier(0.17, 0.75, 0.26, 1);
+  --ease-move: cubic-bezier(0.32, 0.05, 0.16, 1);
+}
+
+/* Keep controls in place when a different example needs a second line. */
+/* Keep the table centered when a filter makes the scrollbar disappear. */
+html {
+  overflow-y: scroll;
+}
+html:has(dialog[open]) {
+  overflow-y: hidden;
+  padding-right: var(--scrollbar-gap, 0px);
+}
+@media (max-width: 495px), (min-width: 600px) and (max-width: 930px) {
+  .ref + .verdict .details {
+    min-height: 2lh;
+    text-wrap: balance;
+  }
+}
+@media (min-width: 846px) {
+  .choices {
+    display: grid;
+    grid-template-columns: 126px 166px 152px;
+  }
+}
+.filters button,
+.filters button[aria-pressed="true"],
+.switch button,
+.switch button[aria-pressed="true"] {
+  font-weight: 540;
+}
+.choices,
+.filters,
+.switch {
+  isolation: isolate;
+  position: relative;
+}
+.selection {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--pine);
+}
+.filters .selection {
+  bottom: -1px;
+  height: 3px;
+}
+.choices .selection {
+  top: 0;
+  height: auto;
+  border-radius: 4px;
+  background: #fffefa;
+  border: 1px solid #c5cec0;
+  box-shadow: 0 1px 2px #1f33240c;
+}
+@media (forced-colors: active) {
+  .selection {
+    display: none;
+  }
+  :is(.choices, .filters, .switch) button[aria-pressed="true"] {
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+  }
+}
+
+/* Search keeps a one-pixel rule and a fixed input height during focus. */
+.search {
+  position: relative;
+}
+.search input {
+  color: var(--ink);
+}
+.search::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--green);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.search:focus-within::after {
+  transform: scaleX(1);
+}
+.copy.icon:has(.copied) {
+  color: var(--pine);
+  background: #e2eddf;
+}
+.tooltip {
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .tx .tooltip {
+    left: -66px;
+    right: auto;
+  }
+}
+.roster tbody tr:has(.rowhit:active) {
+  background: #e1ebdf;
+}
+.roster tbody tr.exception:has(.rowhit:active) {
+  background: #ffe5b8;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0.35;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.45;
+    transform: translateY(5px);
+  }
+}
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes copy-feedback {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  8%,
+  92% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes next-entry {
+  from {
+    opacity: 0.45;
+    transform: translateX(var(--step));
+  }
+}
+@keyframes refresh-rows {
+  from {
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One moving selection, no animated labels or delayed changes to data. */
+  .selection {
+    transition:
+      transform var(--settle) var(--ease-move),
+      width var(--settle) var(--ease-move);
+  }
+  main {
+    animation: arrive var(--settle) var(--ease-out);
+  }
+  button,
+  .upload {
+    transition:
+      color var(--quick) var(--ease-out),
+      border-color var(--quick) var(--ease-out),
+      background-color var(--quick) var(--ease-out),
+      translate var(--quick) var(--ease-out);
+  }
+  button:is(.primary, .back, .erase):active:enabled {
+    translate: 0 1px;
+    transition-duration: 60ms;
+  }
+  button.primary:active:enabled {
+    background-color: #092f24;
+    border-color: #092f24;
+  }
+  button > svg,
+  .upload svg,
+  .chev {
+    transition:
+      translate var(--settle) var(--ease-out),
+      color var(--quick),
+      scale var(--quick);
+  }
+  :is(button, .upload):active > svg {
+    scale: 0.9;
+    transition-duration: 60ms;
+  }
+  button.text:not(.correct-input):hover:enabled,
+  .top nav button:hover:enabled,
+  button.export:hover:enabled,
+  .approval-controls .upload:hover {
+    text-decoration: none;
+  }
+  .top nav button,
+  button.text:not(.correct-input) {
+    position: relative;
+  }
+  :is(.top nav button, button.text:not(.correct-input), button.export, .upload)::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% + 12px) 0 auto 0;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--settle) var(--ease-out);
+  }
+  button.export::after {
+    left: 20px;
+  }
+  .form textarea,
+  .search,
+  .search kbd,
+  .fold summary {
+    transition:
+      border-color var(--quick),
+      color var(--quick),
+      opacity var(--quick);
+  }
+  .search::after {
+    transition: transform var(--settle) var(--ease-out);
+  }
+  .roster tbody tr:not(.empty),
+  .approval-preview tr,
+  .loglist li,
+  .nr-times tbody {
+    transition: background-color var(--quick) var(--ease-out);
+  }
+  .roster tbody[data-filter="all"] {
+    animation: refresh-rows var(--settle) var(--ease-out);
+  }
+  .roster tbody[data-filter="exceptions"],
+  .empty strong {
+    animation: fade-in var(--quick) var(--ease-out);
+  }
+  .verdict .seal,
+  .verdict h2,
+  .verdict .details {
+    animation: fade-in var(--settle) var(--ease-out);
+  }
+  .verdict.good .seal path,
+  .copied path {
+    stroke-dasharray: 24;
+    animation: draw-check 220ms var(--ease-out);
+  }
+  .tooltip {
+    animation: copy-feedback 1.8s var(--ease-out) both;
+  }
+  .inspection[data-step="1"] {
+    --step: 10px;
+  }
+  .inspection[data-step="-1"] {
+    --step: -10px;
+  }
+  .inspection:not([data-step="0"]) {
+    animation: next-entry var(--settle) var(--ease-out);
+  }
+
+  /* Native sheet and backdrop reverse from their current position on early Escape. */
+  dialog[open] {
+    --offscreen: 100% 0;
+    translate: 0 0;
+    transition: translate 265ms cubic-bezier(0.22, 0.78, 0.2, 1);
+  }
+  dialog.drawer-menu[open] {
+    --offscreen: 0 -100%;
+    transition-duration: 210ms;
+  }
+  dialog[open]::backdrop {
+    opacity: 1;
+    transition: opacity var(--settle) ease-out;
+  }
+  @starting-style {
+    dialog[open] {
+      translate: var(--offscreen);
+    }
+    dialog[open]:not([data-from-menu])::backdrop {
+      opacity: 0;
+    }
+  }
+  dialog[open][data-closing] {
+    translate: var(--offscreen);
+    transition: translate 185ms cubic-bezier(0.48, 0, 0.74, 0.48);
+  }
+  dialog[open][data-closing]::backdrop {
+    opacity: 0;
+    transition: opacity 185ms ease-in;
+  }
+  .fold summary::after {
+    transition: transform var(--settle) var(--ease-move);
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .fold::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size var(--settle) var(--ease-out),
+        opacity var(--quick) ease-out,
+        content-visibility var(--settle) allow-discrete;
+    }
+    .fold[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.top nav button, button.text:not(.correct-input), button.export, .upload):hover:not(
+      :disabled
+    )::after {
+      transform: scaleX(1);
+    }
+    button:enabled:hover > :is(.lucide-arrow-right, .lucide-chevron-right),
+    .roster tr:hover .chev {
+      translate: 2px 0;
+    }
+    button:enabled:hover > :is(.lucide-arrow-left, .lucide-chevron-left) {
+      translate: -2px 0;
+    }
+    button:enabled:hover > .lucide-arrow-up-right {
+      translate: 1px -1px;
+    }
+    button:enabled:hover > .lucide-download {
+      translate: 0 2px;
+    }
+    .upload:hover svg {
+      translate: 0 -2px;
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .loglist li:is(.log-funding, .log-payment):hover,
+  .nr-times tbody:hover {
+    background-color: #eff2ea;
+  }
+}

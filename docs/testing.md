@@ -2,7 +2,7 @@
 
 ## Local release check
 
-The 24 December 2026 UTC release check used a separate Windows workspace with Node 24.24.0 and npm 11.6.2. It reused the dependencies installed with `npm ci` and updated offline against this lockfile. Browser checks used the production local agent and a separate static preview. The [run log](../reports/validation.json) records both attempts. On the first run 28 of 29 browser tests passed. The restart case exceeded its nine-second navigation timeout. After widening the search field and rebuilding, the full suite passed with the original assertions and time limits. The final standalone files from both build directories matched byte for byte.
+The 24 December 2026 UTC release check used a separate Windows workspace with Node 24.24.0 and npm 11.6.2. It reused the dependencies installed with `npm ci` and updated offline against this lockfile. Browser checks used the production local agent and a separate static preview. All seven commands passed in the [release run](../reports/validation.json). The standalone files from both build directories matched byte for byte.
 
 | Check | Result |
 | --- | --- |
@@ -10,7 +10,7 @@ The 24 December 2026 UTC release check used a separate Windows workspace with No
 | Node tests | 88 passed, no skips |
 | Offline verification | Archive A reproduces four transfers and 380 total |
 | Vite production build and single-file export | Passed |
-| Playwright with Chrome | 29 passed on the complete rerun, including keyboard return, filtered search, the 500-row mobile preview, accessibility, storage and offline cases |
+| Playwright with Chrome | 34 passed, including five interaction cases, keyboard return, filtered search, the 500-row mobile preview, accessibility, storage and offline cases |
 
 Run from the project folder with npm and Node 24.24. Install Chrome on Windows or run `npx playwright install --with-deps chromium` on Linux first. Stop any other Closeout server before testing.
 
@@ -40,7 +40,15 @@ Search is case-insensitive across complete addresses and references. Filters cha
 
 Inspect [the matched statement](screens/match-1440.png), [the synthetic wallet substitution](screens/changed-1280.png) and [the mobile hold](screens/changed-360.png). For new screen captures, start the production agent and run `node scripts/screens.ts` from a second terminal. Screens go to the ignored `test-results/screens` folder.
 
-An [offline layout pass](../reports/layout.json) captured 157 states across 320, 360, 620 and 1366 CSS pixels. The checks found no horizontal overflow in the document or dialogs and no visible buttons shorter than 44 CSS pixels. The harness intercepted every verification request locally and labeled the replayed states. This pass preceded the final search field and form spacing adjustments. The production screenshot script checked the search hint at seven widths from 360 to 1440 pixels on both matched and changed lists. The [receipt](screens/receipt.png) and [routing report](screens/route.png) show the evidence drawers.
+An earlier [offline layout pass](../reports/layout.json) captured 157 states across 320, 360, 620 and 1366 CSS pixels. The checks found no horizontal overflow in the document or dialogs and no visible buttons shorter than 44 CSS pixels. The harness intercepted every verification request locally and labeled the replayed states. This pass preceded the final search field and form spacing adjustments. The production screenshot script checked the search hint at seven widths from 360 to 1440 pixels on both matched and changed lists. The [receipt](screens/receipt.png) and [routing report](screens/route.png) show the evidence drawers.
+
+## Interaction checks
+
+The [motion cases](../tests/motion.spec.ts) exercise rapid switches between example lists, the selected indicator at six widths, Escape during an interrupted drawer entrance and clicking the backdrop above a recipient. The keyboard case opens a long disclosure, changes recipient, checks that scrolling resets and verifies focus at both ends of the list. The copy case substitutes clipboard responses to check both success and denial without writing to the system clipboard. It also checks that tracing a failed session highlights its explanation.
+
+The reduced-motion case listens for CSS transition and animation events from page load through the mobile menu, local history, verification and cancellation. It holds a verification request inside the browser test. No live lookup is needed for this check.
+
+For a manual check, choose **Change one recipient** and open **P002**. Step forward and back, expand **Amounts in base units**, and press Escape. The drawer returns focus to the row that opened it. Switch between **All recipients** and **Exceptions**, then restore the original list. The amount and controls should stay in place. With reduced motion enabled, these changes should appear immediately. On browsers without animated native disclosures, the details still open and close directly.
 
 ## Review interface
 
@@ -52,7 +60,7 @@ The [Modern Treasury design review](https://www.moderntreasury.com/journal/behin
 
 Run `npm run live -- A B C D` to retrieve the four public fixtures. Use `npm run isolation` for the pair of real checks. Use `npm run live:browser` with the production build and port 43156 free to interrupt an actual pending RPC. Add `-- --headed` to watch. The benchmark command `npm run diagnose` includes a separate direct control for a fixed public transaction. The [routing report](transport.md) covers explicit consent boundaries, observer coverage and timings. Preserve the recorded JSON if you need the original measurements, since reruns update reports.
 
-The [current demo capture](../reports/ui-capture.json) used public example A. An explicit cancellation left the review unconfirmed. The successful retry took 60,357 ms in the capture browser. The recording preceded a small increase in desktop search field width. The agent measured 39,525 ms including 18,273 ms of setup. All eight RPC calls succeeded. The driver verified the downloaded evidence and signature and reopened the saved review. The browser sent two hash-only requests to the local agent and observed zero external browser requests. This observation covers the browser, while the agent made its own network connections.
+The [live demo capture](../reports/ui-capture.json) used public example A. An explicit cancellation left the review unconfirmed. The successful retry took 60,357 ms in the capture browser. The live recording preceded the desktop search field adjustment and the later motion pass. The separate short motion preview uses the offline example and makes no live verification claim. The agent measured 39,525 ms including 18,273 ms of setup. All eight RPC calls succeeded. The driver verified the downloaded evidence and signature and reopened the saved review. The browser sent two hash-only requests to the local agent and observed zero external browser requests. This observation covers the browser, while the agent made its own network connections.
 
 The [original browser diagnostic](../reports/browser-live.json) and an [earlier video take](../reports/video-take.json) are distinct runs. Both deliberately terminated a pending worker call, displayed Unconfirmed, required an explicit Nym retry and reopened a completed practice decision. The latter included the reconstructed pre-sign proposal. Its agent reported 33,087 ms and the end-to-end retry took 34,595 ms. The original timing belongs to that earlier run.
 

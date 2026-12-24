@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Download } from 'lucide-react'
 import data from '../reports/routing.json'
 import controls from '../reports/controls.json'
@@ -52,6 +53,7 @@ function issue(s: Session) {
 }
 
 function SessionRecord() {
+  const [hovered, setHovered] = useState<number>()
   const incomplete = data.sessions.filter((s) => !stages.every((stage) => stage.outcome(s) === 'Passed'))
   return (
     <section>
@@ -66,7 +68,21 @@ function SessionRecord() {
         {data.setup.success} tunnels opened. Median setup took {(data.setup.medianMs / 1000).toFixed(2)}{' '}
         seconds.
       </p>
-      <table className="nr-stages" aria-label="Nym benchmark outcomes by session">
+      <table
+        className="nr-stages"
+        aria-label="Nym benchmark outcomes by session"
+        onPointerOver={(event) => {
+          const cell = event.target instanceof Element ? event.target.closest('td, th') : null
+          if (cell instanceof HTMLTableCellElement) setHovered(data.sessions[cell.cellIndex - 1]?.index)
+        }}
+        onPointerLeave={() => setHovered(undefined)}
+      >
+        <colgroup>
+          <col />
+          {data.sessions.map((s) => (
+            <col key={s.index} className={hovered === s.index ? 'traced' : undefined} />
+          ))}
+        </colgroup>
         <thead>
           <tr>
             <th scope="col">Session</th>
@@ -106,7 +122,12 @@ function SessionRecord() {
       {incomplete.length > 0 && (
         <ul className="nr-exceptions" aria-label="Incomplete sessions">
           {incomplete.map((s) => (
-            <li key={s.index}>
+            <li
+              key={s.index}
+              className={hovered === s.index ? 'traced' : undefined}
+              onPointerEnter={() => setHovered(s.index)}
+              onPointerLeave={() => setHovered(undefined)}
+            >
               <span>
                 <span className="sr">Session </span>
                 {twoDigits(s.index)}

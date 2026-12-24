@@ -15,6 +15,7 @@ import {
   type Saved,
 } from './ledger.ts'
 import { Recipients, Statement, Verdict } from './Statement.tsx'
+import { Selection } from './Selection.tsx'
 import './local.css'
 
 type Result = Awaited<ReturnType<typeof request>> & {
@@ -108,6 +109,7 @@ function FileField({
   value,
   fail,
   approvals,
+  invalid,
 }: {
   name: string
   type: 'csv' | 'json'
@@ -115,11 +117,13 @@ function FileField({
   value: string
   fail: (msg: string) => void
   approvals?: Approved[]
+  invalid?: boolean
 }) {
   const seq = useRef(0)
   const editor = useRef<HTMLTextAreaElement>(null)
-  const [editing, setEditing] = useState(false)
-  const preview = approvals && !editing
+  // Only an explicit switch to the editor should fade it in. Direct typing stays still.
+  const [mode, setMode] = useState<'preview' | 'edit' | 'compose'>('preview')
+  const preview = approvals && mode === 'preview'
   useEffect(
     () => () => {
       seq.current++
@@ -136,11 +140,11 @@ function FileField({
               type="button"
               className="text"
               onClick={() => {
-                setEditing(!editing)
-                if (!editing) requestAnimationFrame(() => editor.current?.focus())
+                setMode(preview ? 'edit' : 'preview')
+                if (preview) requestAnimationFrame(() => editor.current?.focus())
               }}
             >
-              {editing ? 'Preview' : 'Edit CSV'}
+              {preview ? 'Edit CSV' : 'Preview'}
             </button>
           )}
           <label className="upload">
@@ -161,7 +165,7 @@ function FileField({
                     await file.arrayBuffer(),
                   )
                   if (seq.current === s) {
-                    setEditing(false)
+                    setMode('preview')
                     change(raw)
                   }
                 } catch {
@@ -178,6 +182,8 @@ function FileField({
         className={value ? 'file-source' : 'file-source vacant'}
         ref={editor}
         hidden={preview}
+        data-mode={mode}
+        aria-invalid={invalid || undefined}
         spellCheck={false}
         autoCapitalize="off"
         autoComplete="off"
@@ -185,7 +191,7 @@ function FileField({
         value={value}
         onChange={(e) => {
           seq.current++
-          setEditing(true)
+          if (mode === 'preview') setMode('compose')
           change(e.target.value)
         }}
         placeholder={type === 'csv' ? 'Paste CSV rows here' : 'Paste unsigned JSON here'}
@@ -228,6 +234,7 @@ export function Local({
   const [history, setHistory] = useState<Saved[]>([])
   const [storeOK, setStore] = useState<boolean>()
   const [view, setView] = useState<'after' | 'before'>('after')
+  const [switched, setSwitched] = useState(false)
   const pre = view === 'before'
   const [saved, setSaved] = useState<Saved>()
   const [bound, setBound] = useState<Saved>()
@@ -488,7 +495,7 @@ export function Local({
               New review <ArrowRight />
             </button>
           </div>
-          <dl className="receipt-details">
+          <dl className="receipt-details" key={saved.id}>
             <div>
               <dt>Saved result</dt>
               <dd>
@@ -555,7 +562,7 @@ export function Local({
           />
         </>
       ) : (
-        <div className="workspace intake">
+        <div className="workspace intake" data-switched={switched || undefined}>
           <section className="form">
             <fieldset disabled={inFlight || saving}>
               <div className="intake-mode">
@@ -574,6 +581,7 @@ export function Local({
                         type="button"
                         aria-pressed={view === mode}
                         onClick={() => {
+                          if (mode !== view) setSwitched(true)
                           clear()
                           setView(mode)
                         }}
@@ -581,12 +589,13 @@ export function Local({
                         {mode === 'after' ? 'After execution' : 'Before signing'}
                       </button>
                     ))}
+                    <Selection index={pre ? 1 : 0} />
                   </fieldset>
                 )}
                 <button type="button" className="text" onClick={fill}>
                   Load example A
                 </button>
-                <label htmlFor={pre ? 'payer' : 'hash'}>
+                <label key={view} htmlFor={pre ? 'payer' : 'hash'}>
                   {pre ? 'Expected payer' : 'Public transaction hash'}
                 </label>
               </div>
@@ -594,6 +603,7 @@ export function Local({
                 <>
                   <textarea
                     className="identifier"
+                    key="payer"
                     id="payer"
                     rows={1}
                     autoCapitalize="off"
@@ -620,7 +630,9 @@ export function Local({
               ) : (
                 <textarea
                   className="identifier"
+                  key="hash"
                   id="hash"
+                  aria-invalid={editField === 'hash' || undefined}
                   rows={1}
                   autoCapitalize="off"
                   value={hash}
@@ -637,6 +649,7 @@ export function Local({
                 key={listVersion}
                 type="csv"
                 approvals={approvals}
+                invalid={editField === 'csv'}
                 name="Approved list · CSV"
                 value={csv}
                 fail={fileFail}
@@ -661,7 +674,10 @@ export function Local({
             <div className="response" ref={responseArea}>
               {inFlight && (
                 <div className="progress">
-                  <span role="status">{progress}</span> <time dateTime={`PT${elapsed}S`}>{elapsed}s</time>
+                  <span role="status">
+                    <b key={progress}>{progress}</b>
+                  </span>
+                  <time dateTime={`PT${elapsed}S`}>{elapsed}s</time>
                   <button type="button" onClick={cancel}>
                     <X /> Cancel
                   </button>
@@ -694,7 +710,7 @@ export function Local({
             </div>
           </section>
           <aside className="side">
-            <section className="notes">
+            <section className="notes" key={view}>
               <h2>{pre ? 'Proposal check' : 'Privacy during review'}</h2>
               <p>
                 {pre
