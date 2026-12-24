@@ -3,80 +3,262 @@ import data from '../reports/routing.json'
 import controls from '../reports/controls.json'
 import isolation from '../reports/isolation.json'
 import { download } from './common.tsx'
+import './report.css'
+
+type Session = (typeof data.sessions)[number]
+type Outcome = 'Passed' | 'Failed' | 'Not run'
 const names: Record<string, string> = {
   transaction: 'Transaction',
   receipt: 'Receipt',
   inclusionAndFinality: 'Inclusion & finality',
 }
+const twoDigits = (value: number) => String(value).padStart(2, '0')
+const milliseconds = (value?: number | null) => (value == null ? '—' : value.toLocaleString('en-US'))
+const date = new Date(data.started).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+function pass(session: Session, round: string): Outcome {
+  const reads = session.samples.filter((s) => s.round === round)
+  if (!reads.length) return 'Not run'
+  return reads.length === Object.keys(names).length && reads.every((s) => s.outcome === 'ok')
+    ? 'Passed'
+    : 'Failed'
+}
+
+const stages: { title: string; outcome: (session: Session) => Outcome }[] = [
+  { title: 'Tunnel', outcome: (s) => (s.setup === 'ready' ? 'Passed' : 'Failed') },
+  { title: 'First pass', outcome: (s) => pass(s, 'first') },
+  { title: 'Repeat', outcome: (s) => pass(s, 'repeat') },
+  {
+    title: 'Exit check',
+    outcome: (s) =>
+      s.echo === 'not run'
+        ? 'Not run'
+        : s.echo === 'valid' && s.differs && s.listedExit
+          ? 'Passed'
+          : 'Failed',
+  },
+]
+
+function issue(s: Session) {
+  if (s.setup !== 'ready') return 'Tunnel setup failed'
+  const failed = s.samples.find((sample) => sample.outcome !== 'ok')
+  if (failed) return `${names[failed.flow]} ${failed.outcome === 'timeout' ? 'timed out' : 'failed'}`
+  return 'Exit unverified'
+}
+
+function SessionRecord() {
+  const incomplete = data.sessions.filter((s) => !stages.every((stage) => stage.outcome(s) === 'Passed'))
+  return (
+    <section>
+      <div className="nr-date">
+        <span>Recorded benchmark</span>
+        <time dateTime={data.started}>{date} UTC</time>
+      </div>
+      <h3 className="nr-result">
+        {data.sessions.length - incomplete.length} of {data.sessions.length} sessions completed
+      </h3>
+      <p>
+        {data.setup.success} tunnels opened. Median setup took {(data.setup.medianMs / 1000).toFixed(2)}{' '}
+        seconds.
+      </p>
+      <table className="nr-stages" aria-label="Nym benchmark outcomes by session">
+        <thead>
+          <tr>
+            <th scope="col">Session</th>
+            {data.sessions.map((s) => (
+              <th scope="col" key={s.index}>
+                {twoDigits(s.index)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {stages.map((stage, i) => (
+            <tr key={stage.title}>
+              <th scope="row">{stage.title}</th>
+              {data.sessions.map((s) => {
+                const outcome = stage.outcome(s)
+                const join = i > 0 && stages[i - 1].outcome(s) === 'Passed' && outcome !== 'Not run'
+                return (
+                  <td key={s.index} className={join ? 'nr-link' : undefined}>
+                    <span className="sr">{outcome}</span>
+                    <span aria-hidden="true" className="nr-mark" data-outcome={outcome} />
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="nr-key" aria-hidden="true">
+        {['Passed', 'Failed', 'Not run'].map((label) => (
+          <span key={label}>
+            <span className="nr-mark" data-outcome={label} />
+            {label}
+          </span>
+        ))}
+      </div>
+      {incomplete.length > 0 && (
+        <ul className="nr-exceptions" aria-label="Incomplete sessions">
+          {incomplete.map((s) => (
+            <li key={s.index}>
+              <span>
+                <span className="sr">Session </span>
+                {twoDigits(s.index)}
+              </span>
+              {issue(s)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function RequestTimes() {
+  const direct = data.direct.summary
+  const successes = (rows: typeof data.mixnet) => rows.reduce((sum, row) => sum + row.success, 0)
+  const failures = (rows: typeof data.mixnet) => rows.reduce((sum, row) => sum + row.failed, 0)
+  const count = (rows: typeof data.mixnet) => `${successes(rows)} of ${successes(rows) + failures(rows)}`
+  return (
+    <section className="nr-section">
+      <div className="nr-heading">
+        <h3>Median request times</h3>
+        <span>Milliseconds</span>
+      </div>
+      <table className="nr-times" aria-label="Median times for successful checks in milliseconds">
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Pass</th>
+            <th scope="col">Nym</th>
+            <th scope="col">Direct</th>
+          </tr>
+        </thead>
+        {Object.entries(names).map(([flow, name]) => (
+          <tbody key={flow}>
+            {['first', 'repeat'].map((round) => {
+              const find = (row: (typeof data.mixnet)[number]) => row.flow === flow && row.round === round
+              return (
+                <tr key={round}>
+                  {round === 'first' && (
+                    <th scope="rowgroup" rowSpan={2}>
+                      {name}
+                    </th>
+                  )}
+                  <th scope="row">{round === 'first' ? 'First' : 'Repeat'}</th>
+                  <td>{milliseconds(data.mixnet.find(find)?.medianMs)}</td>
+                  <td>{milliseconds(direct.find(find)?.medianMs)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        ))}
+      </table>
+      <p className="nr-note">
+        {count(data.mixnet)} Nym checks and {count(direct)} separate direct checks succeeded. Medians use
+        successful checks only. Counts exclude skipped checks.
+      </p>
+    </section>
+  )
+}
+
 export function Report() {
   const echoes = data.sessions.filter((s) => s.echo === 'valid')
   const exits = echoes.filter((s) => s.listedExit && s.differs)
   const stopped = data.sessions.filter((s) => s.loss === 'Nym worker stopped')
   const hits = data.sessions.reduce((n, s) => n + s.stats.protectedTCP, 0)
   return (
-    <>
-      <p>
-        Recorded benchmark · {data.started.slice(0, 10)} UTC
-        <br />
-        Windows · Node {data.environment.node} · Nym mix-fetch {data.environment.sdk}
+    <article className="nym-report">
+      <SessionRecord />
+      <section className="nr-section">
+        <h3>Privacy checks</h3>
+        <dl className="nr-findings">
+          <div>
+            <dt>Exit address</dt>
+            <dd>
+              In {exits.length} of {echoes.length} completed checks, the IP differed from the direct
+              connection and matched Nym’s exit directory.
+            </dd>
+          </div>
+          <div>
+            <dt>Route loss</dt>
+            <dd>
+              {stopped.length} pending reads failed when we cut the tunnel. The socket observer recorded{' '}
+              {hits} direct RPC connection attempts during protected tests.
+            </dd>
+          </div>
+          <div>
+            <dt>Approval list</dt>
+            <dd>
+              {isolation.passed
+                ? 'Changing one wallet changed the local decision. Both lists produced identical RPC calls with no test labels.'
+                : 'The isolation test has no passing result in this report.'}
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <RequestTimes />
+      <details className="nr-method fold">
+        <summary>How the tests ran</summary>
+        <p>
+          We scheduled two passes per session for public payment {data.fixture}. Each pass reads the
+          transaction and receipt, then checks block inclusion and finality. The first transaction read
+          includes connection setup to the provider.
+        </p>
+        <p>
+          Only the separate benchmark process made direct RPC requests. The app has no direct fallback. We
+          also stopped the Nym worker while requests were pending to check that they failed.
+        </p>
+        <p>
+          We compared the source IP seen by {data.echo} on each route. An exit match supports the result for
+          that request. It cannot identify the exit for every RPC. The socket observer can miss native and
+          operating system traffic.
+        </p>
+        <dl>
+          <div>
+            <dt>Environment</dt>
+            <dd>Windows · {data.environment.arch}</dd>
+          </div>
+          <div>
+            <dt>Node.js</dt>
+            <dd>{data.environment.node}</dd>
+          </div>
+          <div>
+            <dt>Nym mix-fetch</dt>
+            <dd>{data.environment.sdk}</dd>
+          </div>
+          <div>
+            <dt>RPC provider</dt>
+            <dd>{data.endpoint}</dd>
+          </div>
+        </dl>
+      </details>
+      <p className="nr-note">
+        This recording covers one device. It cannot verify your current route. Nym’s directory and entry
+        connections are direct. The RPC provider sees the public query and its timing.
       </p>
-      <h3>Did the route change?</h3>
-      <p>
-        {data.setup.success} of {data.sessions.length} tunnels opened. Median setup took{' '}
-        {(data.setup.medianMs / 1000).toFixed(2)} seconds. Of {echoes.length} completed echo checks,{' '}
-        {exits.length} returned a different IP from the direct request and matched the public Nym exit list.
-        Addresses were redacted.
-      </p>
-      <h3>What happened on failure?</h3>
-      <p>
-        {stopped.length} interrupted requests rejected after the network worker stopped. The protected socket
-        observer recorded {hits} direct RPC connections. It cannot see every OS or native request.
-      </p>
-      <h3>Did the list leave this device?</h3>
-      <p>
-        {isolation.passed
-          ? 'Two local lists produced different decisions with identical RPC calls. The worker found no test labels in the requests.'
-          : 'The isolation test has no passing result in this report.'}
-      </p>
-      <h3>Median request times</h3>
-      <p>
-        Successful flows for public example A in milliseconds. The direct control ran separately. No direct
-        control runs from this app.
-      </p>
-      <div className="timing">
-        <b>Flow</b>
-        <b>Nym</b>
-        <b>Direct</b>
+      <div className="nr-download">
+        <button
+          type="button"
+          className="primary"
+          onClick={() =>
+            download(
+              'closeout-routing.json',
+              JSON.stringify({ benchmark: data, controls, isolation }, null, 2),
+            )
+          }
+        >
+          <Download aria-hidden="true" />
+          Download report JSON
+        </button>
+        <span>IP addresses redacted</span>
       </div>
-      {data.mixnet.map((r, i) => (
-        <div key={r.flow + r.round} className="timing">
-          <span>
-            {names[r.flow]} · {r.round}
-          </span>
-          <span>{r.medianMs ?? '—'}</span>
-          <span>{data.direct.summary[i]?.medianMs ?? '—'}</span>
-        </div>
-      ))}
-      <p>
-        Failed setups · {data.setup.failed}
-        <br />
-        Failed flows · {data.mixnet.reduce((n, r) => n + r.failed, 0)} via Nym and{' '}
-        {data.direct.summary.reduce((n, r) => n + r.failed, 0)} direct. Unattempted flows are excluded.
-      </p>
-      <p>
-        The provider sees the public query and timing. Nym directory and entry connections are direct. This
-        benchmark describes one environment and cannot certify a current route.
-      </p>
-      <button
-        type="button"
-        className="primary"
-        onClick={() =>
-          download('closeout-routing.json', JSON.stringify({ benchmark: data, controls, isolation }, null, 2))
-        }
-      >
-        <Download />
-        Download report JSON
-      </button>
-    </>
+    </article>
   )
 }

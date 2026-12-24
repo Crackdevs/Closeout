@@ -1,58 +1,65 @@
 {
-  "started": "2026-12-24T01:12:10.480Z",
+  "started": "2026-12-24T04:58:43.472Z",
   "node": "v24.24.0",
   "platform": "win32",
   "release": "10.0.26300",
   "npm": "11.6.2",
-  "install": "Previously clean workspace. Updated with the exact new package lock and npm install --offline --ignore-scripts --no-audit --no-fund.",
+  "install": "Separate Windows workspace previously installed with npm ci, updated offline with the same lock and reused for this interface pass.",
   "checks": [
     {
       "command": "npm run lint",
       "status": 0,
-      "ms": 8120
+      "ms": 15886
     },
     {
       "command": "npm run typecheck",
       "status": 0,
-      "ms": 85885
+      "ms": 60154
     },
     {
       "command": "npm test",
       "status": 0,
-      "ms": 34302,
+      "ms": 12691,
       "passed": 88
     },
     {
       "command": "npm run offline",
       "status": 0,
-      "ms": 107864
+      "ms": 4129
     },
     {
       "command": "npm run samples",
       "status": 0,
-      "ms": 13373
+      "ms": 16210
     },
     {
       "command": "npm run build",
       "status": 0,
-      "ms": 141826
+      "ms": 144751
     },
     {
       "command": "npm run e2e -- --reporter=list",
       "status": 1,
-      "ms": 571232,
-      "passed": 24,
-      "error": "Browser process restart exceeded the 90-second test limit. All other browser checks passed."
+      "ms": 605995,
+      "passed": 28,
+      "error": "Restart test exceeded the nine-second navigation timeout for the local page. The other 28 browser cases passed."
     },
     {
-      "command": "npm run e2e -- --reporter=list --last-failed",
+      "command": "npm run build",
       "status": 0,
-      "ms": 77871,
-      "passed": 1,
-      "scope": "Re-ran the browser restart test with unchanged assertions and deadline."
+      "ms": 6103
+    },
+    {
+      "command": "npm run e2e -- --reporter=list",
+      "status": 0,
+      "ms": 134291,
+      "passed": 29
     }
   ],
-  "finished": "2026-12-24T01:30:00.631Z",
+  "finished": "2026-12-24T05:15:39.925Z",
   "identicalStandalone": true,
-  "localBrowserServer": "Reused current production server on 43156. Static preview launched from clean build on 43157."
+  "localBrowserServer": "Reused current production server on 43156. Static preview launched from clean build on 43157.",
+  "finalSearchLayout": "Widened the search box on desktop, hid the shortcut hint at tablet width and added a text-fit check in the screenshot script. No change to application logic.",
+  "identicalFinalStandalone": true,
+  "screens": "Production Chrome screenshots and search hint measurements passed at 1440, 1280, 1024, 768, 620, 390 and 360 CSS pixels after the field was widened."
 }

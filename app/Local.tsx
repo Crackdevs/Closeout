@@ -1,20 +1,21 @@
-import { useMemo, useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, FileUp, RotateCcw, ShieldCheck, X } from 'lucide-react'
-import { compare, parseCSV, proposal, ReviewError, LIMIT, type Approved, type Row } from '../core/index.ts'
-import { ApprovalPreview } from './ApprovalPreview.tsx'
+import { ArrowLeft, ArrowRight, FileUp, Trash2, ShieldCheck, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type Approved, compare, LIMIT, parseCSV, proposal, ReviewError, type Row } from '../core/index.ts'
 import archive from '../fixtures/A.json'
+import { ApprovalPreview } from './ApprovalPreview.tsx'
 import { request } from './api.ts'
+import { CopyValue, Drawer, examples, money, short } from './common.tsx'
 import {
+  bindProposal,
+  forgetHistory,
+  historyList,
   inspect,
   label,
-  historyList,
-  bindProposal,
   ledgerWarning,
-  forgetHistory,
   type Saved,
 } from './ledger.ts'
-import { Drawer, examples, money, short } from './common.tsx'
 import { Recipients, Statement, Verdict } from './Statement.tsx'
+import './local.css'
 
 type Result = Awaited<ReturnType<typeof request>> & {
   rows: Row[]
@@ -29,6 +30,77 @@ const practiceBinding = proposal(examples['proposal.json'], sample.from).binding
 const storageFailure = () => new ReviewError('Unconfirmed', ledgerWarning)
 const denyReuse =
   'These outgoing transfers already belong to another completed review. Reopen the original in local history.'
+
+import { NetworkSeal } from './PayoutNote.tsx'
+
+function RemoveHistory({ example, remove }: { example: boolean; remove: () => Promise<void> }) {
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const action = useRef<HTMLButtonElement>(null)
+  const keep = useRef<HTMLButtonElement>(null)
+  const group = example ? 'practice' : 'payment'
+  const cancel = () => {
+    setConfirm(false)
+    requestAnimationFrame(() => action.current?.focus())
+  }
+  if (!confirm)
+    return (
+      <button
+        type="button"
+        ref={action}
+        className="text danger"
+        onClick={() => {
+          setConfirm(true)
+          requestAnimationFrame(() => keep.current?.focus())
+        }}
+      >
+        <Trash2 />
+        Delete {group} history
+      </button>
+    )
+  return (
+    <div className="history-confirm">
+      <h4>Delete {group} history?</h4>
+      <p>
+        This removes all {group} reviews and saved proposals in this browser. Closeout will lose its record of
+        transfers already counted. This cannot be undone.
+      </p>
+      <div>
+        <button type="button" ref={keep} disabled={busy} onClick={cancel}>
+          Keep history
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          className="erase"
+          onClick={async () => {
+            setBusy(true)
+            try {
+              await remove()
+            } finally {
+              setBusy(false)
+              setConfirm(false)
+            }
+          }}
+        >
+          Delete permanently
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function dateOf(time: number) {
+  return new Date(time).toLocaleString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+}
+
 function FileField({
   name,
   type,
@@ -55,7 +127,7 @@ function FileField({
     [],
   )
   return (
-    <div className="field">
+    <div className="field intake-file">
       <div className="split">
         {preview ? <span className="approval-label">{name}</span> : <label htmlFor={type}>{name}</label>}
         <div className="approval-controls">
@@ -103,18 +175,20 @@ function FileField({
       {preview && <ApprovalPreview rows={approvals} />}
       <textarea
         id={type}
+        className={value ? 'file-source' : 'file-source vacant'}
         ref={editor}
         hidden={preview}
         spellCheck={false}
+        autoCapitalize="off"
         autoComplete="off"
-        rows={type === 'csv' ? 5 : 4}
+        rows={value ? (type === 'csv' ? 5 : 2) : 1}
         value={value}
         onChange={(e) => {
           seq.current++
           setEditing(true)
           change(e.target.value)
         }}
-        placeholder={type === 'csv' ? 'reference,recipient,amount' : 'Paste the unsigned envelope here'}
+        placeholder={type === 'csv' ? 'Paste CSV rows here' : 'Paste unsigned JSON here'}
       />
     </div>
   )
@@ -126,12 +200,17 @@ function ListSummary({ rows }: { rows?: Approved[] }) {
       <span>
         {rows.length} {rows.length === 1 ? 'recipient' : 'recipients'}
       </span>
-      <strong>{money(rows.reduce((total, row) => total + row.amount, 0n))} USDT</strong>
+      <strong>
+        {money(rows.reduce((total, row) => total + row.amount, 0n))} <span>USDT</span>
+      </strong>
     </p>
   ) : (
-    <p className="muted">
-      UTF-8 · 500 recipients max · 128 KiB per file. Use each wallet and reference once.
-    </p>
+    <div className="file-hint">
+      <p>
+        CSV header <code>reference,recipient,amount</code>
+      </p>
+      <p>Use unique references and wallets. Up to 500 recipients per UTF-8 file (128 KiB).</p>
+    </div>
   )
 }
 export function Local({
@@ -168,6 +247,7 @@ export function Local({
   const [json, setJSON] = useState('')
   const [progress, setProgress] = useState('')
   const [elapsed, setElapsed] = useState(0)
+  const started = useRef(0)
   const [error, setError] = useState<ReviewError>()
   const [compared, setCompared] = useState<Pre>()
   const [result, setResult] = useState<Result>()
@@ -205,10 +285,10 @@ export function Local({
     }
   }, [refreshed])
   useEffect(() => {
-    if (!progress) return
-    const t = setInterval(() => setElapsed((e) => e + 1), 1000)
+    if (!inFlight) return
+    const t = setInterval(() => setElapsed(Math.floor((performance.now() - started.current) / 1000)), 250)
     return () => clearInterval(t)
-  }, [progress])
+  }, [inFlight])
   useEffect(() => {
     if (!result) return
     const timer = setTimeout(
@@ -280,6 +360,7 @@ export function Local({
           'Unconfirmed',
           'Use the full transaction hash beginning with 0x and 64 hex digits.',
         )
+      started.current = performance.now()
       setElapsed(0)
       setProgress('Connecting to Nym')
       const response = await request(hash.toLowerCase(), ctrl.signal, (name) => {
@@ -353,6 +434,21 @@ export function Local({
   }
   const mismatches = compared?.rows.some((r) => r.outcome !== 'match')
   const practice = hash.toLowerCase() === sample.hash
+  const invalidCSV = error && !approvals
+  const invalidHash = error && !pre && !/^0x[a-fA-F0-9]{64}$/.test(hash)
+  const editField = invalidCSV ? 'csv' : invalidHash ? 'hash' : undefined
+  function editInvalid(field: 'csv' | 'hash') {
+    const target = document.getElementById(field)
+    if (!(target instanceof HTMLTextAreaElement)) return
+    target.focus()
+    const row = field === 'csv' ? Number(error?.message.match(/Row (\d+)/)?.[1]) : 0
+    if (row > 0) {
+      const lines = target.value.split('\n')
+      const start = lines.slice(0, row - 1).reduce((n, line) => n + line.length + 1, 0)
+      target.setSelectionRange(start, start + (lines[row - 1]?.length ?? 0))
+    } else target.select()
+    target.scrollIntoView({ block: 'center' })
+  }
   const fail = error && (
     <Verdict
       tone={error.status === 'Hold for review' ? 'hold' : 'pending'}
@@ -362,12 +458,18 @@ export function Local({
   )
   return (
     <>
-      <div className="split review-title">
+      <div className="split review-title intake-title">
         <div>
           <div className="eyebrow">
-            LOCAL REVIEW <span>/</span> {label(id)}
+            Local review <span aria-hidden="true"></span> {label(id)}
           </div>
           <h1>{saved ? 'Saved review' : pre ? 'Check a proposal' : 'Review a payment'}</h1>
+        </div>
+        <div className="network-line">
+          <span>
+            BNB Smart Chain<small>USDT via Disperse</small>
+          </span>
+          <NetworkSeal />
         </div>
       </div>
       {storeOK === false && (
@@ -376,26 +478,42 @@ export function Local({
         </p>
       )}
       {saved ? (
-        <section className="panel form">
-          <Verdict
-            title="Finalized and reconciled"
-            description={
-              'Saved result · ' +
-              new Date(saved.time).toLocaleString() +
-              ' · ' +
-              saved.count +
-              ' transfers counted.'
-            }
-          />
-          <p>This is a historical decision. No live check is running.</p>
-          <code>{saved.hash}</code>
-          <p>
-            Proposal {saved.binding ? 'matched' : 'unverified'}
-            {saved.hash === sample.hash ? ' · Public example A' : ''}
-          </p>
-          <button type="button" className="primary" onClick={() => reset()}>
-            New review <ArrowRight />
-          </button>
+        <section className="intake-saved">
+          <div>
+            <Verdict
+              title="Finalized and reconciled"
+              description="This is a historical decision. No live check is running."
+            />
+            <button type="button" className="primary" onClick={() => reset()}>
+              New review <ArrowRight />
+            </button>
+          </div>
+          <dl className="receipt-details">
+            <div>
+              <dt>Saved result</dt>
+              <dd>
+                <time dateTime={new Date(saved.time).toISOString()}>{dateOf(saved.time)}</time>
+              </dd>
+            </div>
+            <div>
+              <dt>Transfers counted</dt>
+              <dd>
+                {saved.count}
+                {saved.hash === sample.hash ? ' · Public example A' : ''}
+              </dd>
+            </div>
+            <div>
+              <dt>Proposal</dt>
+              <dd>{saved.binding ? 'Matched' : 'Unverified'}</dd>
+            </div>
+            <div className="receipt-hash">
+              <dt>Public transaction hash</dt>
+              <dd>
+                <code>{saved.hash}</code>
+                {saved.hash && <CopyValue value={saved.hash} name="transaction hash" />}
+              </dd>
+            </div>
+          </dl>
         </section>
       ) : result ? (
         <>
@@ -437,42 +555,43 @@ export function Local({
           />
         </>
       ) : (
-        <div className="workspace">
-          <section className="panel form">
+        <div className="workspace intake">
+          <section className="form">
             <fieldset disabled={inFlight || saving}>
-              {bound ? (
-                <div className="split">
-                  <strong>Proposal linked · {label(id)}</strong>
-                  <button type="button" className="text" onClick={() => reset()}>
-                    New review
-                  </button>
-                </div>
-              ) : (
-                <div className="switch">
-                  {(['after', 'before'] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      aria-pressed={view === mode}
-                      onClick={() => {
-                        clear()
-                        setView(mode)
-                      }}
-                    >
-                      {mode === 'after' ? 'After execution' : 'Before signing'}
+              <div className="intake-mode">
+                {bound ? (
+                  <div className="split intake-bound">
+                    <strong>Proposal linked · {label(id)}</strong>
+                    <button type="button" className="text" onClick={() => reset()}>
+                      New review
                     </button>
-                  ))}
-                </div>
-              )}
-              <div className="split">
-                <p>Use your own approval record.</p>
+                  </div>
+                ) : (
+                  <fieldset className="switch" aria-label="Review stage">
+                    {(['after', 'before'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={view === mode}
+                        onClick={() => {
+                          clear()
+                          setView(mode)
+                        }}
+                      >
+                        {mode === 'after' ? 'After execution' : 'Before signing'}
+                      </button>
+                    ))}
+                  </fieldset>
+                )}
                 <button type="button" className="text" onClick={fill}>
                   Load example A
                 </button>
+                <label htmlFor={pre ? 'payer' : 'hash'}>
+                  {pre ? 'Expected payer' : 'Public transaction hash'}
+                </label>
               </div>
               {pre ? (
                 <>
-                  <label htmlFor="payer">Expected payer</label>
                   <textarea
                     className="identifier"
                     id="payer"
@@ -483,7 +602,7 @@ export function Local({
                       clear()
                       setPayer(e.target.value)
                     }}
-                    placeholder="0x…"
+                    placeholder="0x…  Payer wallet address"
                     spellCheck={false}
                     autoComplete="off"
                   />
@@ -499,23 +618,20 @@ export function Local({
                   />
                 </>
               ) : (
-                <>
-                  <label htmlFor="hash">Public transaction hash</label>
-                  <textarea
-                    className="identifier"
-                    id="hash"
-                    rows={1}
-                    autoCapitalize="off"
-                    value={hash}
-                    onChange={(e) => {
-                      clear()
-                      setHash(e.target.value)
-                    }}
-                    placeholder="0x…"
-                    spellCheck={false}
-                    autoComplete="off"
-                  />
-                </>
+                <textarea
+                  className="identifier"
+                  id="hash"
+                  rows={1}
+                  autoCapitalize="off"
+                  value={hash}
+                  onChange={(e) => {
+                    clear()
+                    setHash(e.target.value)
+                  }}
+                  placeholder="0x…  Paste the transaction hash"
+                  spellCheck={false}
+                  autoComplete="off"
+                />
               )}
               <FileField
                 key={listVersion}
@@ -529,27 +645,34 @@ export function Local({
                   setCSV(v)
                 }}
               />
-              {(pre ? json === examples['proposal.json'] : practice) && (
-                <p className="practice">Example A uses a separate practice history.</p>
-              )}
               <ListSummary rows={approvals} />
-              {!inFlight && !compared && (
-                <button type="button" className="primary" onClick={run}>
-                  {pre ? 'Compare locally' : error ? 'Retry through Nym' : 'Verify through Nym'}{' '}
-                  <ArrowRight />
-                </button>
-              )}
+              <div className="intake-submit">
+                {(pre ? json === examples['proposal.json'] : practice) && (
+                  <p className="practice">Example A uses a separate practice history.</p>
+                )}
+                {!editField && !inFlight && !compared && (
+                  <button type="button" className="primary" onClick={run}>
+                    {pre ? 'Compare locally' : error ? 'Retry through Nym' : 'Verify through Nym'}{' '}
+                    <ArrowRight />
+                  </button>
+                )}
+              </div>
             </fieldset>
             <div className="response" ref={responseArea}>
               {inFlight && (
                 <div className="progress">
-                  <span role="status">{progress}</span> {elapsed}s{' '}
+                  <span role="status">{progress}</span> <time dateTime={`PT${elapsed}S`}>{elapsed}s</time>
                   <button type="button" onClick={cancel}>
                     <X /> Cancel
                   </button>
                 </div>
               )}
               {fail}
+              {editField && (
+                <button type="button" className="text correct-input" onClick={() => editInvalid(editField)}>
+                  {editField === 'hash' ? 'Edit transaction hash' : 'Edit approval list'} <ArrowRight />
+                </button>
+              )}
               {compared && (
                 <>
                   <Verdict
@@ -571,76 +694,77 @@ export function Local({
             </div>
           </section>
           <aside className="side">
-            <section className="panel notes">
-              <h2>{pre ? 'Offline comparison' : 'What leaves this device?'}</h2>
+            <section className="notes">
+              <h2>{pre ? 'Proposal check' : 'Privacy during review'}</h2>
               <p>
                 {pre
-                  ? 'The file and unsigned transaction stay in this tab. Save a local fingerprint to check the executed call later. Gas terms may change.'
-                  : 'Your list stays in this browser. The local agent looks up the public hash through Nym. Setup can take over 20 seconds.'}
+                  ? 'The approval list and unsigned transaction stay in this tab. Closeout never connects to a wallet or signs a transaction.'
+                  : 'Your approval list stays in this tab. The local agent looks up the public transaction hash through Nym. Connecting can take over 20 seconds.'}
               </p>
               <p>
                 {pre
-                  ? 'No wallet connection or signing is available.'
+                  ? 'Save the proposal fingerprint to check the executed call later. Gas terms may change.'
                   : bound
                     ? 'This review requires a match to your saved proposal.'
-                    : 'To check against a saved proposal, open it in Local history.'}
+                    : 'To check a saved proposal, open it in Local history.'}
               </p>
+            </section>
+            <div className="intake-scope">
+              <h3>Review limits</h3>
+              <p>
+                Only USDT on BNB Smart Chain is supported. Missing evidence is a reason to recheck the
+                transaction, never to pay again.
+              </p>
+              <p>History protects only this browser profile. Private windows can lose it when closed.</p>
               <button className="text" type="button" onClick={guide}>
                 Examples &amp; privacy <ArrowRight />
               </button>
-            </section>
-            <p>Local history protects this browser profile only. Private windows can lose it when closed.</p>
-            <p>
-              Only Disperse payouts in USDT on BNB Smart Chain are supported. If evidence is missing, check
-              again before making another payment.
-            </p>
+            </div>
           </aside>
         </div>
       )}
       {compared && <Recipients rows={compared.rows} pre />}
       {drawer && (
         <Drawer title="Local history" close={() => setDrawer(false)}>
-          <p>
-            Saved in this browser profile on this device until cleared or evicted. Private windows may forget
-            records. Another browser or device cannot prevent reuse. Raw files are never stored.
-          </p>
-          <button type="button" onClick={() => reset()}>
-            New review <ArrowRight />
-          </button>
-          {!history.length && <p>No saved reviews.</p>}
-          {[false, true].map(
-            (example) =>
-              history.some((r) => !!r.practice === example) && (
-                <section key={String(example)}>
-                  <h3>{example ? 'Practice · Example A' : 'Payment reviews'}</h3>
-                  {history
-                    .filter((r) => !!r.practice === example)
-                    .map((item) => (
-                      <button
-                        type="button"
-                        className="record"
-                        key={item.id}
-                        onClick={() => reset('after', item)}
-                      >
-                        <span>
-                          {label(item.id)} · {item.hash ? short(item.hash) : 'Saved proposal'}
-                          <br />
-                          {new Date(item.time).toLocaleString()}
-                        </span>
-                        <ArrowRight />
-                      </button>
-                    ))}
-                  <button
-                    type="button"
-                    className="danger"
-                    onClick={async () => {
-                      if (
-                        window.confirm(
-                          'Delete ' +
-                            (example ? 'practice' : 'payment') +
-                            ' history from this browser? This removes its proposal bindings and local reuse protection.',
-                        )
-                      ) {
+          <div className="review-history">
+            {storeOK === false ? (
+              <p role="alert">{ledgerWarning}</p>
+            ) : (
+              !history.length && (
+                <div className="no-history">
+                  <h3>No saved reviews</h3>
+                  <p>Save a proposal before signing or complete a payment review to find it here.</p>
+                </div>
+              )
+            )}
+            <button type="button" className="primary" onClick={() => reset()}>
+              New review <ArrowRight />
+            </button>
+            {[false, true].map(
+              (example) =>
+                history.some((r) => !!r.practice === example) && (
+                  <section key={String(example)}>
+                    <h3>{example ? 'Practice · Example A' : 'Payment reviews'}</h3>
+                    {history
+                      .filter((r) => !!r.practice === example)
+                      .map((item) => (
+                        <button
+                          type="button"
+                          className="record"
+                          key={item.id}
+                          onClick={() => reset('after', item)}
+                        >
+                          <span className="history-entry">
+                            <strong>{label(item.id)}</strong>
+                            <span>{item.hash ? short(item.hash) : 'Saved proposal'}</span>
+                            <time dateTime={new Date(item.time).toISOString()}>{dateOf(item.time)}</time>
+                          </span>
+                          <ArrowRight />
+                        </button>
+                      ))}
+                    <RemoveHistory
+                      example={example}
+                      remove={async () => {
                         try {
                           await forgetHistory(example)
                           reset()
@@ -648,14 +772,20 @@ export function Local({
                         } catch {
                           setStore(false)
                         }
-                      }
-                    }}
-                  >
-                    <RotateCcw /> Delete {example ? 'practice' : 'payment'} history
-                  </button>
-                </section>
-              ),
-          )}
+                      }}
+                    />
+                  </section>
+                ),
+            )}
+            <div className="history-terms">
+              <h4>Stored in this browser</h4>
+              <p>
+                Raw files stay out of history. Only this browser profile can flag transfers you’ve already
+                counted. Clearing or losing its data removes that protection.
+              </p>
+              <p>Private windows can lose saved reviews when closed.</p>
+            </div>
+          </div>
         </Drawer>
       )}
     </>

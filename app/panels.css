@@ -1,0 +1,515 @@
+/* Detail sheets share the statement's measures, rules and type. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  width: min(566px, 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0 0 0 auto;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  --inset: clamp(18px, 5vw, 34px);
+  --trim: clamp(12px, 4vw, 26px);
+  border-left: 1px solid #24483728;
+  box-shadow: -10px 0 38px #0b231014;
+}
+dialog::backdrop {
+  background: rgba(13, 38, 31, 0.34);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: enter-sheet 0.18s cubic-bezier(0.2, 0.8, 0.35, 1) both;
+  }
+  dialog[open]::backdrop {
+    animation: shade 0.18s both;
+  }
+  @keyframes enter-sheet {
+    from {
+      transform: translateX(20px);
+      opacity: 0.4;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes shade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px var(--trim) 15px var(--inset);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper);
+  border-bottom: 1px solid var(--edge);
+}
+.drawer-head h2 {
+  font-size: clamp(26px, 6vw, 32px);
+  line-height: 1.05;
+  color: var(--pine);
+  padding-top: 0.14em;
+}
+.drawer-head .icon,
+.copy.icon {
+  border-radius: 50%;
+}
+.drawer-head .icon svg {
+  width: 19px;
+  height: 19px;
+}
+.drawer-body {
+  padding: var(--trim) var(--inset) 38px;
+}
+.drawer-body h3 {
+  margin: 26px 0 10px;
+}
+.drawer-body p,
+.drawer-body details {
+  margin: 0 0 16px;
+}
+.drawer-body p {
+  line-height: 1.6;
+}
+.drawer-body h4 {
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  margin: 16px 0 5px;
+}
+.drawer-body :is(button, summary) {
+  scroll-margin-top: 90px;
+}
+.codebox {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+  background: #eff1e9;
+  padding: 6px 4px 6px 12px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+.codebox code {
+  word-break: break-all;
+  font-size: clamp(12.5px, 2.8vw, 14px);
+  line-height: 1.7;
+}
+mark {
+  background: #ffd999;
+  color: #713504;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: inherit;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-top: 10px;
+  font-weight: 560;
+}
+.drawer-body .fold {
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 54px;
+  padding: 6px 4px 6px 0;
+  color: var(--pine);
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  list-style: none;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  flex: none;
+}
+.fold[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.fold summary:hover {
+  color: #207655;
+}
+.fold > p,
+.guide p,
+.evidence-sheet p {
+  font-size: 13.5px;
+}
+.fold > h4:first-of-type {
+  margin-top: 2px;
+}
+.fold pre {
+  font-size: 12px;
+  max-height: 55dvh;
+  overflow: auto;
+}
+.ledger-data {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 20px;
+  font-size: 13.5px;
+  margin: 0 0 20px;
+}
+.ledger-data dt {
+  color: var(--low);
+}
+.ledger-data dd {
+  text-align: right;
+  font-weight: 550;
+}
+.drawer-body .opening,
+.guide section h3,
+.evidence-sheet h3,
+.finding h3 {
+  color: var(--pine);
+  font: 500 24px / 1.14 var(--display);
+  letter-spacing: -0.03em;
+}
+.drawer-body .opening {
+  font-size: clamp(24px, 5.9vw, 31px);
+  margin: 0 0 12px;
+}
+.guide section {
+  padding-top: 22px;
+  margin-top: 22px;
+  border-top: 1px solid var(--edge);
+}
+.guide section h3,
+.receipt-head h3 {
+  margin: 0 0 8px;
+}
+.guide .primary {
+  margin: 8px 0 0;
+}
+.guide .commands {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--light);
+  padding-right: 6px;
+  margin: 0 0 14px;
+}
+.commands pre {
+  margin: 0;
+  padding: 10px 14px;
+}
+.stack {
+  display: grid;
+  margin: 0 0 22px;
+  border-top: 1px solid var(--edge);
+}
+.stack button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 22px;
+  gap: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  min-height: 50px;
+  text-align: left;
+  padding: 6px 0;
+  border-radius: 0;
+}
+.stack code {
+  color: var(--low);
+  font-size: 12px;
+}
+.stack svg {
+  color: var(--green);
+}
+.guide section:last-child .fold {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.receipt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+.receipt-head h3 {
+  font-size: clamp(22px, 5vw, 27px);
+  margin: 0 0 4px;
+}
+.receipt-head p {
+  font-size: 12px;
+  margin: 0;
+  color: var(--low);
+}
+.receipt-head button {
+  font-size: 13px;
+  gap: 8px;
+  padding-inline: 13px;
+}
+.loglist {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  border-top: 1px solid var(--edge);
+}
+.loglist li {
+  display: grid;
+  grid-template-columns: 40px 1fr minmax(20%, 37%);
+  align-items: baseline;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 13.5px;
+}
+.loglist li > :last-child {
+  text-align: right;
+}
+.loglist li code:first-child,
+.loglist .log-label,
+.loglist .log-funding {
+  color: var(--low);
+}
+.loglist li code:first-child,
+.loglist .log-label {
+  font-size: 12px;
+}
+.loglist li.log-payment b {
+  color: var(--green);
+}
+.loglist .log-sum {
+  grid-template-columns: auto 1fr;
+  border-bottom: 3px double var(--edge);
+  font-size: 15px;
+}
+.evidence-sheet .caption {
+  color: var(--low);
+  font-size: 12.5px;
+  margin-bottom: 20px;
+}
+.drawer-recipient .drawer-body {
+  padding-top: 0;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -9px 18px 0;
+  padding-top: 9px;
+}
+.stepper span {
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--low);
+}
+.stepper button {
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--pine);
+}
+.stepper button:disabled {
+  color: #a2ada5;
+}
+.finding {
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--edge);
+}
+.finding.flag {
+  --accent: var(--amber);
+}
+.finding.clear {
+  --accent: var(--green);
+}
+.finding h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--accent);
+  margin: 0 0 6px;
+  font-size: 30px;
+}
+.finding h3 svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.9;
+  margin-top: -4px;
+}
+.finding p {
+  margin: 0;
+  max-width: 44ch;
+}
+.wallet-pair .entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 7px 10px;
+  padding-top: 20px;
+}
+.wallet-pair h4 {
+  font-size: 14px;
+  margin: 0;
+  font-weight: 520;
+}
+.entry strong {
+  text-align: right;
+  font-size: 16px;
+  line-height: 1.42;
+  letter-spacing: -0.02em;
+}
+.entry strong span {
+  font-size: 12px;
+  color: var(--low);
+  letter-spacing: 0;
+}
+.entry .codebox,
+.entry p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.char-diff {
+  padding-top: 14px;
+  line-height: 1.75;
+  font-size: 13px;
+  color: var(--mid);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 7px;
+}
+.char-diff b {
+  color: var(--amber);
+}
+.inspection > .ledger-data {
+  border-top: 1px solid var(--edge);
+  padding-top: 20px;
+  margin-top: 24px;
+}
+.drawer-menu {
+  inset: 0 0 auto;
+  margin: 0;
+  width: 100%;
+  height: fit-content;
+  border: 0;
+}
+.drawer-menu .drawer-body {
+  padding-block: 4px 12px;
+}
+.drawer-body nav {
+  display: grid;
+  gap: 0;
+}
+.drawer-body nav button {
+  justify-content: space-between;
+  min-height: 58px;
+  font-size: 15px;
+  color: var(--pine);
+}
+.drawer-body nav button + button {
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 599px) {
+  .drawer-head {
+    padding-block: 9px;
+  }
+  .drawer-body .stepper {
+    margin-bottom: 12px;
+  }
+  .stepper {
+    padding-top: 6px;
+  }
+  .entry strong {
+    font-size: 14px;
+  }
+  .wallet-pair .entry {
+    padding-top: 16px;
+  }
+  .finding {
+    padding-bottom: 15px;
+  }
+  .finding h3 {
+    font-size: 26px;
+  }
+  .finding p {
+    font-size: 13px;
+  }
+  .receipt-head button {
+    padding-inline: 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .receipt-head button svg {
+    width: 14px;
+  }
+  .loglist li {
+    grid-template-columns: 32px 1fr minmax(21%, 30%);
+    gap: 7px;
+    font-size: 13px;
+  }
+  .loglist li code {
+    font-size: 12px;
+  }
+  .stack button {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .stack code {
+    font-size: 11.5px;
+  }
+  .guide section {
+    padding-top: 18px;
+    margin-top: 15px;
+  }
+  .guide section h3 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 370px) {
+  .receipt-head {
+    flex-wrap: wrap;
+  }
+  .receipt-head p {
+    font-size: 11.5px;
+  }
+  .receipt-head button {
+    padding-inline: 8px;
+  }
+  .receipt-head h3 {
+    font-size: 20px;
+  }
+  .codebox {
+    padding: 6px 1px 6px 9px;
+  }
+  .codebox code {
+    font-size: 12px;
+  }
+  .entry strong {
+    font-size: 13px;
+  }
+  .ledger-data {
+    font-size: 13px;
+  }
+}

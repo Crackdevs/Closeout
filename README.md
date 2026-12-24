@@ -17,13 +17,13 @@ Open the supplied standalone **Closeout.html** in a modern browser, including of
 3. **Restore list**, then **Swap two amounts**. The total stays at 380. The two highlighted rows show P001 paid 70 USDT over the new approval and P002 paid 70 USDT short. Neither action changes the public transaction.
 4. **View evidence** separates funding log 215, allowance update 216 and payments 217–220. **Nym routing report** shows measured results from a separate Windows run. A recording is never a fresh verification.
 
-Choose **Exceptions** to work through just the discrepancies. Search checks the reference and both full wallet addresses on your device. Open any row and use the arrows to visit the previous or next visible recipient. Both the totals and CSV export always include the entire list. Keep exported reviews private.
+Choose **Exceptions** to isolate discrepancies. Press **Ctrl + /** to search by reference or full wallet address. In a recipient view, the left and right arrow keys follow the filtered list. Expand **Amounts in base units** for the exact values. Totals and exported CSV files include the full list. Keep exports private.
 
-[Desktop example](docs/screens/match-1440.png) · [Narrow pane](docs/screens/pane.png) · [Approval preview](docs/screens/local.png) · [Amount exceptions](docs/screens/issues.png) · [Mobile review](docs/screens/changed-360.png) · [Address details](docs/screens/detailmobile.png)
+[Desktop example](docs/screens/match-1440.png) · [Narrow pane](docs/screens/pane.png) · [Approval preview](docs/screens/local.png) · [Amount exceptions](docs/screens/issues.png) · [Mobile review](docs/screens/changed-360.png) · [Address details](docs/screens/detailmobile.png) · [Receipt](docs/screens/receipt.png) · [Routing report](docs/screens/route.png)
 
 ## Run the real agent on Windows
 
-In **Start local review**, load an example or select a CSV to see each reference, wallet and amount before requesting evidence. Use **Edit CSV** to make corrections and **Preview** to check the revised total. Invalid files stay open for editing.
+In **Start local review**, load an example or select a CSV to see each reference, wallet and amount before requesting evidence. Use **Edit CSV** to make corrections and **Preview** to check the revised total. When validation identifies an invalid CSV row, **Edit approval list** selects it for correction. If a transaction hash is malformed, **Edit transaction hash** returns you to that field. Neither correction requires a network request.
 
 Use 64-bit Node 24.x, at least 24.2, with npm. Tested on Windows with Node 24.24.0 and npm 11.6.2. In PowerShell, from the source folder, run
 

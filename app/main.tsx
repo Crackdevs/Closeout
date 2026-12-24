@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
-import { useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Menu, Plus } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ChevronRight, ArrowLeft, ArrowUpRight, Menu, Plus } from 'lucide-react'
 import f from '../fixtures/A.json'
 import { compare, parseCSV, verify } from '../core/index.ts'
 import { Drawer, examples, Guide } from './common.tsx'
@@ -10,6 +10,7 @@ import { Local } from './Local.tsx'
 import { local } from './api.ts'
 import './style.css'
 import './responsive.css'
+import './panels.css'
 
 const payment = verify(f, f.txData.hash, 'archived')
 
@@ -32,7 +33,13 @@ function App() {
   const [panel, setPanel] = useState<'guide' | 'report' | 'menu' | null>(null)
   const [drawer, setDrawer] = useState(false)
   const [busy, setBusy] = useState(false)
-  const close = () => setPanel(null)
+  const menu = useRef<HTMLButtonElement>(null)
+  const fromMenu = useRef(false)
+  const close = () => {
+    setPanel(null)
+    if (fromMenu.current) requestAnimationFrame(() => menu.current?.focus({ preventScroll: true }))
+    fromMenu.current = false
+  }
   const start = () => {
     close()
     setReview(true)
@@ -54,13 +61,16 @@ function App() {
           }}
         >
           Local history
+          <ChevronRight />
         </button>
       )}
       <button type="button" onClick={() => setPanel('report')}>
         Nym routing report
+        <ChevronRight />
       </button>
       <button type="button" onClick={open}>
         Review guide
+        <ChevronRight />
       </button>
     </nav>
   )
@@ -99,7 +109,11 @@ function App() {
             type="button"
             className="icon menu"
             aria-label="Open navigation"
-            onClick={() => setPanel('menu')}
+            ref={menu}
+            onClick={() => {
+              fromMenu.current = true
+              setPanel('menu')
+            }}
           >
             <Menu />
           </button>
@@ -113,7 +127,7 @@ function App() {
         )}
       </main>
       {panel === 'menu' && (
-        <Drawer key="menu" title="Navigation" close={close}>
+        <Drawer kind="menu" key="menu" title="Navigation" close={close}>
           {navigation}
         </Drawer>
       )}

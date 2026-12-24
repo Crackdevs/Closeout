@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AlertTriangle,
   Check,
   Search,
+  RotateCcw,
   ChevronRight,
   ChevronLeft,
   CircleAlert,
@@ -15,6 +16,13 @@ import { Drawer, CopyValue, short, money, download } from './common.tsx'
 import type { Live } from './api.ts'
 import archive from '../fixtures/A.json'
 
+const recordedAt = new Date(Number(archive.txData.blockTimestamp) * 1000)
+const recordedDate = recordedAt.toLocaleDateString('en-GB', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
 const phrases = {
   match: 'Matched',
   wallet: 'Wrong wallet',
@@ -40,32 +48,104 @@ function RowDetails({ row: r, pre }: { row: Row; pre: boolean }) {
     r.expected && r.actual
       ? [...r.expected].map((c, i) => (r.actual?.[i] === c ? 0 : i - 1)).filter(Boolean)
       : []
+  const difference =
+    r.actualAmount !== undefined && r.expectedAmount !== undefined
+      ? r.actualAmount - r.expectedAmount
+      : undefined
+  const actual = pre ? 'Proposed' : 'Paid'
+  const matched = r.outcome === 'match'
   return (
-    <>
-      <p className={r.outcome === 'match' ? 'green' : 'amber'}>
-        {phrases[r.outcome]} {r.logIndex !== undefined && ' · Transfer log ' + r.logIndex}
-      </p>
-      <h3>Approved wallet</h3>
-      <Wallet value={r.expected} other={r.actual} />
-      <p>{money(r.expectedAmount)} USDT</p>
-      <h3>{pre ? 'Proposed' : 'Paid'} wallet</h3>
-      <Wallet value={r.actual} other={r.expected} />
-      <p>{money(r.actualAmount)} USDT</p>
-      {changes.length > 0 && (
+    <div className="inspection">
+      <div className={'finding ' + (matched ? 'clear' : 'flag')}>
+        <h3>
+          {matched ? <Check /> : <CircleAlert />}
+          {phrases[r.outcome]}
+        </h3>
         <p>
-          Hex digits {changes.join(', ')} differ, counting from 1 after 0x. The expected wallet is missing.
-          The other wallet was absent from the approval list.
+          {r.outcome === 'match' && 'The wallet and amount match the approval.'}
+          {r.outcome === 'wallet' &&
+            'The approved wallet is missing. The same amount appears against an unlisted wallet.'}
+          {r.outcome === 'amount' && difference !== undefined && (
+            <>
+              {actual} amount is <strong>{money(difference < 0n ? -difference : difference)} USDT</strong>{' '}
+              {difference < 0n ? 'below' : 'above'} the approval.
+            </>
+          )}
+          {r.outcome === 'missing' && 'No transfer matches this approved wallet.'}
+          {r.outcome === 'unexpected' && 'The wallet is absent from the approval list.'}
         </p>
+      </div>
+      <div className="wallet-pair">
+        <div className="entry">
+          <h4>Approved wallet</h4>
+          {r.expectedAmount !== undefined && (
+            <strong>
+              {money(r.expectedAmount)} <span>USDT</span>
+            </strong>
+          )}
+          {r.expected ? <Wallet value={r.expected} other={r.actual} /> : <p>No approval on file</p>}
+        </div>
+        <div className="entry">
+          <h4>{actual} wallet</h4>
+          {r.actualAmount !== undefined && (
+            <strong>
+              {money(r.actualAmount)} <span>USDT</span>
+            </strong>
+          )}
+          {r.actual ? <Wallet value={r.actual} other={r.expected} /> : <p>No matching transfer</p>}
+        </div>
+      </div>
+      {changes.length > 0 && (
+        <div className="char-diff">
+          <b>
+            {changes.length === 1 ? 'Wallet digit' : 'Wallet digits'} {changes.join(', ')}{' '}
+            {changes.length === 1 ? 'differs' : 'differ'}.
+          </b>
+          <span>
+            Count from 1 after <code>0x</code>.
+          </span>
+        </div>
       )}
-      {r.actualAmount !== undefined && r.expectedAmount !== undefined && (
-        <>
-          <h3>Amount difference</h3>
-          <p>{money(r.actualAmount - r.expectedAmount)} USDT</p>
-          <p>In base units</p>
-          <code>{(r.actualAmount - r.expectedAmount).toString()}</code>
-        </>
-      )}
-    </>
+      <dl className="ledger-data">
+        {r.logIndex !== undefined && (
+          <>
+            <dt>Transfer log</dt>
+            <dd>#{r.logIndex}</dd>
+          </>
+        )}
+        {difference !== undefined && (
+          <>
+            <dt>Amount difference</dt>
+            <dd className={difference === 0n ? '' : 'amber'}>
+              {difference > 0n ? '+' : ''}
+              {money(difference)} USDT
+            </dd>
+          </>
+        )}
+      </dl>
+      <details className="fold">
+        <summary>Amounts in base units</summary>
+        <dl className="ledger-data">
+          <dt>Approved</dt>
+          <dd>
+            <code>{r.expectedAmount?.toString() ?? '—'}</code>
+          </dd>
+          <dt>{actual}</dt>
+          <dd>
+            <code>{r.actualAmount?.toString() ?? '—'}</code>
+          </dd>
+          {difference !== undefined && (
+            <>
+              <dt>Difference</dt>
+              <dd>
+                <code>{difference.toString()}</code>
+              </dd>
+            </>
+          )}
+        </dl>
+        <p>1 USDT equals 10¹⁸ base units on BNB Smart Chain.</p>
+      </details>
+    </div>
   )
 }
 
@@ -108,6 +188,7 @@ export function Recipients({
   pre?: boolean
   recorded?: boolean
 }) {
+  const input = useRef<HTMLInputElement>(null)
   const [active, setActive] = useState<Row>()
   const [onlyIssues, setOnlyIssues] = useState(false)
   const [search, setSearch] = useState('')
@@ -125,6 +206,31 @@ export function Recipients({
     .sort((a, b) => Number(a.outcome === 'match') - Number(b.outcome === 'match'))
   const index = active ? sorted.indexOf(active) : -1
   const actual = pre ? 'Proposed' : 'Paid'
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if (
+        e.key !== '/' ||
+        e.altKey ||
+        !(e.ctrlKey || e.metaKey) ||
+        e.defaultPrevented ||
+        document.querySelector('dialog[open]')
+      )
+        return
+      if (
+        e.target instanceof HTMLElement &&
+        (e.target.closest('textarea,input,select') || e.target.isContentEditable)
+      )
+        return
+      e.preventDefault()
+      input.current?.focus()
+    }
+    document.addEventListener('keydown', shortcut)
+    return () => document.removeEventListener('keydown', shortcut)
+  }, [])
+  const step = (direction: number) => {
+    const row = sorted[index + direction]
+    if (row) setActive(row)
+  }
   return (
     <section className="roster" aria-label="Recipient comparison">
       <div className="tools">
@@ -140,7 +246,15 @@ export function Recipients({
           <label className="search">
             <Search />
             <input
+              ref={input}
               type="search"
+              aria-keyshortcuts="Control+/ Meta+/"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  setSearch('')
+                }
+              }}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               autoComplete="off"
@@ -148,6 +262,7 @@ export function Recipients({
               aria-label="Search reference or wallet"
               placeholder="Find wallet or reference"
             />
+            {!search && <kbd>Ctrl /</kbd>}
           </label>
           <button
             type="button"
@@ -215,7 +330,16 @@ export function Recipients({
           {!sorted.length && (
             <tr className="empty">
               <td colSpan={6}>
-                <strong>{query ? 'No recipients found' : 'No exceptions'}</strong>
+                <div>
+                  <strong>{query ? 'No recipients found' : 'No exceptions'}</strong>
+                  <p>
+                    {query
+                      ? onlyIssues
+                        ? 'No exceptions match your search. Try the full list.'
+                        : 'Try a reference or part of a wallet address.'
+                      : 'Every wallet and amount matches the approval list.'}
+                  </p>
+                </div>
                 <button
                   type="button"
                   className="text"
@@ -224,7 +348,7 @@ export function Recipients({
                     setSearch('')
                   }}
                 >
-                  Clear filters
+                  {query ? 'Clear filters' : 'Show all recipients'}
                 </button>
               </td>
             </tr>
@@ -245,11 +369,16 @@ export function Recipients({
       </table>
       <div className="hint">
         {recorded
-          ? 'This example uses a reconstructed approval list. Changes stay on this device.'
+          ? 'The approval list is reconstructed. Changing it only affects this example.'
           : 'Comparison stays in this browser. Keep exported files private.'}
       </div>
       {active && (
-        <Drawer title={'Recipient ' + (active.reference || 'details')} close={() => setActive(undefined)}>
+        <Drawer
+          kind="recipient"
+          onStep={step}
+          title={'Recipient ' + (active.reference || 'details')}
+          close={() => setActive(undefined)}
+        >
           <div className="stepper">
             <span aria-live="polite">
               Recipient {index + 1} of {sorted.length}
@@ -258,7 +387,7 @@ export function Recipients({
               type="button"
               aria-label="Previous recipient"
               disabled={index <= 0}
-              onClick={() => setActive(sorted[index - 1])}
+              onClick={() => step(-1)}
             >
               <ChevronLeft />
             </button>
@@ -266,7 +395,7 @@ export function Recipients({
               type="button"
               aria-label="Next recipient"
               disabled={index < 0 || index === sorted.length - 1}
-              onClick={() => setActive(sorted[index + 1])}
+              onClick={() => step(1)}
             >
               <ChevronRight />
             </button>
@@ -315,85 +444,118 @@ function Evidence({ p, live }: { p: Payment; live?: Live }) {
         View evidence <ArrowUpRight />
       </button>
       {show && (
-        <Drawer title="Payment evidence" close={() => set(false)}>
-          <p>
-            {live
-              ? 'Live read via Nym. Finality relies on the selected RPC provider.'
-              : 'Recorded example · Inclusion and finality were recorded at capture. No live network request was made.'}
-          </p>
-          <h3>BNB Smart Chain · Mainnet</h3>
-          <p>
-            Successful transaction ·{' '}
-            {live ? 'See the local proposal check in the statement.' : 'Proposal unverified.'}
-          </p>
-          <h3>Transaction hash</h3>
-          <Wallet value={p.hash} />
-          <h3>Payer</h3>
-          <Wallet value={p.from} />
-          <h3>Disperse · disperseToken</h3>
-          <Wallet value={DISPERSE} />
-          <h3>USDT contract · 18 decimals</h3>
-          <Wallet value={TOKEN} />
-          <h3>Block {p.blockNumber} · chain 56</h3>
-          <Wallet value={p.blockHash} />
-          <p>
-            Finalized head {p.finalizedNumber} at {live ? 'verification' : 'capture'}. The transaction was
-            included in its canonical block.
-          </p>
-          <h3>
-            Why {money(p.total).replace(/\.00$/, '')} and not {money(p.total + p.funded).replace(/\.00$/, '')}
-            ?
-          </h3>
-          <p>
-            Disperse received {money(p.funded)} USDT in one funding transfer. Only the {p.payouts.length}{' '}
-            outgoing transfers paid recipients. Adding both legs counts the same tokens twice.
-          </p>
-          {!!p.approvalIndexes.length && <p>The Approval event updated an allowance. No tokens moved.</p>}
-          <h3>Receipt events</h3>
-          <ul className="loglist">
-            <li>
-              #{p.fundingIndex} · Funding <b>{money(p.funded)}</b>
-            </li>
-            {p.approvalIndexes.map((i) => (
-              <li key={i}>
-                #{i} · Approval <b>Excluded</b>
+        <Drawer title="Payment evidence" kind="evidence" close={() => set(false)}>
+          <div className="evidence-sheet">
+            <div className="receipt-head">
+              <div>
+                <h3>{live ? 'Nym verification' : 'Recorded example'}</h3>
+                <p>BNB Smart Chain · Mainnet</p>
+              </div>
+              <button
+                className="primary"
+                type="button"
+                aria-label="Download evidence"
+                onClick={() =>
+                  download(
+                    live ? 'nym-evidence.json' : 'recorded-evidence.json',
+                    JSON.stringify(live ? { evidence: live.evidence, route: live.route } : raw, null, 2),
+                  )
+                }
+              >
+                <Download /> Download
+              </button>
+            </div>
+            <p>
+              {live
+                ? 'The transaction succeeded. Finality relies on the selected RPC provider. See the statement for the proposal check.'
+                : 'The transaction was final at capture. This example makes no live request. The original proposal is unknown.'}
+            </p>
+            <h3>Where the funds went</h3>
+            <p>
+              Disperse received {money(p.funded)} USDT and paid it out in {p.payouts.length} transfers.
+              Counting the funding transfer again would double the payout to {money(p.total + p.funded)} USDT.
+            </p>
+            <ol className="loglist" aria-label="Receipt events">
+              <li className="log-label">
+                <span>Log</span>
+                <span>Event</span>
+                <span>USDT</span>
               </li>
-            ))}
-            {p.payouts.map((r) => (
-              <li key={r.logIndex}>
-                #{r.logIndex} · {short(r.recipient)} <b>{money(r.amount)}</b>
+              <li className="log-funding">
+                <code>{p.fundingIndex}</code>
+                <span>Disperse funding</span>
+                <span>{money(p.funded)}</span>
               </li>
-            ))}
-          </ul>
-          <h3>Route proof</h3>
-          {live ? (
-            <>
+              {p.approvalIndexes.map((i) => (
+                <li key={i}>
+                  <code>{i}</code>
+                  <span>Approval</span>
+                  <span>Excluded</span>
+                </li>
+              ))}
+              {p.payouts.map((r) => (
+                <li key={r.logIndex} className="log-payment">
+                  <code>{r.logIndex}</code>
+                  <code>{short(r.recipient)}</code>
+                  <b>{money(r.amount)}</b>
+                </li>
+              ))}
+              <li className="log-sum">
+                <strong>Total paid</strong>
+                <strong>{money(p.total)}</strong>
+              </li>
+            </ol>
+            {!!p.approvalIndexes.length && (
+              <p className="caption">The Approval event updated an allowance. No funds moved.</p>
+            )}
+            <details className="fold">
+              <summary>Transaction and contracts</summary>
+              <h4>Transaction hash</h4>
+              <Wallet value={p.hash} />
+              <h4>Payer</h4>
+              <Wallet value={p.from} />
+              <h4>Disperse · disperseToken</h4>
+              <Wallet value={DISPERSE} />
+              <h4>USDT contract · 18 decimals</h4>
+              <Wallet value={TOKEN} />
+            </details>
+            <details className="fold">
+              <summary>Block and finality</summary>
+              <dl className="ledger-data">
+                <dt>Chain ID</dt>
+                <dd>56</dd>
+                <dt>Block</dt>
+                <dd>{p.blockNumber}</dd>
+                <dt>Finalized head</dt>
+                <dd>{p.finalizedNumber}</dd>
+              </dl>
+              <h4>Canonical block hash</h4>
+              <Wallet value={p.blockHash} />
               <p>
-                Nym setup took {live.route.setupMs} ms. The agent observed {live.route.observer.protectedTCP}{' '}
-                direct RPC socket attempts. This observer has limited visibility.
+                The provider reported this transaction in the canonical block at{' '}
+                {live ? 'verification' : 'capture'}.
               </p>
-              <pre>{JSON.stringify(live.route, null, 2)}</pre>
-            </>
-          ) : (
-            <p>No live route proof for this recording. Use the local agent for a fresh check.</p>
-          )}
-          <details>
-            <summary>Raw transaction and logs</summary>
-            <pre>{JSON.stringify(raw, null, 2)}</pre>
-          </details>
-          <button
-            className="primary"
-            type="button"
-            onClick={() =>
-              download(
-                live ? 'nym-evidence.json' : 'recorded-evidence.json',
-                JSON.stringify(live ? { evidence: live.evidence, route: live.route } : raw, null, 2),
-              )
-            }
-          >
-            <Download />
-            Download evidence
-          </button>
+            </details>
+            <details className="fold">
+              <summary>Route proof</summary>
+              {live ? (
+                <>
+                  <p>
+                    Nym setup took {live.route.setupMs} ms. The agent observed{' '}
+                    {live.route.observer.protectedTCP} direct RPC socket attempts. This observer has limited
+                    visibility.
+                  </p>
+                  <pre>{JSON.stringify(live.route, null, 2)}</pre>
+                </>
+              ) : (
+                <p>No live route proof for this recording. Use the local agent for a fresh check.</p>
+              )}
+            </details>
+            <details className="fold">
+              <summary>Raw transaction and logs</summary>
+              <pre>{JSON.stringify(raw, null, 2)}</pre>
+            </details>
+          </div>
         </Drawer>
       )}
     </div>
@@ -428,6 +590,9 @@ export function Statement({
               {' '}
               <span className="compact-mode">Recorded example</span>
               <span className="full-mode">Payment review</span> <span className="serial">CO-0001</span>
+              <time dateTime={recordedAt.toISOString()} title="Transaction date in UTC">
+                {recordedDate}
+              </time>
             </h1>
           )}
           {decision ?? (
@@ -445,7 +610,7 @@ export function Statement({
           )}
           <div className="funding">
             <span>
-              Disperse funding <b>{money(p.funded)}</b>
+              Funded <b>{money(p.funded)} USDT</b>
             </span>
             <span>
               Difference <b>{money(p.funded - p.total)} USDT</b>
@@ -456,9 +621,12 @@ export function Statement({
       </section>
       {change && (
         <section className="editbar" aria-label="Example approval list">
-          <div className="list-name">The payment succeeded. Did the right people get paid?</div>
+          <div className="list-name">
+            The payment succeeded. <em>Did the right people get paid?</em>
+          </div>
           <div className="choices">
             <button type="button" aria-pressed={!hold} onClick={() => change('approved')}>
+              {hold && <RotateCcw />}
               {hold ? 'Restore list' : 'Original list'}
             </button>
             <button type="button" aria-pressed={changed} onClick={() => change('changed')}>

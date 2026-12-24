@@ -1,5 +1,6 @@
 import { useRef, useLayoutEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, Check, Copy, Download, X } from 'lucide-react'
+import { local } from './api.ts'
 import { format } from '../core/index.ts'
 import f from '../fixtures/A.json'
 
@@ -45,10 +46,14 @@ export function CopyValue({ value, name = 'address' }: { value: string; name?: s
 }
 export function Drawer({
   title,
+  kind,
+  onStep,
   close,
   children,
 }: {
   title: string
+  kind?: 'menu' | 'recipient' | 'evidence'
+  onStep?: (direction: number) => void
   close: () => void
   children: ReactNode
 }) {
@@ -66,15 +71,27 @@ export function Drawer({
   return (
     <dialog
       aria-labelledby="modal-name"
+      className={kind ? 'drawer-' + kind : undefined}
+      onKeyDown={(e) => {
+        if (!onStep || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault()
+          onStep(e.key === 'ArrowLeft' ? -1 : 1)
+        }
+      }}
       ref={ref}
       onCancel={(event) => {
         event.preventDefault()
         close()
       }}
       onPointerDown={(event) => {
+        if (event.currentTarget !== event.target) return
+        const rect = event.currentTarget.getBoundingClientRect()
         if (
-          event.target === event.currentTarget &&
-          event.clientX < event.currentTarget.getBoundingClientRect().left
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
         )
           close()
       }}
@@ -90,56 +107,102 @@ export function Drawer({
   )
 }
 export function Guide({ start }: { start?: () => void }) {
+  const files = [
+    ['approved.csv', 'Original approvals'],
+    ['changed.csv', 'One wallet changed'],
+    ['swapped.csv', 'Two amounts swapped'],
+    ['invalid.csv', 'Invalid rows'],
+    ['proposal.json', 'Reconstructed proposal'],
+  ]
   return (
-    <>
-      <h3 className="opening">The payment succeeded. Did the right people get paid?</h3>
+    <div className="guide">
+      <h3 className="opening">
+        The payment succeeded.
+        <br />
+        Did the right people get paid?
+      </h3>
       <p>
-        Closeout checks a public BNB Smart Chain payout against a separate approval file. You don’t need a
-        wallet. Closeout cannot sign or send payments.
+        Compare recipients and amounts with the list you approved. Closeout is read-only. It can’t sign
+        transactions or send funds.
       </p>
-      <h3>Run a live review</h3>
-      <p>In the Closeout source folder, use PowerShell with Node 24.24 and npm installed.</p>
-      <pre>npm ci{'\n'}npm start</pre>
-      <p>
-        Open <code>http://127.0.0.1:43156</code>, choose Start local review, and load the public example or
-        your own CSV and hash. Only the public hash goes to the agent.
-      </p>
-      {start && (
-        <button className="primary" type="button" onClick={start}>
-          Start local review <ArrowRight />
-        </button>
-      )}
-      <h3>Practice files</h3>
-      <p>
-        The approval list and unsigned proposal were reconstructed from the public transaction. They are
-        illustrative. The payer’s actual records are unknown.
-      </p>
-      <div className="stack">
-        {['approved.csv', 'changed.csv', 'swapped.csv', 'invalid.csv', 'proposal.json'].map((file) => (
-          <button key={file} type="button" onClick={() => download(file, examples[file])}>
-            <Download />
-            {file === 'proposal.json' ? 'Reconstructed proposal' : file}
+      <section>
+        <h3>{local ? 'Review your own payment' : 'Run a live review'}</h3>
+        {!local && (
+          <>
+            <p>
+              The recorded example works offline. For a fresh check, run these commands in the Closeout source
+              folder with Node 24.24 and npm installed.
+            </p>
+            <div className="commands">
+              <pre>{'npm ci\nnpm start'}</pre>
+              <CopyValue value={'npm ci\nnpm start'} name="setup commands" />
+            </div>
+            <p>
+              Open <code>http://127.0.0.1:43156</code> and select <b>Start local review</b>.
+            </p>
+          </>
+        )}
+        <p>
+          Enter a BNB Smart Chain transaction hash and load your approved CSV. For a proposal, choose{' '}
+          <b>Before signing</b> and load the unsigned transaction instead.
+        </p>
+        <details className="fold">
+          <summary>Approval file format</summary>
+          <p>
+            Use one unique reference and wallet per row. Enter USDT amounts as decimals with up to 18 places.
+          </p>
+          <div className="codebox">
+            <code>reference,recipient,amount</code>
+            <CopyValue value="reference,recipient,amount" name="CSV header" />
+          </div>
+        </details>
+        {start && (
+          <button className="primary" type="button" onClick={start}>
+            Start local review <ArrowRight />
           </button>
-        ))}
-      </div>
-      <p>Public transaction</p>
-      <div className="codebox">
-        <code>{f.txData.hash}</code>
-        <CopyValue name="transaction hash" value={f.txData.hash} />
-      </div>
-      <h3>What stays private</h3>
-      <p>
-        The recorded example uses bundled data. A website host can see your visit and IP address. The local
-        agent uses Nym for RPC reads. The provider sees the exit address, timing, public hash and
-        participants. Nym’s directory and entry gateway can see your network address. The exit can observe
-        destinations and traffic patterns.
-      </p>
-      <p>
-        Expected values, files, labels and decisions stay in your browser. An exported file contains sensitive
-        details. Keep it private. The RPC provider is trusted for canonical history and finality. Unavailable
-        evidence never warrants a second payment.
-      </p>
-    </>
+        )}
+      </section>
+      <section>
+        <h3>Practice files</h3>
+        <p>
+          The original approvals and proposal are unknown. These practice files were reconstructed from the
+          public transaction.
+        </p>
+        <div className="stack">
+          {files.map(([file, label]) => (
+            <button key={file} type="button" onClick={() => download(file, examples[file])}>
+              <span>{label}</span>
+              <code>{file}</code>
+              <Download />
+            </button>
+          ))}
+        </div>
+        <h4>Public transaction</h4>
+        <div className="codebox">
+          <code>{f.txData.hash}</code>
+          <CopyValue name="transaction hash" value={f.txData.hash} />
+        </div>
+      </section>
+      <section>
+        <h3>Privacy and trust</h3>
+        <p>
+          Your files, labels and decisions stay in this browser. Keep exported reviews private. Only the
+          public hash goes to the local agent for a Nym lookup.
+        </p>
+        <details className="fold">
+          <summary>Who can see the request?</summary>
+          <p>
+            A website host can see your visit and IP address. Nym’s directory and entry gateway can see your
+            network address. The exit can observe destinations and traffic patterns.
+          </p>
+          <p>
+            The RPC provider sees the exit address, timing, public hash and participants. Closeout relies on
+            that provider for canonical history and finality.
+          </p>
+        </details>
+        <p>If evidence is unavailable, check again through Nym before deciding whether to pay.</p>
+      </section>
+    </div>
   )
 }
 import approved from '../public/examples/approved.csv?raw'

@@ -2,7 +2,7 @@
 
 ## Local release check
 
-The 24 December 2026 UTC release check ran in a separate Windows directory. The initial installation used `npm ci`. The current run used the updated source and lockfile with `npm install --offline --ignore-scripts --no-audit --no-fund` and npm 11.6.2. Browser checks used the running local production server and a separate clean static preview. The [machine-readable run](../reports/validation.json) records the Node version, platform, times, exit codes and test counts. The first six commands passed on Windows 11 with Node 24.24.0. The Chrome suite passed 24 of 25 tests on the first run. The restart test exceeded its 90-second limit. Running `npm run e2e -- --last-failed` passed that test in 51.0 seconds with the same deadline and assertions. The report retains both attempts. The release comparison found identical standalone files and the regenerated examples matched their bundled counterparts.
+The 24 December 2026 UTC release check used a separate Windows workspace with Node 24.24.0 and npm 11.6.2. It reused the dependencies installed with `npm ci` and updated offline against this lockfile. Browser checks used the production local agent and a separate static preview. The [run log](../reports/validation.json) records both attempts. On the first run 28 of 29 browser tests passed. The restart case exceeded its nine-second navigation timeout. After widening the search field and rebuilding, the full suite passed with the original assertions and time limits. The final standalone files from both build directories matched byte for byte.
 
 | Check | Result |
 | --- | --- |
@@ -10,7 +10,7 @@ The 24 December 2026 UTC release check ran in a separate Windows directory. The 
 | Node tests | 88 passed, no skips |
 | Offline verification | Archive A reproduces four transfers and 380 total |
 | Vite production build and single-file export | Passed |
-| Playwright with Chrome | 25 passed across two runs, including keyboard return, filtered search, the 500-row mobile preview, accessibility, storage and offline cases |
+| Playwright with Chrome | 29 passed on the complete rerun, including keyboard return, filtered search, the 500-row mobile preview, accessibility, storage and offline cases |
 
 Run from the project folder with npm and Node 24.24. Install Chrome on Windows or run `npx playwright install --with-deps chromium` on Linux first. Stop any other Closeout server before testing.
 
@@ -40,9 +40,11 @@ Search is case-insensitive across complete addresses and references. Filters cha
 
 Inspect [the matched statement](screens/match-1440.png), [the synthetic wallet substitution](screens/changed-1280.png) and [the mobile hold](screens/changed-360.png). For new screen captures, start the production agent and run `node scripts/screens.ts` from a second terminal. Screens go to the ignored `test-results/screens` folder.
 
+An [offline layout pass](../reports/layout.json) captured 157 states across 320, 360, 620 and 1366 CSS pixels. The checks found no horizontal overflow in the document or dialogs and no visible buttons shorter than 44 CSS pixels. The harness intercepted every verification request locally and labeled the replayed states. This pass preceded the final search field and form spacing adjustments. The production screenshot script checked the search hint at seven widths from 360 to 1440 pixels on both matched and changed lists. The [receipt](screens/receipt.png) and [routing report](screens/route.png) show the evidence drawers.
+
 ## Review interface
 
-The review places the approved and paid wallets on the same line. At phone widths the same fields form two labeled lines under each reference. Select a row to see complete addresses, highlighted hex digits, the event index and the exact amount difference. The review compares complete addresses even when the table abbreviates them. Amount discrepancies appear next to the paid figure. A positive difference means the wallet received more than approved.
+The statement dates the recorded example using the transaction timestamp in UTC. Each row pairs approved and actual wallets, with a separate amount column for each. On phones, the values stack under each reference. Inspect any row to see complete addresses, highlighted differences, the log index and exact amounts. The comparison uses the entire address. Positive differences indicate excess payments. Arrow keys move through the current filtered set.
 
 The [Modern Treasury design review](https://www.moderntreasury.com/journal/behind-the-scenes-designing-our-new-ui) informed the paired comparison and the separation between the workspace navigation and the statement. [Mercury’s transaction controls](https://mercury.com/blog/updated-transactions-page) informed the search and filtering workflow. Closeout pairs a green payment note with the decision. The note’s engraved pattern is decorative. It has no role in verification. Newsreader sets the wordmark and verdict, Inter sets labels and IBM Plex Mono distinguishes wallet addresses. The app bundles the fonts locally. Rows with discrepancies come first and carry both an amber highlight and a written reason.
 
@@ -50,7 +52,7 @@ The [Modern Treasury design review](https://www.moderntreasury.com/journal/behin
 
 Run `npm run live -- A B C D` to retrieve the four public fixtures. Use `npm run isolation` for the pair of real checks. Use `npm run live:browser` with the production build and port 43156 free to interrupt an actual pending RPC. Add `-- --headed` to watch. The benchmark command `npm run diagnose` includes a separate direct control for a fixed public transaction. The [routing report](transport.md) covers explicit consent boundaries, observer coverage and timings. Preserve the recorded JSON if you need the original measurements, since reruns update reports.
 
-The [current demo capture](../reports/ui-capture.json) used public example A. An explicit cancellation left the review unconfirmed. The successful retry took 64,785 ms end to end. The agent measured 55,365 ms including 20,114 ms of setup. All eight RPC calls succeeded. The driver verified the downloaded evidence and signature and reopened the saved review. The browser sent two hash-only requests to the local agent and observed zero external browser requests. This observation covers the browser, while the agent made its own network connections.
+The [current demo capture](../reports/ui-capture.json) used public example A. An explicit cancellation left the review unconfirmed. The successful retry took 60,357 ms in the capture browser. The recording preceded a small increase in desktop search field width. The agent measured 39,525 ms including 18,273 ms of setup. All eight RPC calls succeeded. The driver verified the downloaded evidence and signature and reopened the saved review. The browser sent two hash-only requests to the local agent and observed zero external browser requests. This observation covers the browser, while the agent made its own network connections.
 
 The [original browser diagnostic](../reports/browser-live.json) and an [earlier video take](../reports/video-take.json) are distinct runs. Both deliberately terminated a pending worker call, displayed Unconfirmed, required an explicit Nym retry and reopened a completed practice decision. The latter included the reconstructed pre-sign proposal. Its agent reported 33,087 ms and the end-to-end retry took 34,595 ms. The original timing belongs to that earlier run.
 

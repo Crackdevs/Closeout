@@ -98,7 +98,7 @@
     padding-right: 21px;
   }
   .choices {
-    gap: 24px;
+    gap: 0;
   }
   .roster {
     margin-top: 16px;
@@ -132,6 +132,9 @@
   }
 }
 @media (max-width: 825px) {
+  .search kbd {
+    display: none;
+  }
   nav {
     gap: 16px;
   }
@@ -263,9 +266,9 @@
     justify-content: center;
   }
   .choices {
-    gap: 24px;
+    gap: 0;
     width: 100%;
-    justify-content: space-evenly;
+    justify-content: center;
   }
   .list-name {
     display: none;
@@ -279,6 +282,9 @@
   }
   .actions {
     gap: 13px;
+  }
+  .search kbd {
+    display: none;
   }
   .search {
     width: 174px;
@@ -421,10 +427,7 @@
     line-height: 1.3;
     text-wrap: balance;
   }
-  .choices button:before {
-    width: 13px;
-    height: 13px;
-  }
+
   .tools {
     flex-direction: column-reverse;
     gap: 0;
@@ -492,6 +495,7 @@
     display: block;
   }
   .roster .empty td {
+    flex-direction: column;
     padding-block: 16px;
     justify-content: center;
   }
@@ -572,18 +576,6 @@
   }
   .hint {
     font-size: 12px;
-  }
-  .drawer-head {
-    padding: 9px 10px 9px 18px;
-  }
-  .drawer-head h2 {
-    font-size: 25px;
-  }
-  .drawer-body {
-    padding: 18px;
-  }
-  .codebox {
-    padding: 7px;
   }
   .review-title {
     margin-bottom: 14px;
@@ -765,7 +757,7 @@
     padding-right: 0;
   }
   .choices {
-    gap: 20px;
+    gap: 0;
   }
 }
 @media (max-width: 845px) {
@@ -773,8 +765,12 @@
     display: none;
   }
   .choices {
-    justify-content: space-evenly;
+    justify-content: center;
     width: 100%;
+  }
+  .choices button {
+    padding-inline: 15px;
+    flex: 1;
   }
   .funding {
     gap: 4px 14px;
@@ -818,10 +814,9 @@
     gap: 0;
     padding-inline: 8px;
   }
-  .choices button:before {
-    display: none;
-  }
+
   .choices button[aria-pressed="true"] {
+    border-color: var(--pine);
     background: var(--pine);
     color: white;
   }
@@ -925,5 +920,93 @@
   }
   .hint {
     margin-top: 12px;
+  }
+}
+@media (max-width: 1100px) {
+  .list-name {
+    font-size: 17px;
+  }
+  .list-name em {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  .ref time {
+    font-size: 11.5px;
+  }
+  .ref,
+  .ref .serial {
+    gap: 8px;
+  }
+  .serial::before {
+    width: 15px;
+  }
+  .ref,
+  .serial {
+    font-size: 12px;
+  }
+  .choices button {
+    padding-inline: 7px;
+  }
+  .choices button svg {
+    display: none;
+  }
+  .editbar {
+    padding: 5px 6px;
+  }
+  .search kbd {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .ref {
+    margin-bottom: 10px;
+  }
+  .editbar {
+    padding: 4px;
+  }
+  .roster table .empty td:last-child {
+    flex-direction: column;
+    padding: 24px 0 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .roster .empty p {
+    font-size: 12.5px;
+  }
+  .roster .empty strong {
+    font-size: 22px;
+  }
+  .choices button[aria-pressed="true"] {
+    background: var(--paper);
+    color: var(--pine);
+    border-color: #b8c6b9;
+    font-weight: 610;
+  }
+  .choices button[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--paper);
+    color: var(--pine);
+  }
+  .choices button {
+    padding-inline: 6px;
+  }
+  .roster .exception button.rowhit {
+    padding: 0;
+  }
+}
+@media (max-width: 366px) {
+  .choices button {
+    padding-inline: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roster tbody tr:not(.empty) {
+    transition: background-color 0.13s;
+  }
+  .chev {
+    transition: transform 0.15s;
+  }
+  .roster tr:is(:focus-within, :hover) .chev {
+    transform: translate(2px, -50%);
+    color: var(--pine);
   }
 }
