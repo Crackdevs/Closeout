@@ -115,3 +115,20 @@ export function snapshot(memory: SharedArrayBuffer) {
   const values = new Int32Array(memory)
   return Object.fromEntries(names.map((k, i) => [k, Atomics.load(values, i)])) as Record<Key, number>
 }
+
+// Check the worker's observations as late as shutdown. A clean SDK response
+// alone does not attest to the rest of the network activity in this thread.
+export function cleanRoute(s: ReturnType<typeof snapshot>) {
+  return (
+    s.threads === 1 &&
+    s.topologyTCP > 0 &&
+    s.gatewayTCP > 0 &&
+    s.blocked === 0 &&
+    s.protectedTCP === 0 &&
+    s.protectedHTTP === 0 &&
+    s.protectedDNS === 0 &&
+    s.otherTCP === 0 &&
+    s.loopbackSockets === 0 &&
+    s.udp === 0
+  )
+}

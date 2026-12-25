@@ -1,3 +1,4 @@
+import { replayRoute } from './replay.ts'
 import { expect, test, chromium } from '@playwright/test'
 import captured from '../fixtures/A.nym.json' with { type: 'json' }
 test('browser process restart preserves the original ID and blocks double-counting', async ({
@@ -24,7 +25,7 @@ test('browser process restart preserves the original ID and blocks double-counti
           body:
             JSON.stringify({
               evidence,
-              route: { observer: { state: 'ready' }, elapsedMs: 7, completedAt: Date.now() },
+              route: replayRoute(),
             }) + '\n',
         })
       })
@@ -91,7 +92,7 @@ test('stale finalized timestamp cannot be completed and a new failed read leaves
       body:
         JSON.stringify({
           evidence,
-          route: { observer: { state: 'ready' }, elapsedMs: 7, completedAt: Date.now() },
+          route: replayRoute(),
         }) + '\n',
     })
   })

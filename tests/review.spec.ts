@@ -1,3 +1,4 @@
+import { replayRoute } from './replay.ts'
 import { expect, test, type Page, type BrowserContext } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
@@ -28,12 +29,7 @@ async function stub(context: BrowserContext) {
     evidence.finalizedHead.timestamp = '0x' + Math.floor(Date.now() / 1000).toString(16)
     const result = {
       evidence,
-      route: {
-        observer: { state: 'ready', protectedTCP: 0 },
-        elapsedMs: 10,
-        setupMs: 4,
-        completedAt: Date.now(),
-      },
+      route: replayRoute(),
     }
     await route.fulfill({
       status: 200,
@@ -54,11 +50,18 @@ for (const width of [1440, 1280, 1024, 768, 390, 360, 640, 320]) {
     await expect(heading(page, 'Finalized and reconciled')).toBeVisible()
     expect(loads.every((url) => url.startsWith(host + '/'))).toBeTruthy()
     loads.length = 0
+    await expect(
+      page.getByText('The payment succeeded. Did the right people get paid?', { exact: true }),
+    ).toBeVisible()
+    const funding = page.locator('.funding b')
+    const totals = ['380.00 USDT', '380.00 USDT', '0.00 USDT']
+    await expect(funding).toHaveText(totals)
     const change = btn(page, 'Change one recipient')
     await change.focus()
     await page.keyboard.press('Enter')
     await expect(heading(page, 'Hold for review')).toBeVisible()
     await expect(page.locator('tr.exception')).toHaveCount(1)
+    await expect(funding).toHaveText(totals)
     const row = btn(page, /Inspect P002/)
     await row.focus()
     await expect(row).toBeFocused()
@@ -72,6 +75,7 @@ for (const width of [1440, 1280, 1024, 768, 390, 360, 640, 320]) {
     await btn(page, 'Restore list').click()
     await btn(page, 'Swap two amounts').click()
     await expect(page.locator('tr.exception')).toHaveCount(2)
+    await expect(funding).toHaveText(totals)
     await expect(page.locator('tfoot')).toContainText('380.00')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
     expect(
@@ -444,4 +448,24 @@ test('canceling a history deletion retains the saved practice review', async ({ 
   await expect(btn(page, 'Delete permanently')).toHaveCount(0)
   await page.locator('.record').click()
   await expect(page.locator('.eyebrow')).toHaveText(id)
+})
+
+test('changing a sample list leaves all public evidence unchanged', async ({ page }) => {
+  await page.goto(host)
+  await btn(page, 'Sample list').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  const observed: string[] = []
+  page.on('request', (r) => observed.push(r.method()))
+  for (const choice of ['Sample list', 'Change one recipient', 'Swap two amounts', 'Restore list']) {
+    await btn(page, choice).click()
+    await btn(page, 'View evidence').click()
+    const download = page.waitForEvent('download')
+    await btn(page, 'Download evidence').click()
+    const file = await download
+    expect(file.suggestedFilename()).toBe('recorded-evidence.json')
+    expect(JSON.parse(readFileSync(await file.path(), 'utf8'))).toEqual(matching)
+    await file.delete()
+    await btn(page, 'Close panel').click()
+  }
+  expect(observed).toEqual([])
 })

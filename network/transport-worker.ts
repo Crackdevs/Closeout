@@ -1,6 +1,6 @@
 import { parentPort, workerData } from 'node:worker_threads'
 import { createHash } from 'node:crypto'
-import { observe } from './observer.ts'
+import { cleanRoute, observe } from './observer.ts'
 import { RPC, ECHO, allowed } from './transport.ts'
 
 const observer = observe(workerData.memory, true)
@@ -9,19 +9,7 @@ const parent = parentPort
 if (!parent) throw new Error('Worker required')
 let closed = false
 async function ready() {
-  const s = observer.snapshot()
-  if (
-    closed ||
-    (await sdk.getTunnelState()).state !== 'ready' ||
-    s.blocked ||
-    s.protectedTCP ||
-    s.protectedHTTP ||
-    s.protectedDNS ||
-    s.otherTCP ||
-    s.udp ||
-    !s.gatewayTCP ||
-    !s.topologyTCP
-  ) {
+  if (closed || (await sdk.getTunnelState()).state !== 'ready' || !cleanRoute(observer.snapshot())) {
     throw new Error('Route not confirmed')
   }
 }

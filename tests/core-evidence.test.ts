@@ -99,6 +99,52 @@ test('synthetic canonical full block and independently pinned runtime bytes', ()
 })
 
 type Mutate = (e: ReturnType<typeof synthetic>) => void
+test('receipt bloom matches only the logged token and indexed topics', () => {
+  const e = synthetic()
+  const original = e.receipt.logsBloom
+  for (const bloom of [undefined, '0x0', '0x' + '0'.repeat(512), original.slice(0, -1) + '1']) {
+    const receipt = { ...e.receipt, logsBloom: bloom }
+    assert.throws(() => verify({ ...e, receipt }, hash, 'live'), {
+      status: 'Unconfirmed',
+      message: /bloom/,
+    })
+  }
+})
+
+test('all supplied payment timestamps agree and finality cannot predate inclusion', () => {
+  const e = synthetic()
+  const time = e.txData.blockTimestamp
+  const block = { ...e.inclusionBlock, timestamp: time }
+  // Sub-second blocks may share a seconds timestamp.
+  const head = { ...e.finalizedHead, timestamp: time }
+  const valid = { ...e, inclusionBlock: block, finalizedHead: head }
+  assert.deepEqual(verify(valid, hash, 'live'), payment)
+  for (const input of [
+    { ...valid, inclusionBlock: { ...block, timestamp: '0x1' } },
+    { ...valid, receipt: { ...e.receipt, blockTimestamp: '0x1' } },
+    { ...valid, finalizedHead: { ...head, timestamp: '0x1' } },
+    { ...valid, finalizedHead: { ...block, timestamp: '0x7fffffff' } },
+  ])
+    assert.throws(() => verify(input, hash, 'live'), { status: 'Unconfirmed', message: /timestamp/ })
+  e.receipt.logs[2].blockTimestamp = '0x1'
+  assert.throws(() => verify(e, hash, 'live'), { status: 'Unconfirmed', message: /timestamp/ })
+})
+
+test('matching reported gas prices must still respect the signed type 2 limits', () => {
+  const e = synthetic()
+  for (const price of ['0x1', '0x3b9aca00']) {
+    e.txData.gasPrice = price
+    e.receipt.effectiveGasPrice = price
+    assert.throws(() => verify(e, hash, 'live'), { status: 'Unconfirmed', message: /gas data/ })
+  }
+})
+
+test('unrelated duplicate hashes also invalidate an inclusion block', () => {
+  const e = synthetic()
+  e.inclusionBlock.transactions[1] = e.inclusionBlock.transactions[0]
+  assert.throws(() => verify(e, hash, 'live'), { status: 'Unconfirmed', message: /duplicate hashes/ })
+})
+
 const cases: Record<string, Mutate> = {
   'wrong RPC chain': (e) => {
     e.chainId = '0x1'

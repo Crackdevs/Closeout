@@ -258,3 +258,35 @@ test('the mobile routing report links session buttons to the recorded failures',
   await button(page, 'Trace session 09').tap()
   await expect(page.locator('.nr-timing')).toContainText('Select a session')
 })
+
+test('a partially scrolled block disclosure is reachable by touch in the evidence sheet', async ({
+  page,
+}) => {
+  await button(page, 'View evidence').tap()
+  const sheet = page.getByRole('dialog')
+  const control = sheet.locator('summary').filter({ hasText: 'Block and finality' })
+  await sheet.locator('summary').filter({ hasText: 'Transaction and contracts' }).tap()
+  await control.tap()
+  const height = sheet.getByText('106884790', { exact: true })
+  await expect(height).toBeVisible()
+  await sheet.evaluate((d) => {
+    d.scrollTop = (d.scrollHeight - d.clientHeight) / 2
+  })
+  await control.scrollIntoViewIfNeeded()
+  await expect(control).toBeInViewport({ ratio: 0.99 })
+  await expect
+    .poll(() =>
+      control.evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        return (
+          box.height >= 44 &&
+          el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+        )
+      }),
+    )
+    .toBe(true)
+  await control.tap()
+  await expect(height).toBeHidden()
+  await control.tap()
+  await expect(height).toBeVisible()
+})

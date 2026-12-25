@@ -1,5 +1,6 @@
 import { mkdir, writeFile, appendFile } from 'node:fs/promises'
 import { fixtures } from '../network/public.ts'
+import { cleanRoute } from '../network/observer.ts'
 import { openTunnel } from '../network/transport.ts'
 import { retrieve } from '../network/rpc.ts'
 
@@ -40,6 +41,14 @@ for (const id of ids) {
     const { verify, verifySignature, format } = await import('../core/index.ts')
     const payment = verify(evidence, fixtures[id], 'live')
     await verifySignature(evidence)
+    const observed = route.stats()
+    if (!cleanRoute(observed) || observed.requests !== calls.length || observed.dispatches !== calls.length)
+      throw Error('Unexpected network activity')
+    reason = 'disconnect'
+    await route.close()
+    stats = route.stats()
+    tunnel = undefined
+    reason = 'save'
     await writeFile('fixtures/' + id + '.nym.json', JSON.stringify(evidence, null, 2) + '\n')
     console.log(
       id,
@@ -57,12 +66,13 @@ for (const id of ids) {
     process.exitCode = 1
   } finally {
     if (tunnel) {
-      stats = tunnel.stats()
       try {
         await tunnel.close()
       } catch {
         reason = 'disconnect'
         process.exitCode = 1
+      } finally {
+        stats = tunnel.stats()
       }
     }
     await appendFile(

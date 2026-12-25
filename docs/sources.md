@@ -1,6 +1,6 @@
 # Scope and evidence sources
 
-Checked 23 December 2026 UTC. These links are for independent research. Opening a link contacts an external host and may disclose your address and the selected page. The application does not need the explorer or source registry.
+Checked 25 December 2026 UTC. These links are for independent research. Opening a link contacts an external host and may disclose your address and the selected page. The application does not need the explorer or source registry.
 
 ## Sponsor requirements
 

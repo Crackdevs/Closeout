@@ -1,10 +1,12 @@
 # Closeout · Nym judging guide
 
-The [HackQuest Nym track](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) listed these weights when checked on 23 December 2026. [Sponsor review and primary sources](sources.md) include the submission deadline. The entries below map evidence to the rubric. No score is claimed.
+The [HackQuest Nym track](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) listed these weights when checked on 25 December 2026. [Sponsor review and primary sources](sources.md) include the submission deadline. The entries below map evidence to the rubric. No score is claimed.
+
+[Final release audit](audit.md) · [Release measurements](../reports/acceptance.json) · [Browser evidence](../reports/live-acceptance.json)
 
 | Criterion | What to try | How to test | Inspect |
 | --- | --- | --- | --- |
-| Network-flow coverage · 30% | Run a local check, inspect **View evidence** and compare two synthetic lists. Interrupt an outstanding read. | `npm run isolation`, `npm run live:browser`, [HTTP and session tests](../tests/agent.test.ts) | [Outbound inventory and limitations](transport.md), [same RPC trace check](../reports/isolation.json), [browser interruption](../reports/browser-live.json) |
+| Network-flow coverage · 30% | Run a local check, inspect **View evidence** and compare two synthetic lists. Interrupt an outstanding read. | `npm run isolation`, `npm run live:browser -- --full`, [HTTP and session tests](../tests/agent.test.ts) | [Outbound inventory and limitations](transport.md), [same RPC trace check](../reports/isolation.json), [browser interruption](../reports/browser-live.json) |
 | Routing report · 25% | Select **Nym routing report** in the recorded walkthrough. Download redacted JSON. Compare successful first and repeat medians, failures and exit checks. | `node network/observer-control.ts` and opt-in `npm run diagnose` | [Report](transport.md), [raw timings and censored echoes](../reports/routing.json), [pooled socket and worker controls](../reports/controls.json), [Windows observations](../reports/job.ndjson) |
 | End-to-end BNB functionality · 25% | Change one wallet, restore, then swap two amounts. Under **Start local review**, compare a proposal, verify through Nym, complete and reopen. | `npm run live -- A B C D`, `npm run offline`, `npm run e2e` | [Verified evidence](../fixtures/), [retrieval attempts](../reports/retrieval.ndjson), [proposal and roster tests](../tests/core-review.test.ts), [two tabs](../tests/review.spec.ts) and [restart](../tests/durability.spec.ts) |
 | BNB stack · 20% | Inspect chain 56, token contract, transfer logs and finalized head. Verify the exact payment selector, calldata and signer. | `node --test tests/core-evidence.test.ts tests/rpc.test.ts` | [Combined BSC method and fallback](../network/rpc.ts), [contract pins](../core/pins.ts), [code sources](sources.md), [event accounting](accounting.md) |

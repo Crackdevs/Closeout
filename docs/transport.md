@@ -1,5 +1,9 @@
 # Closeout · Nym routing report
 
+The [25 December release audit](audit.md) includes the hardened client, a new ten-session benchmark, failures, explicit retries and a complete browser run. Download the [release data](../reports/acceptance.json). The recorded walkthrough preserves the earlier measurements described below.
+
+## Recorded benchmark · 23 December 2026
+
 **Eight of ten fresh sessions completed all six timed checks.** All eight also reached the same public IP echo service through Nym. Each address differed from the direct control and was listed for a Nym IP packet router. One other tunnel timed out during finality. One failed to start. The protected observers saw **zero direct RPC attempts** in these trials, including four interruptions of outstanding SDK calls.
 
 [Raw redacted samples](../reports/routing.json) · [Socket controls](../reports/controls.json) · [Agent checks and Windows samples](../reports/job.ndjson) · [Roster comparison](isolation.md) · [Production fixture retrievals](../reports/retrieval.ndjson)

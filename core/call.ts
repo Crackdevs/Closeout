@@ -129,7 +129,7 @@ function fieldQuantity(value: unknown, label: string): bigint {
     requireThat(BigInt(value) <= MAX, `${label} cannot exceed uint256.`)
     return BigInt(value)
   }
-  return quantity(value, label)
+  return quantity(value, label, 'Hold for review')
 }
 
 export function proposal(text: string, expectedPayer: string): Call {
@@ -140,7 +140,7 @@ export function proposal(text: string, expectedPayer: string): Call {
   } catch {
     throw new ReviewError('Hold for review', 'Proposal must be valid unsigned JSON.')
   }
-  const obj = object(parsed, 'Proposal')
+  const obj = object(parsed, 'Proposal', 'Hold for review')
   // This envelope is deliberately flat. Reject duplicate names before accepting
   // the last-write-wins result from JSON.parse. No key or value needs escapes.
   const keys = Object.keys(obj)

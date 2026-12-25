@@ -38,6 +38,8 @@ const randomId = () => String(crypto.randomUUID())
 const sample = archive.txData
 const practiceBinding = proposal(examples['proposal.json'], sample.from).binding
 const storageFailure = () => new ReviewError('Unconfirmed', ledgerWarning)
+const expiredRead = () =>
+  new ReviewError('Unconfirmed', 'The previous read expired. Check again through Nym before completing.')
 const denyReuse =
   'These outgoing transfers already belong to another completed review. Reopen the original in local history.'
 
@@ -319,20 +321,30 @@ export function Local({
   }, [inFlight])
   useEffect(() => {
     if (!result) return
-    const timer = setTimeout(
-      () => {
-        setResult(undefined)
-        setError(
-          new ReviewError(
-            'Unconfirmed',
-            'The previous read expired. Check again through Nym before completing.',
-          ),
-        )
-      },
-      Math.max(0, result.expires - Date.now()),
-    )
-    return () => clearTimeout(timer)
-  }, [result])
+    if (storeOK === false) {
+      setResult(undefined)
+      setError(storageFailure())
+      return
+    }
+    const expire = () => {
+      setResult(undefined)
+      setError(expiredRead())
+    }
+    // Timers in a sleeping device or a suspended tab can fire late.
+    const recheck = () => {
+      if (Date.now() >= result.expires) expire()
+    }
+    const timer = setTimeout(expire, Math.max(0, result.expires - Date.now()))
+    window.addEventListener('focus', recheck)
+    window.addEventListener('pageshow', recheck)
+    document.addEventListener('visibilitychange', recheck)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('focus', recheck)
+      window.removeEventListener('pageshow', recheck)
+      document.removeEventListener('visibilitychange', recheck)
+    }
+  }, [result, storeOK])
   function clear() {
     controller.current?.abort()
     setProgress('')
@@ -471,7 +483,7 @@ export function Local({
       await refreshed()
     } catch {
       clear()
-      setError(storageFailure())
+      setError(result && Date.now() >= result.expires ? expiredRead() : storageFailure())
       await refreshed()
     } finally {
       setSaving(false)
@@ -668,6 +680,7 @@ export function Local({
                     autoComplete="off"
                   />
                   <FileField
+                    key={'proposal-' + listVersion}
                     type="json"
                     invalid={editField === 'json'}
                     name="Unsigned proposal"

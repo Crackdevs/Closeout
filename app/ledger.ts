@@ -93,30 +93,35 @@ export function inspect(
         done('changed')
         return
       }
-      const keys = payment.payouts.map((p) => [56, payment.hash, p.logIndex])
-      let outstanding = keys.length,
-        used = false
-      for (const key of keys) {
-        const request = events.get(key)
-        request.onsuccess = () => {
-          if (request.result !== undefined) used = true
-          if (--outstanding) return
-          if (used) {
-            done('held')
-            return
-          }
-          if (!commit) {
-            done('clear')
-            return
-          }
-          if (Date.now() >= expires) {
-            tx.abort()
-            return
-          }
-          for (const k of keys) events.add(id, k)
-          reviews.put({ id, practice, time: Date.now(), binding, hash: payment.hash, count: keys.length })
-          done('claimed')
+      // A review claims the entire payout. Even a conflicting receipt with every
+      // log index shifted must not let the same transaction be counted twice.
+      // This prefix lookup also covers claims written by earlier app versions.
+      const claimed = events.getKey(
+        IDBKeyRange.bound([56, payment.hash, 0], [56, payment.hash, Number.MAX_SAFE_INTEGER]),
+      )
+      claimed.onsuccess = () => {
+        if (claimed.result !== undefined) {
+          done('held')
+          return
         }
+        if (!commit) {
+          done('clear')
+          return
+        }
+        if (Date.now() >= expires) {
+          tx.abort()
+          return
+        }
+        for (const payout of payment.payouts) events.add(id, [56, payment.hash, payout.logIndex])
+        reviews.put({
+          id,
+          practice,
+          time: Date.now(),
+          binding,
+          hash: payment.hash,
+          count: payment.payouts.length,
+        })
+        done('claimed')
       }
     }
   }, practice)

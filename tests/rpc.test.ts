@@ -159,3 +159,33 @@ test('captured inputs replay exactly through both response shapes with no implic
     assert.deepEqual(calls, [...start, ...head, ...state.slice(0, i < 2 ? 2 : 4)])
   }
 })
+
+test('preserve canonical block time and recheck head age after slow state reads', async (t) => {
+  const instant = Number(BigInt(finalizedHead.timestamp)) * 1000
+  let now = instant
+  t.mock.method(Date, 'now', () => now)
+  const inputs = [
+    '0x38',
+    { txData, receipt },
+    { ...inclusionBlock, timestamp: txData.blockTimestamp },
+    finalizedHead,
+    sample.payerCode,
+    sample.disperseCode,
+    sample.tokenCode,
+    sample.decimals,
+  ]
+  const result = await reader(inputs).task
+  assert.equal(result.inclusionBlock.timestamp, txData.blockTimestamp)
+  assert.equal(verify(result, hash, 'live').hash, hash)
+  let requests = 0
+  const task = retrieve(
+    hash,
+    async (method) => {
+      if (method === 'eth_call') now += 181_000
+      return inputs[requests++]
+    },
+    () => {},
+  )
+  await assert.rejects(task, /Finalized head is stale/)
+  assert.equal(requests, inputs.length)
+})

@@ -587,7 +587,7 @@ function Evidence({ p, live }: { p: Payment; live?: Live }) {
             <p>
               {live
                 ? 'The transaction succeeded. Finality relies on the selected RPC provider. See the statement for the proposal check.'
-                : 'The transaction was final when recorded. These logs stay the same whichever sample list you choose. The original proposal is unknown.'}
+                : 'The transaction was final when recorded. The approval list is reconstructed. Changing it tests a hypothetical mismatch. The original approvals are unknown.'}
             </p>
             <h3>Where the funds went</h3>
             <p>
@@ -721,9 +721,9 @@ export function Statement({
               title={hold ? 'Hold for review' : 'Finalized and reconciled'}
               description={
                 changed
-                  ? 'P002’s approved wallet is missing. An unlisted wallet received 50 USDT.'
+                  ? 'P002’s sample wallet is missing. An unlisted wallet received 50 USDT.'
                   : hold
-                    ? 'P001 received 70 USDT too much and P002 received 70 USDT too little.'
+                    ? 'On this list, P001 is 70 USDT over and P002 is 70 USDT short.'
                     : 'All four transfers match the reconstructed approval list.'
               }
             />
@@ -733,13 +733,13 @@ export function Statement({
             data-precise={money(p.funded).length > 9 || money(p.funded - p.total).length > 9 || undefined}
           >
             <span>
-              Funded <b>{money(p.funded)} USDT</b>
+              To Disperse <b>{money(p.funded)} USDT</b>
             </span>
             <span>
-              Paid out <b>{money(p.total)} USDT</b>
+              To recipients <b>{money(p.total)} USDT</b>
             </span>
             <span>
-              Undistributed <b>{money(p.funded - p.total)} USDT</b>
+              Remainder <b>{money(p.funded - p.total)} USDT</b>
             </span>
           </div>
           <Evidence p={p} live={live} />
@@ -748,8 +748,8 @@ export function Statement({
       {change && (
         <section className="editbar" aria-label="Example approval list">
           <div className="list-name">
-            <span>Compare approval lists</span>
-            <em>Try different lists against the same payment.</em>
+            <span>The payment succeeded. Did the right people get paid?</span>
+            <em>Only the sample approvals change. The payment stays fixed.</em>
           </div>
           <div className="choices">
             <button type="button" aria-pressed={!hold} onClick={() => change('approved')}>

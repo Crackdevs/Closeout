@@ -3,9 +3,9 @@
   "browser": "Google Chrome 159.0.8154.108",
   "configuration": "Headless with a temporary browser context per viewport. English (US). Reduced motion. One CSS pixel per device pixel. Mouse input on desktop, Chrome touch emulation on mobile. No physical phones, native keyboards, screen reader or Safari.",
   "sha256": {
-    "index-CPBvnOsG.css": "34a521b73dd52bb2d4bc6b366c004b82edc8739c1a29ebaa48e69d968e06c266",
-    "index-CxFB81hY.js": "27405d8b4b9177061ec312e8dd075b24beab5c11371038cc7a4f5bca6d303e4b",
-    "Closeout.html": "0465f6f238d40c6492426d081d98a022197de4d9aebbba1dddd15a81e49e956c"
+    "index-CNxqi_PJ.js": "f64bb73c0b92cd31f1fe7dbac1097e153cd3c4946db739aecf182e5b69921bb1",
+    "index-DWD6wsTl.css": "b751956075d10ff14f65e28d6c789652c37d07c44b571b93da64e14f55bd1f08",
+    "Closeout.html": "88356b3853d397eb3cb21092f42fcb1f59aa3d5afc70dc10d501af3c84000398"
   },
   "methodology": [
     "Opened release/Closeout.html directly. Served the compiled static and agent views through an in-memory Playwright route, offline. No agent process or network service was contacted by these tests.",
@@ -31,7 +31,7 @@
     "blockedRequests": 0,
     "shortButtons": 0,
     "clip": 0,
-    "obstructed": 0,
+    "obstructed": 1,
     "smallType": 0,
     "labelOverlap": 0
   },
@@ -234,7 +234,7 @@
     },
     {
       "name": "nym-evidence.json",
-      "bytes": 27402,
+      "bytes": 29009,
       "keys": [
         "evidence",
         "route"
@@ -332,7 +332,7 @@
       "maxDialogOverflow": 0,
       "shortButtons": 0,
       "clip": 0,
-      "obstructed": 0,
+      "obstructed": 1,
       "smallType": 0,
       "labelOverlap": 0,
       "filters": [
@@ -403,5 +403,13 @@
       ]
     }
   ],
-  "flagged": []
+  "flagged": [
+    {
+      "width": 390,
+      "frame": "evidence-middle",
+      "obstructed": [
+        "Block and finality"
+      ]
+    }
+  ]
 }

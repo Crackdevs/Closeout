@@ -37,19 +37,23 @@ export type Row = {
   logIndex?: number
   outcome: 'match' | 'wallet' | 'amount' | 'missing' | 'unexpected'
 }
-export function object(input: unknown, name: string): Record<string, unknown> {
+export function object(
+  input: unknown,
+  name: string,
+  status: Failure = 'Unconfirmed',
+): Record<string, unknown> {
   requireThat(
     input !== null && typeof input === 'object' && !Array.isArray(input),
     `${name} is missing or malformed.`,
-    'Unconfirmed',
+    status,
   )
   return input as Record<string, unknown>
 }
-export function quantity(value: unknown, label: string): bigint {
+export function quantity(value: unknown, label: string, status: Failure = 'Unconfirmed'): bigint {
   requireThat(
     typeof value === 'string' && /^0x(?:0|[1-9a-f][0-9a-f]{0,63})$/i.test(value),
     `${label} must be a canonical hex quantity.`,
-    'Unconfirmed',
+    status,
   )
   return BigInt(value)
 }

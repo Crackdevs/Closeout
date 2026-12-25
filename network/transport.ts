@@ -1,5 +1,5 @@
 import { Worker } from 'node:worker_threads'
-import { counters, snapshot } from './observer.ts'
+import { cleanRoute, counters, snapshot } from './observer.ts'
 
 export const RPC = 'https://bsc-dataseed.bnbchain.org/'
 export const ECHO = 'https://api.ipify.org/'
@@ -127,6 +127,7 @@ export async function startWorker(diagnostic: boolean, timeout = 45000, startup 
       await worker.terminate()
       state = 'shutdown'
     }
+    if (ready && !cleanRoute(snapshot(memory))) throw Error('Nym route unavailable')
   }
   try {
     await send('setup', startup)

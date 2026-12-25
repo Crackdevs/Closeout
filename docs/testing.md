@@ -2,15 +2,15 @@
 
 ## Local release check
 
-The 24 December 2026 UTC release check used a separate Windows workspace with Node 24.24.0 and npm 11.6.2. It reused the dependencies installed with `npm ci` and updated offline against this lockfile. Browser checks used the production local agent and a separate static preview. All seven commands passed in the [release run](../reports/validation.json). The standalone files from both build directories matched byte for byte.
+The 25 December 2026 UTC release check used Node 24.24.0 and npm 11.6.2 on Windows. A fresh working directory used `npm ci --prefer-offline --no-audit --no-fund` against the release lockfile. A strictly offline installation had been unable to obtain a missing package from the cache. Browser checks used the production local agent and a separate static preview. All seven commands passed in the [release run](../reports/validation.json). The standalone files from both build directories matched byte for byte.
 
 | Check | Result |
 | --- | --- |
 | Biome and strict TypeScript | Passed |
-| Node tests | 88 passed, no skips |
+| Node tests | 99 passed, no skips |
 | Offline verification | Archive A reproduces four transfers and 380 total |
 | Vite production build and single-file export | Passed |
-| Playwright with Chrome | 48 passed, including six first-visit cases, eight mobile cases, motion, keyboard return, filtered search, the 500-row preview, accessibility, storage and offline cases |
+| Playwright with Chrome | 54 passed, including six first-visit cases, nine mobile cases, motion, keyboard return, filtered search, the 500-row preview, accessibility, storage and offline cases |
 
 Run from the project folder with npm and Node 24.24. Install Chrome on Windows or run `npx playwright install --with-deps chromium` on Linux first. Stop any other Closeout server before testing.
 
@@ -57,7 +57,7 @@ For a small-screen check, open **Change one recipient**, tap **P002** and compar
 
 The [first-visit tests](../tests/journey.spec.ts) check the separate setup and practice guides, their narrow-screen accessibility, copying a full hash after clipboard denial, CSV scope under a filter, tracing a session with the keyboard, correcting a proposal and clearing a previously entered hash. They do not submit a live verification. A first restart check exceeded its 90-second timeout. The unchanged test passed in isolation in 7.3 seconds. It saved a decision, relaunched Chrome with the same temporary profile, checked the saved ID and verified that a second review could not claim the same transfers. The complete suite then passed on the final build.
 
-The [final desktop and mobile walkthrough](../reports/journey.json) covers 1366 × 768, 1024 × 768, 390 × 844, 320 × 640 and 568 × 320 in Chrome. Its 324 captures include multiple scroll positions. Across five runs, 50 files downloaded, including the complete four-row CSV with an exception filter active. The harness found no horizontal page or panel overflow, undersized buttons, overlapping labels or obscured controls at the sampled positions. These checks caught narrow desktop session buttons and a landscape disclosure behind the footer on an earlier build. The final report panel reserves room for the controls and the landscape view pairs base-unit values with their labels.
+The [final desktop and mobile walkthrough](../reports/journey.json) covers 1366 × 768, 1024 × 768, 390 × 844, 320 × 640 and 568 × 320 in Chrome. Its 324 captures include multiple scroll positions. Across five runs, 50 files downloaded, including the complete four-row CSV with an exception filter active. The harness found no horizontal page or panel overflow, undersized buttons or overlapping labels. It flagged one partially visible disclosure at the bottom edge of the 390 × 844 viewport during a mid-panel scroll. The next scroll position exposed it fully. The [touch regression](../tests/mobile.spec.ts) passed after scrolling the control into view, testing its center and tapping to collapse and reopen the block details. These checks caught narrow desktop session buttons and a landscape disclosure behind the footer on an earlier build. The final report panel reserves room for the controls and the landscape view pairs base-unit values with their labels.
 
 The walkthrough opened the standalone page and served the built review screens in memory. It intercepted all 20 verification requests and used saved evidence and synthetic timing values to exercise the interface. These cases provide no new network measurements. The report includes SHA-256 hashes for the checked HTML, CSS and JavaScript.
 
@@ -76,6 +76,10 @@ The statement dates the recorded example using the transaction timestamp in UTC.
 The [Modern Treasury design review](https://www.moderntreasury.com/journal/behind-the-scenes-designing-our-new-ui) informed the paired comparison and the separation between the workspace navigation and the statement. [Mercury’s transaction controls](https://mercury.com/blog/updated-transactions-page) informed the search and filtering workflow. Closeout pairs a green payment note with the decision. The note’s engraved pattern is decorative. It has no role in verification. Newsreader sets the wordmark and verdict, Inter sets labels and IBM Plex Mono distinguishes wallet addresses. The app bundles the fonts locally. Rows with discrepancies come first and carry both an amber highlight and a written reason.
 
 ## Separate opt-in network checks
+
+The [independent run](../reports/independent.ndjson) used real Nym reads for public D before and after a browser restart. One attempt returned Unconfirmed. The explicit retry held the duplicate.
+
+The [release audit](audit.md) separates the latest run from earlier captures. Use `npm run live:browser -- --full` for the extended sequence with proposal, two mismatches, interruption, retry, explicit completion, reopen, reuse and cancellation. This command owns port 43156 for the duration of the test. The test uses a temporary browser profile and a disposable job process. The agent sends only public example A to the protected worker.
 
 Run `npm run live -- A B C D` to retrieve the four public fixtures. Use `npm run isolation` for the pair of real checks. Use `npm run live:browser` with the production build and port 43156 free to interrupt an actual pending RPC. Add `-- --headed` to watch. The benchmark command `npm run diagnose` includes a separate direct control for a fixed public transaction. The [routing report](transport.md) covers explicit consent boundaries, observer coverage and timings. Preserve the recorded JSON if you need the original measurements, since reruns update reports.
 

@@ -1,4 +1,4 @@
-import { keccak256, stringToHex, type Hex } from 'viem'
+import { bytesToHex, keccak256, stringToHex, type Hex } from 'viem'
 import { decodeCall } from './call.ts'
 import { COUNT, DISPERSE, object, quantity, requireThat, TOKEN, wallet, type Payout } from './common.ts'
 import { DISPERSE_CODE_HASH, TOKEN_CODE_HASH } from './pins.ts'
@@ -54,6 +54,26 @@ function topic(value: unknown) {
   return wallet(`0x${value.slice(-40)}`, 'Event address')
 }
 
+// A receipt commits to a 2048-bit bloom of its emitters and indexed topics.
+// This checks internal consistency only. It cannot authenticate an RPC response.
+function checkBloom(value: unknown, fields: Set<Hex>) {
+  const bits = new Uint8Array(256)
+  for (const field of fields) {
+    const hash = keccak256(field, 'bytes')
+    for (let offset = 0; offset < 6; offset += 2) {
+      const index = ((hash[offset] << 8) | hash[offset + 1]) & 2047
+      bits[255 - (index >> 3)] |= 1 << (index & 7)
+    }
+  }
+  requireThat(
+    typeof value === 'string' &&
+      /^0x[0-9a-fA-F]{512}$/.test(value) &&
+      bytesToHex(bits) === value.toLowerCase(),
+    'The receipt log bloom is missing or conflicts with its events.',
+    'Unconfirmed',
+  )
+}
+
 function checkChain(
   e: Record<string, unknown>,
   mode: 'archived' | 'live',
@@ -80,13 +100,10 @@ function checkChain(
   if (archived) {
     requireThat(block.includesPayment === true, 'Archived inclusion is missing.', 'Unconfirmed')
   } else {
-    const ids = block.transactions
+    const ids = Array.isArray(block.transactions) ? block.transactions.map(hash32) : []
     requireThat(
-      Array.isArray(ids) &&
-        index < BigInt(ids.length) &&
-        hash32(ids[Number(index)]) === hash &&
-        ids.filter((id) => hash32(id) === hash).length === 1,
-      'The requested hash is missing or duplicated at its stated block position.',
+      index < BigInt(ids.length) && ids[Number(index)] === hash && new Set(ids).size === ids.length,
+      'The transaction is missing at its stated position or the block contains duplicate hashes.',
       'Unconfirmed',
     )
     requireThat(typeof e.payerCode === 'string', 'Payer code is unavailable.', 'Unconfirmed')
@@ -100,7 +117,7 @@ function checkChain(
     )
     requireThat(BigInt(e.decimals) === 18n, 'Unexpected token precision.', 'Unsupported')
   }
-  return finalized.toString()
+  return { finalized, block, head }
 }
 
 export function verify(evidence: unknown, requestedHash: string, mode: 'archived' | 'live'): Payment {
@@ -150,15 +167,32 @@ export function verify(evidence: unknown, requestedHash: string, mode: 'archived
   }
   sameBlock(r)
   const gasUsed = quantity(r.gasUsed, 'Gas used')
+  const gasPrice = quantity(t.gasPrice, 'Mined gas price')
+  const cumulative = quantity(r.cumulativeGasUsed, 'Cumulative gas')
   requireThat(
     gasUsed > 0n &&
       gasUsed <= quantity(t.gas, 'Gas limit') &&
-      gasUsed <= quantity(r.cumulativeGasUsed, 'Cumulative gas') &&
-      quantity(r.effectiveGasPrice, 'Effective gas price') === quantity(t.gasPrice, 'Mined gas price'),
+      (index === 0n ? cumulative === gasUsed : cumulative >= gasUsed) &&
+      quantity(r.effectiveGasPrice, 'Effective gas price') === gasPrice &&
+      (t.type !== '0x2' ||
+        (gasPrice >= quantity(t.maxPriorityFeePerGas, 'Priority fee') &&
+          gasPrice <= quantity(t.maxFeePerGas, 'Fee limit'))),
     'Receipt gas data conflicts with the transaction or block.',
     'Unconfirmed',
   )
-  const finalizedNumber = checkChain(e, mode, hash, height, blockHash, index)
+  const { finalized, block, head } = checkChain(e, mode, hash, height, blockHash, index)
+  // Older RPC responses can omit these optional timestamps. All supplied
+  // inclusion timestamps must agree, even if only the individual logs carry one.
+  let blockTime: bigint | undefined
+  function checkTime(value: unknown) {
+    if (value === undefined) return
+    const time = quantity(value, 'Payment timestamp')
+    blockTime ??= time
+    requireThat(time === blockTime, 'Payment block timestamps disagree.', 'Unconfirmed')
+  }
+  checkTime(block.timestamp)
+  checkTime(t.blockTimestamp)
+  checkTime(r.blockTimestamp)
   const {
     nonce,
     binding,
@@ -169,6 +203,7 @@ export function verify(evidence: unknown, requestedHash: string, mode: 'archived
   requireThat(r.status !== '0x0', 'The transaction reverted on chain.')
   requireThat(r.status === '0x1', 'Receipt status is unavailable.', 'Unconfirmed')
   const indexes = new Set<number>()
+  const bloomFields = new Set<Hex>([TOKEN])
   const payouts: Payout[] = []
   const approvalIndexes: number[] = []
   let funded = 0n
@@ -182,6 +217,7 @@ export function verify(evidence: unknown, requestedHash: string, mode: 'archived
   for (const entry of r.logs) {
     const log = object(entry, 'Log')
     sameBlock(log)
+    checkTime(log.blockTimestamp)
     requireThat(
       log.removed === false && hash32(log.transactionHash) === hash,
       'An event was removed or belongs to a different transaction.',
@@ -208,6 +244,7 @@ export function verify(evidence: unknown, requestedHash: string, mode: 'archived
     const sig = hash32(topics[0])
     const source = topic(topics[1])
     const dest = topic(topics[2])
+    for (const word of topics) bloomFields.add(word as Hex)
     if (sig === APPROVAL) {
       requireThat(
         source === from && dest === DISPERSE && approvalIndexes.length === 0,
@@ -229,6 +266,15 @@ export function verify(evidence: unknown, requestedHash: string, mode: 'archived
       total += amount
     }
   }
+  if (head.timestamp !== undefined && blockTime !== undefined) {
+    const time = quantity(head.timestamp, 'Finalized timestamp')
+    requireThat(
+      finalized === height ? time === blockTime : time >= blockTime,
+      'The finalized timestamp conflicts with the payment block.',
+      'Unconfirmed',
+    )
+  }
+  checkBloom(r.logsBloom, bloomFields)
   requireThat(
     fundingIndex !== undefined && funded === callTotal && total === funded,
     'Funding, outgoing transfers and the encoded total do not balance.',
@@ -257,7 +303,7 @@ export function verify(evidence: unknown, requestedHash: string, mode: 'archived
     nonce,
     blockNumber: height.toString(),
     blockHash,
-    finalizedNumber,
+    finalizedNumber: finalized.toString(),
     funded,
     total,
     payouts,

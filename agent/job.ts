@@ -1,7 +1,7 @@
 import { verify, verifySignature, ReviewError } from '../core/index.ts'
 import { retrieve, validHash, type Stage } from '../network/rpc.ts'
 import { openTunnel } from '../network/transport.ts'
-import { counters, observe } from '../network/observer.ts'
+import { cleanRoute, counters, observe } from '../network/observer.ts'
 
 export async function check(hash: string, progress: (stage: Stage) => void) {
   if (!validHash(hash)) throw new Error('Invalid request')
@@ -28,12 +28,20 @@ export async function check(hash: string, progress: (stage: Stage) => void) {
     )
     verify(evidence, hash, 'live')
     await verifySignature(evidence)
+    const observer = tunnel.stats()
+    if (
+      observer.state !== 'ready' ||
+      observer.requests !== calls.length ||
+      observer.dispatches !== calls.length ||
+      !cleanRoute(observer)
+    )
+      throw Error('Nym route unavailable')
     const route = {
       setupMs,
       calls,
       elapsedMs: Math.round(performance.now() - start),
       completedAt: Date.now(),
-      observer: tunnel.stats(),
+      observer,
     }
     return { evidence, route }
   } finally {

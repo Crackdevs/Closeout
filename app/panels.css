@@ -8,7 +8,7 @@ dialog {
   border: 0;
   padding: 0;
   color: var(--ink);
-  background: var(--paper);
+  background: white;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
   --inset: clamp(18px, 5vw, 34px);
@@ -28,7 +28,7 @@ dialog::backdrop {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--paper);
+  background: white;
   border-bottom: 1px solid var(--edge);
 }
 .drawer-head h2 {

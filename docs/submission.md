@@ -2,7 +2,7 @@
 
 **BNB Privacy Hackathon · Nym track**
 
-Draft materials for approval. The [HackQuest schedule](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) showed **15 January 2027, 23:59 UTC** when checked on 23 December 2026. Confirm the deadline again before submitting.
+Draft materials for approval. The [HackQuest schedule](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) showed **15 January 2027, 23:59 UTC** when checked on 25 December 2026. Confirm the deadline again before submitting.
 
 ## Entry text
 
@@ -63,7 +63,7 @@ Obtain authorization before publishing source, deploying the website, uploading 
 | App website | Static production bundle works without a wallet. Recorded mode is clear and the guide explains local live checks. No public verification endpoint. | Pending |
 | X introduction | Approved text, correct app URL and a public link to the individual post | Pending |
 | Video pitch | Two to three minutes with readable captions, a real Nym check and a clearly identified interruption | Pending |
-| Nym routing evidence | Link the [report](transport.md) with its JSON samples, bypass controls, echo comparison, latency and [roster isolation](isolation.md) from the submitted revision. | Pending |
+| Nym routing evidence | Link the [release audit](audit.md), [latest measurements](../reports/acceptance.json) and [report](transport.md) with its JSON samples, bypass controls, echo comparison, latency and [roster isolation](isolation.md) from the submitted revision. | Pending |
 
 - [ ] Confirm the organizer’s current rules and the team’s registration status.
 - [ ] Check the final source tree and downloadable artifacts for private inputs, generated credentials and unredacted diagnostic output.

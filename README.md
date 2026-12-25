@@ -4,7 +4,7 @@
 
 A read-only contractor payout review for the BNB Privacy Hackathon, Nym track. Compare an independently approved CSV against an unsigned proposal or a finalized Disperse payment. The reviewer never connects a wallet. Only a public transaction hash goes to the local verification agent.
 
-[Routing report](docs/transport.md) · [Judging guide](docs/judging.md) · [Financial checks](docs/accounting.md) · [Validation](docs/testing.md) · [Submission kit](docs/submission.md)
+[Release audit](docs/audit.md) · [Live measurements](reports/acceptance.json) · [Routing report](docs/transport.md) · [Judging guide](docs/judging.md) · [Financial checks](docs/accounting.md) · [Validation](docs/testing.md) · [Submission kit](docs/submission.md)
 
 ![Closeout recorded 380 USDT review with four matched payments](docs/screens/match-1440.png)
 
@@ -43,6 +43,10 @@ npm.cmd start
 Open [the loopback agent](http://127.0.0.1:43156). Keep that exact origin and browser profile for local history. Stop with Ctrl+C. Use **Start local review** → **Load example A** → **Verify through Nym**. Setup and eight reads can take tens of seconds. The service supports other valid public hashes in scope. Replace the sample list with independently approved details when checking real payments.
 
 For a pre-sign review, select **Before signing**, supply the expected payer separately, the unsigned envelope and the CSV. Compare locally and choose **Save for payment review**. Continue in that review or reopen it from **Local history**. Saving the proposal clears any earlier hash. Paste the public hash after execution. A new review without a saved proposal is explicitly marked unverified for that step. Matching does not certify signing safety. See [file rules and examples](docs/accounting.md).
+
+### Check the release evidence
+
+Run `npm.cmd run build` and then `node scripts/check-release.ts` before refreshing any fixtures. This offline check compares the browser bundle, archived JSON, four captured payments, route counters and measured medians. The [25 December audit](docs/audit.md) includes the separate Nym browser runs for A and D, one interrupted call, one naturally unconfirmed read after restart, and an explicit retry. The in-app report stays dated 23 December so the original recorded walkthrough remains reproducible.
 
 ### Reproduce from a terminal
 

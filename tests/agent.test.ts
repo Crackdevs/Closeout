@@ -212,3 +212,33 @@ test('disconnecting the browser closes the pending job', async (t) => {
   await stopped
   assert.equal(kills(), 1)
 })
+
+test('failed launch or IPC handoff returns Unconfirmed and frees the slot for an explicit retry', async (t) => {
+  const { call, headers, messages, fork, worker, kills } = await local(t)
+  const post = () => call('/verify', 'POST', headers, body)
+  const failed = async () => {
+    const response = await post()
+    assert.equal(response.status, 200)
+    assert.match(response.headers['content-type'], /ndjson/)
+    assert.equal(JSON.parse(response.text).status, 'Unconfirmed')
+    assert.doesNotMatch(response.text, /private detail|0x[a-fA-F0-9]{64}|Bearer/)
+  }
+  const failure = (): never => {
+    throw Error('private detail')
+  }
+  fork.mock.mockImplementationOnce(failure)
+  await failed()
+  assert.equal(fork.mock.callCount(), 1)
+  assert.equal(messages.length, 0)
+  worker.once('sent', failure)
+  await failed()
+  assert.equal(kills(), 1)
+  assert.equal(fork.mock.callCount(), 2)
+  const sent = once(worker, 'sent')
+  const next = post()
+  await sent
+  worker.emit('message', { status: 'Unsupported', message: 'Outside scope' })
+  assert.equal(JSON.parse((await next).text).status, 'Unsupported')
+  assert.equal(fork.mock.callCount(), 3)
+  assert.deepEqual(messages, [fixtures.A, fixtures.A])
+})

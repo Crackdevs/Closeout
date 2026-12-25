@@ -9,6 +9,14 @@ function object(data: unknown) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Missing evidence')
   return data as Record<string, unknown>
 }
+function requireFreshHead(timestamp: unknown): asserts timestamp is string {
+  if (
+    typeof timestamp !== 'string' ||
+    !quantity.test(timestamp) ||
+    Math.abs(Date.now() - Number(BigInt(timestamp)) * 1000) > 180_000
+  )
+    throw Error('Finalized head is stale. Check the system clock.')
+}
 
 // Shared by the isolated job and the opt-in public-fixture recorder. No provider selection.
 export async function retrieve(hash: string, rpc: RPC, progress: Progress) {
@@ -49,14 +57,9 @@ export async function retrieve(hash: string, rpc: RPC, progress: Progress) {
     rpc('eth_getBlockByNumber', [blockNumber, false]),
     rpc('eth_getBlockByNumber', ['finalized', false]),
   ])
-  const { hash: blockHash, number, transactions } = object(block)
+  const { hash: blockHash, number, transactions, timestamp: includedAt } = object(block)
   const { hash: finalHash, number: finalNumber, timestamp } = object(head)
-  if (
-    typeof timestamp !== 'string' ||
-    !quantity.test(timestamp) ||
-    Math.abs(Date.now() - Number(BigInt(timestamp)) * 1000) > 180_000
-  )
-    throw Error('Finalized head is stale. Check the system clock.')
+  requireFreshHead(timestamp)
   // Recent state works on pruned RPC nodes. This provides an identity check today,
   // not a historical storage proof. Transaction and receipt remain bound to their block.
   const [payerCode, disperseCode] = await Promise.all([
@@ -67,12 +70,19 @@ export async function retrieve(hash: string, rpc: RPC, progress: Progress) {
     rpc('eth_getCode', [token, 'latest']),
     rpc('eth_call', [{ to: token, data: '0x313ce567' }, 'latest']),
   ])
+  // A slow metadata read must not reset the age of the finalized head.
+  requireFreshHead(timestamp)
   return {
     mode: 'live' as const,
     chainId,
     txData,
     receipt,
-    inclusionBlock: { number, hash: blockHash, transactions },
+    inclusionBlock: {
+      number,
+      hash: blockHash,
+      transactions,
+      ...(includedAt === undefined ? {} : { timestamp: includedAt }),
+    },
     finalizedHead: { number: finalNumber, hash: finalHash, timestamp },
     payerCode,
     tokenCode,

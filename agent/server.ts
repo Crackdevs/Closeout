@@ -23,19 +23,25 @@ const policy =
   "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
 let busy = false
 function run(hash: string, res: ServerResponse) {
+  const unavailable = {
+    status: 'Unconfirmed',
+    message: 'Nym verification ended before fresh evidence arrived. No direct retry was made.',
+  }
+  res.writeHead(200, { 'Content-Type': 'application/x-ndjson' })
+  let proc: ReturnType<typeof fork>
+  try {
+    proc = fork(fileURLToPath(new URL('job.ts', import.meta.url)), [], { silent: true, execArgv: [] })
+  } catch {
+    // A failed launch must not reserve the review slot or leak a system error.
+    res.end(JSON.stringify(unavailable) + '\n')
+    return
+  }
   busy = true
-  const proc = fork(fileURLToPath(new URL('job.ts', import.meta.url)), [], { silent: true, execArgv: [] })
   // SDK and dependency messages are never forwarded, even on boot failure.
   proc.stdout?.resume()
   proc.stderr?.resume()
-  res.writeHead(200, { 'Content-Type': 'application/x-ndjson' })
   let done = false
-  function end(
-    msg: unknown = {
-      status: 'Unconfirmed',
-      message: 'Nym verification ended before fresh evidence arrived. No direct retry was made.',
-    },
-  ) {
+  function end(msg: unknown = unavailable) {
     if (done) return
     done = true
     clearTimeout(timeout)
@@ -52,7 +58,11 @@ function run(hash: string, res: ServerResponse) {
     if (msg && typeof msg === 'object' && 'stage' in msg) res.write(JSON.stringify(msg) + '\n')
     else end(msg)
   })
-  proc.send(hash)
+  try {
+    proc.send(hash)
+  } catch {
+    end()
+  }
 }
 
 export function makeServer() {

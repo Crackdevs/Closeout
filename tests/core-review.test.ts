@@ -163,6 +163,16 @@ test('calldata array ordering binds the proposal independently of approval order
     ReviewError,
   )
 })
+test('an invalid local proposal is a hold, never an unavailable network result', () => {
+  for (const input of [
+    'null',
+    '[]',
+    text.replace('"0x3ce"', '"0x00"'),
+    JSON.stringify({ ...envelope, gas: '2e4' }),
+  ]) {
+    assert.throws(() => proposal(input, payer), { status: 'Hold for review' })
+  }
+})
 test('reject malformed or ambiguous unsigned envelopes and noncanonical ABI', () => {
   const data = f.txData.input
   for (const fields of [
