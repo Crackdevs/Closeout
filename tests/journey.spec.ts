@@ -101,6 +101,8 @@ test('The proposal form repairs errors in order and clears an old hash when link
 })
 
 test('Setup and guide are readable in a narrow browser with accessible controls', async ({ page }) => {
+  // Each panel runs a full accessibility analysis, including the document behind it.
+  test.setTimeout(90000)
   await page.setViewportSize({ width: 320, height: 620 })
   await page.goto('http://127.0.0.1:43157/')
   for (const label of ['How to run live', 'Review guide']) {

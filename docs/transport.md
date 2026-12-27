@@ -1,6 +1,6 @@
 # Closeout · Nym routing report
 
-The [25 December release audit](audit.md) includes the hardened client, a new ten-session benchmark, failures, explicit retries and a complete browser run. Download the [release data](../reports/acceptance.json). The recorded walkthrough preserves the earlier measurements described below.
+Start with the [two-environment audit](audit.md) and [combined data](../reports/acceptance.json) for the latest Linux and Windows results. The [Windows release audit](windows-audit.md) and [25 December data](../reports/windows-2026-12-25/acceptance.json) are preserved. The recorded walkthrough preserves the earlier measurements described below.
 
 ## Recorded benchmark · 23 December 2026
 
@@ -8,7 +8,7 @@ The [25 December release audit](audit.md) includes the hardened client, a new te
 
 [Raw redacted samples](../reports/routing.json) · [Socket controls](../reports/controls.json) · [Agent checks and Windows samples](../reports/job.ndjson) · [Roster comparison](isolation.md) · [Production fixture retrievals](../reports/retrieval.ndjson)
 
-Measured 23 December 2026, 20:12:28–20:16:38 UTC on one Windows x64 host, build 10.0.26300, Node 24.24.0, `@nymproject/mix-fetch` 3.1.2. These timings come from this checkout's development run. The parameter allowlist and job-process guard were tightened during development. The subsequent fork tests below exercise the protected agent with those changes. There was no second independent environment. WSL reported no installation and Docker was unavailable.
+Measured 23 December 2026, 20:12:28–20:16:38 UTC on one Windows x64 host, build 10.0.26300, Node 24.24.0, `@nymproject/mix-fetch` 3.1.2. These timings come from this checkout's development run. The parameter allowlist and job-process guard were tightened during development. The subsequent fork tests below exercise the protected agent with those changes. That December 23 run used Windows alone. The [new Linux measurements](audit.md) are a separate run.
 
 ## 1 · Where traffic goes
 

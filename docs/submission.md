@@ -2,7 +2,7 @@
 
 **BNB Privacy Hackathon · Nym track**
 
-Draft materials for approval. The [HackQuest schedule](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) showed **15 January 2027, 23:59 UTC** when checked on 25 December 2026. Confirm the deadline again before submitting.
+Draft materials for approval. The [HackQuest schedule](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) showed **15 January 2027, 23:59 UTC** when checked on 27 December 2026. Confirm the deadline again before submitting.
 
 ## Entry text
 
@@ -11,6 +11,20 @@ Draft materials for approval. The [HackQuest schedule](https://www.hackquest.io/
 A payout can succeed and balance perfectly while one person goes unpaid. Closeout checks a BNB Smart Chain distribution against an independently approved list. It identifies missing wallets, wrong amounts and transfers already counted in the same browser. Reviewers can also compare an unsigned proposal before execution.
 
 The recorded example needs no wallet or installation. Live verification runs locally and routes public BSC reads through Nym. Only the public transaction hash goes from the browser to the agent. The approval file, unsigned proposal and mismatch report stay in the browser. If the route fails, Closeout withholds confirmation. Public chain activity remains visible.
+
+## Evidence for the Nym track
+
+Use the [27 December release audit](audit.md) for the current submission. Point judges to the [combined JSON](../reports/acceptance.json) for individual samples and failures. The public example requires only a transaction hash for live reads. The approval list stays on the device.
+
+| [HackQuest requirement](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) | Evidence to include |
+| --- | --- |
+| Outbound flows and exceptions | [Flow inventory](transport.md#1--where-traffic-goes) and [two-list test](isolation.md) |
+| Direct and mixnet echo comparisons | [Windows and Debian observations](audit.md#nym-performance-on-two-operating-systems). All nine completed guest sessions saw a different address listed in the Nym exit directory. |
+| Bypass checks | [Interruption and socket controls](audit.md#privacy-observations), [Linux system observations](../reports/linux-connect.ndjson) and [browser retry](../reports/live-acceptance.json) |
+| Three flows with direct controls | [First and repeat medians](audit.md#nym-performance-on-two-operating-systems) for transaction, receipt and inclusion with finality |
+| End-to-end BNB functionality | [Live reviews](audit.md#real-browser-checks-with-public-a), [independent review after restart](audit.md#ordinary-review-with-public-d) and [BSC evidence checks](accounting.md) |
+
+The 23 December figures in the recorded walkthrough describe the earlier run. Keep that date visible when presenting them. The two operating systems shared one host and connection.
 
 ## Finished film
 
@@ -65,7 +79,7 @@ Obtain authorization before publishing source, deploying the website, uploading 
 | Video pitch | Two to three minutes with readable captions, a real Nym check and a clearly identified interruption | Pending |
 | Nym routing evidence | Link the [release audit](audit.md), [latest measurements](../reports/acceptance.json) and [report](transport.md) with its JSON samples, bypass controls, echo comparison, latency and [roster isolation](isolation.md) from the submitted revision. | Pending |
 
-- [ ] Confirm the organizer’s current rules and the team’s registration status.
+- [ ] Confirm the team’s registration status. The [organizer’s public requirements](sources.md) were checked on 27 December.
 - [ ] Check the final source tree and downloadable artifacts for private inputs, generated credentials and unredacted diagnostic output.
 - [ ] Open all four links and the report from a signed-out browser. Try both recorded mismatch controls on mobile and desktop.
 - [ ] Select the Nym track. Include the report URL in the entry and repository. Verify the submission preview and get final authorization before sending.

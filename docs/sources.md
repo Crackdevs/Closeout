@@ -4,6 +4,8 @@ Checked 25 December 2026 UTC. These links are for independent research. Opening 
 
 ## Sponsor requirements
 
+The event schedule was rechecked on 27 December 2026 UTC. The submission close in the page data was unchanged.
+
 The [HackQuest event page](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists **15 January 2027 at 23:59 UTC** as the close of submissions. The schedule in its page data uses `submissionClose = 2027-01-15T23:59:00.000Z`. The Nym section lists no earlier deadline. Check again before publishing.
 
 The Nym weights and requirements agreed with the project brief on the date checked. Judges assess routing coverage (30%), evidence in the report (25%), an end-to-end BNB Chain application (25%) and use of its stack (20%). Supply links to the repository, website, X introduction and video pitch. Include the Nym report with the entry.

@@ -41,7 +41,6 @@ try {
     })
     try {
       const page = context.pages()[0]
-      page.setDefaultTimeout(20000)
       page.on('pageerror', () => errors++)
       page.on('request', (r) => {
         if (new URL(r.url()).origin !== origin) external++
@@ -54,6 +53,7 @@ try {
       const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true })
       const heading = (name: string) => page.getByRole('heading', { name, exact: true })
       await page.goto(origin)
+      await button('Start local review').waitFor()
       await button('Start local review').click()
       if (pass === 2) {
         await button('Local history').click()

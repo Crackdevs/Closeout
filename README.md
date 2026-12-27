@@ -8,6 +8,8 @@ A read-only contractor payout review for the BNB Privacy Hackathon, Nym track. C
 
 ![Closeout recorded 380 USDT review with four matched payments](docs/screens/match-1440.png)
 
+On 27 December the live browser verified the same payout on Debian and Windows. In the [new Linux run](docs/audit.md), 9 of 10 Nym sessions completed all timed flows. One lookup lost its route. Look at the [submission checklist](docs/submission.md) for evidence by judging criterion.
+
 ## Try it in a minute
 
 Open the supplied standalone **Closeout.html** in a modern browser, including offline. [**Review guide**](docs/screens/guide.png) walks through the sample and offers practice files. [**How to run live**](docs/screens/setup.png) shows how to start the local agent from the source package. From source, `npm run build` creates `release/Closeout.html` and a static site under `dist/`. No installation is needed by a recipient of the HTML file.
@@ -46,7 +48,11 @@ For a pre-sign review, select **Before signing**, supply the expected payer sepa
 
 ### Check the release evidence
 
-Run `npm.cmd run build` and then `node scripts/check-release.ts` before refreshing any fixtures. This offline check compares the browser bundle, archived JSON, four captured payments, route counters and measured medians. The [25 December audit](docs/audit.md) includes the separate Nym browser runs for A and D, one interrupted call, one naturally unconfirmed read after restart, and an explicit retry. The in-app report stays dated 23 December so the original recorded walkthrough remains reproducible.
+Run `npm.cmd run build` and then `node scripts/check-release.ts` before refreshing any fixtures. This offline check compares the browser bundle, archived JSON, four captured payments, route counters and measured medians. The [cross-platform audit](docs/audit.md) compares live Linux and Windows runs and documents all retries. The [earlier Windows release](docs/windows-audit.md) remains available for comparison. The in-app report stays dated 23 December so the original recorded walkthrough remains reproducible.
+
+### Run on Debian Linux
+
+On Debian 13 x64, install Node 24.24.0 with npm. From the extracted source run `npm ci`, then `npm start`. Open [the local agent](http://127.0.0.1:43156) in a browser on that machine. For automated browser checks only, use `npx playwright install --with-deps chromium`. The [audit](docs/audit.md) explains how to separate recorded browser tests from live verification.
 
 ### Reproduce from a terminal
 
@@ -61,10 +67,10 @@ The first two commands work offline after installation. The live CLI restricts i
 
 | Public fixture | Transfers | Recipient total | Observation |
 | --- | ---: | ---: | --- |
-| [A](fixtures/A.nym.json) | 4 | 380 | Embedded archive kept [separately](fixtures/A.json). First live attempt failed, a new tunnel succeeded. |
+| [A](fixtures/A.nym.json) | 4 | 380 | Embedded archive kept [separately](fixtures/A.json). Rechecked in Debian via Nym. |
 | [B](fixtures/B.nym.json) | 3 | 212.013888888888888889 | Full Nym retrieval and verification |
 | [C](fixtures/C.nym.json) | 9 | 1008.037491255000010451 | Three distinct wallets. Chain evidence verified, local attribution held. |
-| [D](fixtures/D.nym.json) | 2 | 461.574883449883449884 | Independently located and checked through Nym |
+| [D](fixtures/D.nym.json) | 2 | 461.574883449883449884 | Independently located. The Debian CLI retried after one setup timeout. |
 
 These are observations about public movements, never claims about real business approvals. [Source and code verification](docs/sources.md) documents the supported token, exact method and ABI.
 

@@ -1,105 +1,126 @@
-# Closeout release audit
+# Closeout · Cross-platform release audit
 
-**25 December 2026 UTC · BNB Privacy Hackathon · Nym**
+**27 December 2026 UTC · BNB Privacy Hackathon · Nym track**
 
-The production browser verified a 380 USDT payout through the Nym mixnet. Substituting a wallet and swapping two amounts kept the same total and produced one and two exceptions respectively. Only the matching review could be completed. Reusing the same payout was held. The [restart test with public D](#ordinary-review-after-a-browser-restart) also verified the ordinary payment ledger. The live checks used public blockchain data and synthetic local approvals. The original payer's intended list is unknown.
+The production app completed the same live payout review through Nym on Debian 13 and Windows. Both browsers linked the saved proposal, detected the two kinds of mismatch, exported evidence, completed the matching review and held a second claim against it. On Linux a second public payout also passed in a separate profile after restarting the browser. Four historical BSC payments were independently retrieved from the guest. All local approvals in this exercise are synthetic.
 
-[Raw release measurements](../reports/acceptance.json) · [Final browser run](../reports/live-acceptance.json) · [Build and tests](../reports/validation.json) · [Recorded routing report and network inventory](transport.md)
+[Combined evidence](../reports/acceptance.json) · [Debian browser](../reports/live-acceptance.json) · [Windows browser](../reports/windows-browser.json) · [Restart](../reports/independent.ndjson) · [Test results](../reports/validation.json) · [Earlier Windows release](windows-audit.md)
 
-## Findings against the brief
+## What a reviewer can reproduce
 
-| Section | What changed or was verified | Evidence |
-| --- | --- | --- |
-| 01 · Product and demo | Restored the exact opening question. The statement separates 380 funded, 380 received and zero remaining. Adding both legs gives 760 and double-counts the payout. Approval changes the allowance. | [Statement](screens/match-1440.png), [replaced wallet](screens/changed-360.png), [recorded walkthrough tests](../tests/review.spec.ts) |
-| 02 · Sponsor and stack | Rechecked the [HackQuest schedule](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon), Nym guidance and BSC references. The four weights remain 30, 25, 25 and 20 percent. The published close is 15 January 2027 at 23:59 UTC. | [Sources](sources.md), [rubric](judging.md), [pinned dependencies](../package-lock.json) |
-| 03 · Live slice | Repeated the archive replay and real mixnet retrieval of all four payouts. A capture is written only after signature, route, accounting and clean disconnect checks. No fixture allowlist in the agent. | [Fixture generator](../scripts/live.ts), [protected reader](../network/rpc.ts), public results below |
-| 04 · Boundaries | Fixed job launch and message failures that could leave the agent busy. Require clean worker counters through shutdown. The browser now refuses truncated, contradictory, incomplete or stale proof, missing gateway observations and unexpected RPC sequences. | [Agent tests](../tests/agent.test.ts), [route tests](../tests/route.test.ts), [local state tests](../tests/local-state.spec.ts) |
-| 05 · Financial review | Added receipt bloom, signed fee bounds, block uniqueness and timestamp consistency checks. A late file read cannot replace a newer selection. A suspended result expires. The same hash cannot be counted twice even if a later response shifts every event index. | [Accounting](accounting.md), [evidence](../tests/core-evidence.test.ts), [proposal and list](../tests/core-review.test.ts), [browser restart](../tests/durability.spec.ts) |
-| 06 · Interface | Restored the specified paper, charcoal and deep teal palette. Inspected 1440, 1280, 1024, 768, 390 and 360 pixel layouts. The live swap ran at 390 pixels. The offline walkthrough tests keyboard use, reduced motion, reflow, touch, accessibility and downloads separately. | [Review screens](screens), [walkthrough](../reports/journey.json), [testing notes](testing.md) |
-| 07 · Routing | Compared direct controls with ten independently started SDK workers, tested startup and RPC timeouts, interrupted outstanding reads, checked shutdown and compared two synthetic lists. Recorded every failed attempt in the earlier benchmark and Windows sampler. | [Measurements](../reports/acceptance.json), [isolation](isolation.md), [coverage limits](transport.md) |
-| 08 · Delivery | Rebuilt the deployable recorded site, offline HTML and source package. Refreshed desktop and mobile clips. The longer demo is an earlier, captioned recording. Publishing remains subject to approval. | [Launch and troubleshooting](../README.md), [submission materials](submission.md), [license](../LICENSE) |
-| 09 · Archived evidence | The trimmed fixture matches the JSON in the original prompt. Its SHA-256 after LF normalization is `64659238dd7945007dedea7b3e1abb76e319df87b14e2dc837e59710ea6aad10`. The archive stays separate from new network captures. | [Archive](../fixtures/A.json), [offline checker](../scripts/check-release.ts) |
+Use the local agent for live checks. The standalone page and the static site use the recorded statement. Loading A and choosing **Before signing** lets a reviewer compare an unsigned proposal to the list. Save it, then verify the executed transaction through Nym. A green result requires a matching review, complete public evidence and a fresh finalized block. Complete the review only once. A missing response means the payment is unconfirmed. Retry the read through Nym and avoid sending another payment.
 
-The clean installation passed 99 Node tests and 54 Chrome tests. A separate offline walk captured 324 views. A partial visibility flag at a scroll boundary was checked with a passing touch regression. See [validation details](testing.md).
+### Real browser checks with public A
 
-## Live production browser
+Both tests used the production HTML, CSS and JS. The build fingerprints matched between Windows Chrome 159.0.8154.108 and Linux Chromium 161.0.8219.4. Each row lists the elapsed time to the visible result in seconds. Retries are separate attempts.
 
-Chrome 159.0.8154.108 ran the production build on the fixed loopback origin from 00:28:21 to 00:31:44 UTC. A reconstructed proposal was checked and linked locally with zero verification requests before payment review. These are individual elapsed times including setup and browser work.
+| Action | Windows | Debian | Observed outcome |
+| --- | ---: | ---: | --- |
+| Deliberately stop the worker during a read | 14.347 | 18.324 | Unconfirmed. Completion unavailable |
+| Retry with a changed wallet | 29.879 | 36.592 | Held, one exception |
+| Swap two amounts at 390 × 844 | 34.549 | 46.110 | Held, two exceptions |
+| Restore matching proposal and list | 44.274 | 49.611 | Finalized and reconciled. Saved and reopened |
+| Attempt reuse | 38.594 | 42.265, 44.175, 34.894 | Held. Two Linux reads were unconfirmed before the successful duplicate check |
+| Explicitly cancel a pending read | 12.372 | 25.266 | Unconfirmed |
 
-| Action | Observed result | Seconds |
-| --- | --- | ---: |
-| Terminate the disposable job during the first pending Nym RPC | Unconfirmed, completion unavailable | 16.488 |
-| Explicitly retry with one replaced wallet | Hold for review, one exception | 42.157 |
-| Swap two amounts at phone width | Hold for review, two exceptions | 40.377 |
-| Restore the matching list and verify | Finalized and reconciled, explicitly completed and reopened by ID | 30.842 |
-| Start a separate review of the same payment | Hold for review, no new claim | 37.063 |
-| Cancel during the transaction read | Unconfirmed, no completion | 20.184 |
+Windows made six verification requests and Debian made eight. Each launched one worker job. Each browser downloaded four sets of evidence, with exception counts of 1, 2, 0 and 0. In the duplicate case, the event records were already claimed even though the amounts and wallets matched. The Playwright observers recorded no unexpected submissions, off-origin page requests or page errors in either final run. The agent made the outbound calls.
 
-The interruption harness confirmed one outstanding SDK dispatch 250 ms after dispatch began. The successful paths have no interruption preloader. Six explicit checks started six jobs. The browser observed six hash-only verification requests, zero external requests and zero page errors. Four downloaded evidence files passed verification. Their inclusion height was 106884790 and their finalized heads increased from 141312747 to 141312997. No label canary appeared in the downloads. This example uses the isolated practice ledger. Browser restart and competing tab tests use controlled replays.
+### Ordinary review with public D
 
-## Ordinary review after a browser restart
+The [independent script](../scripts/live-independent.ts) used a separate browser profile with a reversed, reconstructed list and no proposal. It verified two transfers totaling **461.574883449883449884 USDT** in 48.167 seconds. The test completed the review, closed the browser, reopened the same profile and located the saved review. A fresh lookup took 28.928 seconds and held the duplicate. The two downloads verified signatures, payout rows and routes. Both showed inclusion at 106859067. The observed finalized heights advanced from 141707748 to 141707820. The browser made two submissions and recorded zero off-origin requests or page errors.
 
-The [independent browser test](../scripts/live-independent.ts) used public D through the ordinary form in a separate Chrome profile. It reversed the order of a synthetic CSV reconstructed locally from the captured payments, supplied the hash, and left the proposal field unverified. Both downloaded responses matched the captured amounts and transaction at block 106859067. Each successful lookup made eight Nym dispatches. No label canary was present in either evidence download.
+### Fixes and retesting
 
-| Action | Time | Outcome |
-| --- | ---: | --- |
-| Start an ordinary review, verify and complete | 39.906 s | Finalized and reconciled, recorded under Payment reviews |
-| Restart Chrome, reopen the same ID and try the payment in a new review | 102.006 s | Unconfirmed, completion unavailable. The cause of the failed read was undetermined. |
-| Explicitly press Retry through Nym | 23.986 s | Hold for review, already counted. A second completion was blocked. |
+- The first Linux browser suite passed 51 of 54 cases. At 568 × 320 the last edge of the recipient navigation could fall outside the viewport. The footer now keeps at least 2 CSS pixels clear in short landscape views. In the [rotation check](../reports/rotation.json) all four states had fully visible 48-pixel buttons, a successful center hit and zero horizontal overflow.
+- The other two cases reached automation time limits during a cold browser start and a pair of accessibility scans. The first live Linux A run also stopped while trying to open a new review after saving. Browser scripts now wait for the local review control to appear. The accessibility case has a 90-second budget. Production verification, freshness and network timeouts are unchanged.
+- The corrected Linux build passed lint, type checking, **99 unit tests**, offline verification, sample checks, the production build and **54 browser tests**. The three affected checks also passed on Windows. The full live A workflow then passed on both operating systems. The recorded report now reads its platform label from its own data.
+- The combined file preserves the initial attempts under `earlier`. The first Linux D run needed one retry in each pass, and the first Windows A run needed one retry on reuse. The final D run completed both reads without retries. The live results above are distinct from the deterministic browser suite.
 
-The three POSTs contained only the public D hash. The agent used the same production build as the A run. The two observed finalized heights were 141313566 and 141313853. The [attempt log](../reports/independent.ndjson) omits the CSV, local review ID and device addresses. This was a test of a synthetic list and the browser's ledger. It did not establish any real organization's approval.
+[Linux desktop](screens/linux-match-1440.png) · [Linux narrow review](screens/linux-changed-360.png) · [Landscape navigation](screens/linux-landscape.png) · [Test coverage](testing.md)
 
-## Fresh public evidence
+## Nym performance on two operating systems
 
-Each row below is one separate command-line retrieval on the release installation, including eight SDK requests and shutdown. The earlier sweep is retained under `earlier.retrieval`. These are historical public transactions read afresh. No payment was created.
+Each benchmark used ten independent tunnel starts on public A. Each start attempted transaction, receipt and paired inclusion/finality reads twice. Each completed trial then checked the echo address. The guest and host shared hardware and internet access. Runs were on different dates and overlapped other tests, so they cannot establish relative platform speed or a service guarantee.
 
-| Evidence | BSC block | Outgoing events | Exact token units | Seconds |
-| --- | ---: | ---: | ---: | ---: |
-| [A](../fixtures/A.nym.json) | 106884790 | 4 | 380 | 59.092 |
-| [B](../fixtures/B.nym.json) | 106880657 | 3 | 212.013888888888888889 | 42.187 |
-| [C](../fixtures/C.nym.json) | 106521466 | 9 | 1008.037491255000010451 | 74.235 |
-| [D](../fixtures/D.nym.json) | 106859067 | 2 | 461.574883449883449884 | 63.980 |
+| Observation | Windows · 25 Dec | Debian · 27 Dec |
+| --- | ---: | ---: |
+| Ready tunnels | 10/10 | 10/10 |
+| Completed all six timed flows | 10/10 | 9/10 |
+| Successful timed flows | 60/60 | 54/55 attempted |
+| Direct timing controls | 60/60 | 60/60 |
+| Usable echo addresses different from the control and found in the exit directory | 10/10 | 9/9 |
+| Median tunnel startup | 14.941 s | 16.294 s |
+| Direct RPC attempts observed on the protected path | 0 | 0 |
 
-C has three distinct destinations. Seven transfers share one wallet. The payment evidence verifies, but the one-row-per-wallet approval rule holds an ambiguous match. D was located independently. See the [public sources](sources.md). Canonical inclusion and finality depend on one HTTPS RPC provider. Closeout checks consistency without independently running BSC consensus.
+Linux trial 6 opened its tunnel but the first transaction lookup reported an unavailable route after 24.079 seconds. The remaining five timed samples and the echo were skipped. This was classified as an unavailable route. The benchmark did not report a timed RPC deadline for that sample. In all, **19 of 20** independent starts across both dates completed the six flows. Echo comparisons were made in memory and the exports omit addresses.
 
-## Release network measurements
+Medians below are milliseconds for successful calls. First and repeat refer to an already initialized tunnel. The last pair of columns uses separate direct controls inside the guest. Setup time is excluded.
 
-One Windows x64 host, build 10.0.26300, Node 24.24.0, Nym mix-fetch 3.1.2, viem 2.58.15. The benchmark ran from 00:25:26 to 00:29:41 UTC, with two parallel lanes and other tests on the same host. Ten independent starts succeeded. Median startup was **14,940.5 ms**. Each row shows medians in milliseconds across ten successful calls per column. First and repeat are within one initialized tunnel. Inclusion and finality are one paired flow. These intervals should not be added to predict an individual review time.
+| Flow | Windows first | Windows repeat | Linux first | Linux repeat | Linux direct first | Linux direct repeat |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Transaction | 7,943.5 | 957.5 | 8,837 | 943 | 599.5 | 87.5 |
+| Receipt | 1,000.5 | 1,408 | 1,117 | 1,520 | 102.5 | 63 |
+| Inclusion and finality | 3,073 | 3,442 | 2,770 | 4,637 | 160 | 154 |
 
-| Timed flow | Nym first | Nym repeat | Direct first | Direct repeat |
-| --- | ---: | ---: | ---: | ---: |
-| Transaction | 7,943.5 | 957.5 | 543.5 | 59.5 |
-| Receipt | 1,000.5 | 1,408 | 67.5 | 59.5 |
-| Inclusion and finality | 3,073 | 3,442 | 133.5 | 129 |
+### Privacy observations
 
-All 60 timed Nym samples and all 60 direct control samples succeeded in this round. The diagnostic alone contacts the direct BSC endpoint with fixed public A, the address echo service and directory. All ten Nym echo observations differed from the direct control and appeared in the directory's exit set. The exported data omits both addresses. A directory match supports the observation without proving every path.
+- Five deliberate mid-request interruptions per benchmark stopped the worker. Every post-shutdown read was refused. The startup and read timeout controls expired as intended. The application counter checks covered protected TCP, DNS and HTTP activity, unexpected TCP connections and UDP.
+- Two Linux list comparisons made eight identical method and parameter requests each. One matched, the other held a changed wallet at the same total. The finalized height changed. Normalized worker request digests agreed and neither test label was observed. The two reads took 32.718 and 15.916 seconds. See the [isolation method](isolation.md).
+- The local pooled control observed two requests on one connection. Three guarded worker attempts were refused. Two [Linux `strace` observations](../reports/linux-connect.ndjson) followed disposable jobs and their children. Both saw three port 443 connection attempts and two on 9001. The first counted seven additional local or other calls. The second counted eight and grouped four port-zero attempts separately. These counts provide a second observation of the application, without identifying targets or confirming packet contents. Only aggregate counts were kept.
+- The report records deliberate direct measurements with fixed public A separately. The production verifier does not switch to direct RPC when Nym fails. The browser sees loopback only. Topology and gateway setup still expose connection metadata. A single BSC provider supplies chain evidence. Nym does not conceal the public transaction. See the [outbound inventory, controls and blind spots](transport.md).
 
-- Five deliberate interruptions in the benchmark stopped the worker. All ten post-shutdown attempts were refused. Deliberate setup and read deadlines expired. The protected counters recorded no direct RPC attempts. The local positive control observed two HTTP requests on one pooled connection and three worker refusals.
-- Two real checks with synthetic lists returned a match and a wallet hold. Each made eight matching method and parameter requests. The finalized height changed. The canary count was zero.
-- An independent Windows job first failed while reading the transaction. Its cause was unavailable. An explicit retry succeeded with 14 port samples. This evidence covers sampled ports and cannot identify all destinations, short-lived connections, native traffic or system DNS.
-- The earlier ten-session trial had one unavailable transaction read, one repeat receipt timeout and one unavailable echo after successful flow checks. Eight sessions finished all six timed flows, seven returned usable echoes. The release bundle retains that trial and the earlier browser run under `earlier`. This small sample cannot establish a reliability guarantee.
-- The application displays the separately dated 23 December report in its recorded walkthrough. The 25 December data here is exported separately so the original recording and trial remain reproducible.
+## Four independent command-line reads
+
+These are historical transactions fetched afresh in the Linux guest. Every successfully saved capture includes eight protected calls, signature verification and a clean shutdown. Against the archived Windows captures, the only changed field was the latest finalized head. Times include the CLI's full verification and shutdown.
+
+| Public payout | Inclusion block | Finalized height observed | Recipients’ transfers | Exact USDT total | Successful read |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [A](../fixtures/A.nym.json) | 106884790 | 141705719 | 4 | 380 | 64.054 s |
+| [B](../fixtures/B.nym.json) | 106880657 | 141705925 | 3 | 212.013888888888888889 | 90.199 s |
+| [C](../fixtures/C.nym.json) | 106521466 | 141706160 | 9 | 1008.037491255000010451 | 98.336 s |
+| [D](../fixtures/D.nym.json) | 106859067 | 141706884 | 2 | 461.574883449883449884 | 59.906 s |
+
+D initially timed out during setup after 92.228 seconds, before any RPC was sent. Its explicit retry succeeded. C has nine movements across three wallets. The reviewer holds ambiguous repeated wallets. These checks establish the public movements only. Actual payer approvals are unknown.
+
 
 ## Reproduce
 
-Install using the [Windows instructions](../README.md). Run the offline release checker immediately after building and before refreshing any stored capture. Its optional argument is the original prompt text file. It checks the supplied archive, four signatures, saved browser and route evidence, medians and built file hashes. The recorded files alone cannot establish a new live session.
+The tested second environment used a clean Debian 13 x64 cloud image, Linux 6.12.122+deb13-cloud-amd64, three virtual CPUs and 2,304 MiB RAM under QEMU 11.2.0 with Windows Hypervisor Platform. The guest used an isolated disk, its own Linux runtime, browser, package cache and loopback interface. It shared the physical Windows machine and network through NAT. No hosted application, paid machine or additional account was used.
 
-```powershell
-npm.cmd run build
+On Debian 13 with Node 24.24.0 and npm, run the following from a fresh source copy. The offline checker verifies artifacts against the packaged observations. Use it before commands that replace fixtures or reports.
+
+```sh
+npm ci
+npx playwright install --with-deps chromium
+npm run lint
+npm run typecheck
+npm test
+npm run offline
+npm run samples
+npm run build
 node scripts/check-release.ts
+npm run e2e -- --reporter=list
 ```
 
-Use a separate working copy for the following opt-in network commands. They write reports and public fixtures. Free port 43156 before the browser test. Only the final diagnostic below uses the separate direct internet controls. The independent sampler requires PowerShell 7 and Windows NetTCPIP.
+The Linux tests used the Playwright headless Chromium shell and its Debian libraries. The replay suite ran with only a loopback interface. Browser regression tests intercept verification calls and make no live network claims. The separate commands below use real Nym reads. Use a disposable copy. Start with 43156 free.
 
-```powershell
-npm.cmd run live:browser -- --full
-npm.cmd run live -- A B C D
-npm.cmd run isolation
+```sh
+node scripts/live-browser.ts --full
+node agent/server.ts
+```
+
+While the server is running, execute `node scripts/live-independent.ts` in a second terminal. Close the server after the check. Run the remaining measurements in another fresh copy. The last command includes direct public controls and the echo comparison. The optional system observer requires Python 3 and strace.
+
+```sh
+node scripts/live.ts A B C D
+node scripts/isolation.ts
 node network/observer-control.ts
-node network/diagnose-job.ts --windows
-npm.cmd run diagnose
+python3 scripts/observe-linux.py
+node network/diagnose.ts
 ```
 
-For the separate D run, start the production agent with `npm.cmd run serve`. In another terminal run `node scripts/live-independent.ts`. This test uses a new profile inside `test-results`, opens it twice, and records a separate line per run in `reports/independent.ndjson`. It accepts no outside hash or CSV.
+For the full product checklist, see the [original specification audit](windows-audit.md), [financial rules](accounting.md), [judging guide](judging.md) and [submission kit](submission.md). The in-app walkthrough intentionally preserves the recorded 23 December report, and the longer captioned demo uses earlier captures. The separate combined report contains the latest evidence.
 
-**Limits.** One Windows installation was available. The second working directory tests installation, on the same machine. Phone tests use Chrome touch emulation. No physical iOS device, second operating system or hosted CI run was verified. Private approvals remain on the reviewing device. The provider sees public lookup parameters, and Nym setup still exposes connection metadata to infrastructure. Clearing browser storage or changing profiles removes the scope of local duplicate protection. No site, repository, post or entry was published.
+### Remaining scope
+
+No independent ISP or physical phone was tested. Phone screens and touch used browser emulation. No hosted CI or public deployment was run. The [HackQuest schedule](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) still showed 15 January 2027 at 23:59 UTC on 27 December. Repository, site, video and X publication and the final submission require approval. No payment, signing or contract deployment occurred.

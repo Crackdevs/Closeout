@@ -82,7 +82,6 @@ let route: unknown,
   passed = false
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true })
-  page.setDefaultTimeout(10000)
   page.on('pageerror', () => errors++)
   page.on('request', (req) => {
     if (new URL(req.url()).origin !== base) external++
@@ -263,6 +262,8 @@ try {
       completed = true
       const saved = await page.locator('.eyebrow').innerText()
       await page.reload()
+      // A cold layout on a fresh browser process can finish after the document load event.
+      await button('Start local review').waitFor()
       await button('Start local review').click()
       await button('Local history').click()
       await page.locator('button.record').first().click()

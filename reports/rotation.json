@@ -1,0 +1,58 @@
+{
+  "browser": "161.0.8219.4",
+  "mode": "Debian touch emulation. Offline recorded example.",
+  "checks": [
+    {
+      "name": "portrait",
+      "width": 320,
+      "height": 568,
+      "button": {
+        "height": 48,
+        "width": 127.203125,
+        "bottomGap": 6,
+        "intersect": 1,
+        "inside": true,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "landscape",
+      "width": 568,
+      "height": 320,
+      "button": {
+        "height": 48,
+        "width": 241.28125,
+        "bottomGap": 2,
+        "intersect": 1,
+        "inside": true,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "next",
+      "width": 568,
+      "height": 320,
+      "button": {
+        "height": 48,
+        "width": 239.78125,
+        "bottomGap": 2,
+        "intersect": 1,
+        "inside": true,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "return",
+      "width": 320,
+      "height": 568,
+      "button": {
+        "height": 48,
+        "width": 125.703125,
+        "bottomGap": 6,
+        "intersect": 1,
+        "inside": true,
+        "overflow": 0
+      }
+    }
+  ]
+}

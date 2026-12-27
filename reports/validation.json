@@ -1,50 +1,50 @@
 {
-  "started": "2026-12-25T00:31:58.714Z",
+  "started": "2026-12-27T01:48:08.174Z",
+  "platform": "linux",
+  "release": "6.12.122+deb13-cloud-amd64",
+  "arch": "x64",
+  "os": "Debian GNU/Linux 13 (trixie)",
   "node": "v24.24.0",
-  "platform": "win32",
-  "release": "10.0.26300",
-  "npm": "11.6.2",
-  "install": "Fresh Windows installation with npm ci --prefer-offline --no-audit --no-fund with the project lockfile.",
+  "npm": "11.21.3",
+  "install": "Clean npm ci --prefer-offline --fetch-retries=1 --fetch-timeout=90000 --no-audit --no-fund in Debian guest with its own package cache.",
   "checks": [
     {
       "command": "npm run lint",
       "status": 0,
-      "ms": 3479
+      "ms": 1836
     },
     {
       "command": "npm run typecheck",
       "status": 0,
-      "ms": 14655
+      "ms": 44104
     },
     {
       "command": "npm test",
       "status": 0,
-      "ms": 8168,
+      "ms": 10695,
       "passed": 99
     },
     {
       "command": "npm run offline",
       "status": 0,
-      "ms": 3188
+      "ms": 2111
     },
     {
       "command": "npm run samples",
       "status": 0,
-      "ms": 3020
+      "ms": 2116
     },
     {
       "command": "npm run build",
       "status": 0,
-      "ms": 3888
+      "ms": 6017
     },
     {
-      "command": "npm run e2e -- --reporter=list",
+      "command": "npm run e2e -- --reporter=list --output=/root/final-pw",
       "status": 0,
-      "ms": 122241,
+      "ms": 209774,
       "passed": 54
     }
   ],
-  "finished": "2026-12-25T00:34:37.384Z",
-  "identicalStandalone": true,
-  "localBrowserServer": "Reused current production server on 43156. Static preview launched from clean build on 43157."
+  "finished": "2026-12-27T01:52:46.049Z"
 }

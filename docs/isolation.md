@@ -2,7 +2,9 @@
 
 **Two live checks of public payment A produced identical RPC requests and different local decisions.** On 23 December 2026 the first synthetic list matched four payments. Replacing one approved wallet while preserving the 380-token total caused a hold on the second check. Neither decision completes or claims a ledger entry.
 
-A [second measurement](../reports/acceptance.json) on 25 December repeated both lists against A. Both reads made eight dispatches. The finalized height changed, the request digests matched and the local wallet exception appeared only for the modified list.
+A [second measurement](../reports/windows-2026-12-25/acceptance.json) on 25 December repeated both lists against A. Both reads made eight dispatches. The finalized height changed, the request digests matched and the local wallet exception appeared only for the modified list.
+
+The [Debian run](../reports/acceptance.json) on 27 December repeated the comparison. Both eight-request traces matched, including parameters. One list matched and the other produced a wallet hold. The finalized height changed and the worker recorded zero canary hits.
 
 The [sanitized result](../reports/isolation.json) records one successful paired run, zero failed attempts and 16 calls through the official Nym SDK. The Windows x64 run used Node 24.24.0 and mix-fetch 3.1.2. Setup took 6,963 ms.
 

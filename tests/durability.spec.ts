@@ -16,7 +16,6 @@ test('browser process restart preserves the original ID and blocks double-counti
     })
     try {
       const page = context.pages()[0]
-      page.setDefaultTimeout(9000)
       await page.route('**/verify', async (route) => {
         const evidence = structuredClone(captured)
         evidence.finalizedHead.timestamp = '0x' + Math.floor(Date.now() / 1000).toString(16)
@@ -30,6 +29,7 @@ test('browser process restart preserves the original ID and blocks double-counti
         })
       })
       await page.goto(url)
+      await page.getByRole('button', { name: 'Start local review' }).waitFor()
       const click = (name: string) => page.getByRole('button', { name }).click()
       await click('Start local review')
       if (!initial) {

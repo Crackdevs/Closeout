@@ -1,8 +1,12 @@
 # Validation and reproduction
 
-## Local release check
+## Latest cross-platform run
 
-The 25 December 2026 UTC release check used Node 24.24.0 and npm 11.6.2 on Windows. A fresh working directory used `npm ci --prefer-offline --no-audit --no-fund` against the release lockfile. A strictly offline installation had been unable to obtain a missing package from the cache. Browser checks used the production local agent and a separate static preview. All seven commands passed in the [release run](../reports/validation.json). The standalone files from both build directories matched byte for byte.
+See the [27 December audit](audit.md), [Linux suite](../reports/validation.json) and [redacted evidence](../reports/acceptance.json). The launch scripts now wait for the local review button on a cold browser. Browser test timeouts are separate from the network and freshness checks. The Linux replay suite ran with only loopback available. The live Nym browser jobs ran separately with outbound networking.
+
+## Earlier Windows release check
+
+The 25 December 2026 UTC release check used Node 24.24.0 and npm 11.6.2 on Windows. A fresh working directory used `npm ci --prefer-offline --no-audit --no-fund` against the release lockfile. A strictly offline installation had been unable to obtain a missing package from the cache. Browser checks used the production local agent and a separate static preview. All seven commands passed in the [release run](../reports/windows-2026-12-25/validation.json). The standalone files from both build directories matched byte for byte.
 
 | Check | Result |
 | --- | --- |
@@ -57,7 +61,7 @@ For a small-screen check, open **Change one recipient**, tap **P002** and compar
 
 The [first-visit tests](../tests/journey.spec.ts) check the separate setup and practice guides, their narrow-screen accessibility, copying a full hash after clipboard denial, CSV scope under a filter, tracing a session with the keyboard, correcting a proposal and clearing a previously entered hash. They do not submit a live verification. A first restart check exceeded its 90-second timeout. The unchanged test passed in isolation in 7.3 seconds. It saved a decision, relaunched Chrome with the same temporary profile, checked the saved ID and verified that a second review could not claim the same transfers. The complete suite then passed on the final build.
 
-The [final desktop and mobile walkthrough](../reports/journey.json) covers 1366 × 768, 1024 × 768, 390 × 844, 320 × 640 and 568 × 320 in Chrome. Its 324 captures include multiple scroll positions. Across five runs, 50 files downloaded, including the complete four-row CSV with an exception filter active. The harness found no horizontal page or panel overflow, undersized buttons or overlapping labels. It flagged one partially visible disclosure at the bottom edge of the 390 × 844 viewport during a mid-panel scroll. The next scroll position exposed it fully. The [touch regression](../tests/mobile.spec.ts) passed after scrolling the control into view, testing its center and tapping to collapse and reopen the block details. These checks caught narrow desktop session buttons and a landscape disclosure behind the footer on an earlier build. The final report panel reserves room for the controls and the landscape view pairs base-unit values with their labels.
+The [25 December desktop and mobile walkthrough](../reports/windows-2026-12-25/journey.json) covers 1366 × 768, 1024 × 768, 390 × 844, 320 × 640 and 568 × 320 in Chrome. Its 324 captures include multiple scroll positions. Across five runs, 50 files downloaded, including the complete four-row CSV with an exception filter active. The harness found no horizontal page or panel overflow, undersized buttons or overlapping labels. It flagged one partially visible disclosure at the bottom edge of the 390 × 844 viewport during a mid-panel scroll. The next scroll position exposed it fully. The [touch regression](../tests/mobile.spec.ts) passed after scrolling the control into view, testing its center and tapping to collapse and reopen the block details. These checks caught narrow desktop session buttons and a landscape disclosure behind the footer on an earlier build. The final report panel reserves room for the controls and the landscape view pairs base-unit values with their labels.
 
 The walkthrough opened the standalone page and served the built review screens in memory. It intercepted all 20 verification requests and used saved evidence and synthetic timing values to exercise the interface. These cases provide no new network measurements. The report includes SHA-256 hashes for the checked HTML, CSS and JavaScript.
 
@@ -77,7 +81,7 @@ The [Modern Treasury design review](https://www.moderntreasury.com/journal/behin
 
 ## Separate opt-in network checks
 
-The [independent run](../reports/independent.ndjson) used real Nym reads for public D before and after a browser restart. One attempt returned Unconfirmed. The explicit retry held the duplicate.
+The [independent run](../reports/windows-2026-12-25/independent.ndjson) used real Nym reads for public D before and after a browser restart. One attempt returned Unconfirmed. The explicit retry held the duplicate.
 
 The [release audit](audit.md) separates the latest run from earlier captures. Use `npm run live:browser -- --full` for the extended sequence with proposal, two mismatches, interruption, retry, explicit completion, reopen, reuse and cancellation. This command owns port 43156 for the duration of the test. The test uses a temporary browser profile and a disposable job process. The agent sends only public example A to the protected worker.
 

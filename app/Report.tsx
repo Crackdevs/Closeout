@@ -8,6 +8,8 @@ import './report.css'
 
 type Session = (typeof data.sessions)[number]
 type Outcome = 'Passed' | 'Failed' | 'Not run'
+const platforms: Record<string, string> = { win32: 'Windows', linux: 'Linux', darwin: 'macOS' }
+const recordedPlatform = platforms[data.environment.platform] ?? data.environment.platform
 const names: Record<string, string> = {
   transaction: 'Transaction',
   receipt: 'Receipt',
@@ -315,7 +317,9 @@ export function Report() {
         <dl>
           <div>
             <dt>Environment</dt>
-            <dd>Windows · {data.environment.arch}</dd>
+            <dd>
+              {recordedPlatform} · {data.environment.arch}
+            </dd>
           </div>
           <div>
             <dt>Node.js</dt>

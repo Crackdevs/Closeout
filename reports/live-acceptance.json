@@ -1,6 +1,6 @@
 {
-  "started": "2026-12-25T00:28:21.628Z",
-  "finished": "2026-12-25T00:31:44.520Z",
+  "started": "2026-12-27T01:47:22.430Z",
+  "finished": "2026-12-27T01:52:45.418Z",
   "command": "node scripts/live-browser.ts --full",
   "proposalLinked": true,
   "reuseHeld": true,
@@ -10,214 +10,36 @@
       "scenario": "changed",
       "exceptions": 1,
       "route": {
-        "setupMs": 13111,
+        "setupMs": 16756,
         "calls": [
           {
             "method": "eth_chainId",
-            "ms": 7786,
+            "ms": 6926,
             "ok": true
           },
           {
             "method": "eth_getTransactionDataAndReceipt",
-            "ms": 791,
+            "ms": 781,
             "ok": true
           },
           {
             "method": "eth_getBlockByNumber",
-            "ms": 1239,
+            "ms": 961,
             "ok": true
           },
           {
             "method": "eth_getBlockByNumber",
-            "ms": 3340,
+            "ms": 2767,
             "ok": true
           },
           {
             "method": "eth_getCode",
-            "ms": 2490,
+            "ms": 768,
             "ok": true
           },
           {
             "method": "eth_getCode",
-            "ms": 3232,
-            "ok": true
-          },
-          {
-            "method": "eth_getCode",
-            "ms": 941,
-            "ok": true
-          },
-          {
-            "method": "eth_call",
-            "ms": 2762,
-            "ok": true
-          }
-        ],
-        "elapsedMs": 31324,
-        "completedAt": 1798158567581,
-        "observer": {
-          "threads": 1,
-          "setupSockets": 5,
-          "activeSockets": 0,
-          "topologyTCP": 3,
-          "gatewayTCP": 2,
-          "otherTCP": 0,
-          "protectedTCP": 0,
-          "protectedDNS": 0,
-          "udp": 0,
-          "undiciRequests": 9,
-          "httpRequests": 0,
-          "blocked": 0,
-          "protectedHTTP": 0,
-          "loopbackSockets": 0,
-          "lookups": 5,
-          "active": 1,
-          "dispatches": 8,
-          "setupMs": 13109,
-          "requests": 8,
-          "state": "ready"
-        },
-        "jobObserver": {
-          "threads": 1,
-          "setupSockets": 0,
-          "activeSockets": 0,
-          "topologyTCP": 0,
-          "gatewayTCP": 0,
-          "otherTCP": 0,
-          "protectedTCP": 0,
-          "protectedDNS": 0,
-          "udp": 0,
-          "undiciRequests": 0,
-          "httpRequests": 0,
-          "blocked": 0,
-          "protectedHTTP": 0,
-          "loopbackSockets": 0,
-          "lookups": 0,
-          "active": 0,
-          "dispatches": 0
-        }
-      },
-      "inclusion": "106884790",
-      "finalized": "141312747"
-    },
-    {
-      "scenario": "swapped",
-      "exceptions": 2,
-      "route": {
-        "setupMs": 14697,
-        "calls": [
-          {
-            "method": "eth_chainId",
-            "ms": 7229,
-            "ok": true
-          },
-          {
-            "method": "eth_getTransactionDataAndReceipt",
-            "ms": 911,
-            "ok": true
-          },
-          {
-            "method": "eth_getBlockByNumber",
-            "ms": 1109,
-            "ok": true
-          },
-          {
-            "method": "eth_getBlockByNumber",
-            "ms": 3334,
-            "ok": true
-          },
-          {
-            "method": "eth_getCode",
-            "ms": 699,
-            "ok": true
-          },
-          {
-            "method": "eth_getCode",
-            "ms": 3941,
-            "ok": true
-          },
-          {
-            "method": "eth_getCode",
-            "ms": 2711,
-            "ok": true
-          },
-          {
-            "method": "eth_call",
-            "ms": 3607,
-            "ok": true
-          }
-        ],
-        "elapsedMs": 34086,
-        "completedAt": 1798158609612,
-        "observer": {
-          "threads": 1,
-          "setupSockets": 5,
-          "activeSockets": 0,
-          "topologyTCP": 3,
-          "gatewayTCP": 2,
-          "otherTCP": 0,
-          "protectedTCP": 0,
-          "protectedDNS": 0,
-          "udp": 0,
-          "undiciRequests": 9,
-          "httpRequests": 0,
-          "blocked": 0,
-          "protectedHTTP": 0,
-          "loopbackSockets": 0,
-          "lookups": 5,
-          "active": 1,
-          "dispatches": 8,
-          "setupMs": 14695,
-          "requests": 8,
-          "state": "ready"
-        },
-        "jobObserver": {
-          "threads": 1,
-          "setupSockets": 0,
-          "activeSockets": 0,
-          "topologyTCP": 0,
-          "gatewayTCP": 0,
-          "otherTCP": 0,
-          "protectedTCP": 0,
-          "protectedDNS": 0,
-          "udp": 0,
-          "undiciRequests": 0,
-          "httpRequests": 0,
-          "blocked": 0,
-          "protectedHTTP": 0,
-          "loopbackSockets": 0,
-          "lookups": 0,
-          "active": 0,
-          "dispatches": 0
-        }
-      },
-      "inclusion": "106884790",
-      "finalized": "141312837"
-    },
-    {
-      "scenario": "approved",
-      "exceptions": 0,
-      "route": {
-        "setupMs": 8332,
-        "calls": [
-          {
-            "method": "eth_chainId",
-            "ms": 8169,
-            "ok": true
-          },
-          {
-            "method": "eth_getTransactionDataAndReceipt",
-            "ms": 669,
-            "ok": true
-          },
-          {
-            "method": "eth_getBlockByNumber",
-            "ms": 1800,
-            "ok": true
-          },
-          {
-            "method": "eth_getBlockByNumber",
-            "ms": 3360,
+            "ms": 3144,
             "ok": true
           },
           {
@@ -226,23 +48,13 @@
             "ok": true
           },
           {
-            "method": "eth_getCode",
-            "ms": 3076,
-            "ok": true
-          },
-          {
-            "method": "eth_getCode",
-            "ms": 2260,
-            "ok": true
-          },
-          {
             "method": "eth_call",
-            "ms": 2679,
+            "ms": 3215,
             "ok": true
           }
         ],
-        "elapsedMs": 26379,
-        "completedAt": 1798158642038,
+        "elapsedMs": 33966,
+        "completedAt": 1798336105046,
         "observer": {
           "threads": 1,
           "setupSockets": 5,
@@ -261,7 +73,7 @@
           "lookups": 5,
           "active": 1,
           "dispatches": 8,
-          "setupMs": 8331,
+          "setupMs": 16755,
           "requests": 8,
           "state": "ready"
         },
@@ -286,57 +98,245 @@
         }
       },
       "inclusion": "106884790",
-      "finalized": "141312913"
+      "finalized": "141707043"
+    },
+    {
+      "scenario": "swapped",
+      "exceptions": 2,
+      "route": {
+        "setupMs": 22831,
+        "calls": [
+          {
+            "method": "eth_chainId",
+            "ms": 7783,
+            "ok": true
+          },
+          {
+            "method": "eth_getTransactionDataAndReceipt",
+            "ms": 758,
+            "ok": true
+          },
+          {
+            "method": "eth_getBlockByNumber",
+            "ms": 1711,
+            "ok": true
+          },
+          {
+            "method": "eth_getBlockByNumber",
+            "ms": 3173,
+            "ok": true
+          },
+          {
+            "method": "eth_getCode",
+            "ms": 930,
+            "ok": true
+          },
+          {
+            "method": "eth_getCode",
+            "ms": 2881,
+            "ok": true
+          },
+          {
+            "method": "eth_getCode",
+            "ms": 1102,
+            "ok": true
+          },
+          {
+            "method": "eth_call",
+            "ms": 2957,
+            "ok": true
+          }
+        ],
+        "elapsedMs": 41102,
+        "completedAt": 1798336153775,
+        "observer": {
+          "threads": 1,
+          "setupSockets": 5,
+          "activeSockets": 0,
+          "topologyTCP": 3,
+          "gatewayTCP": 2,
+          "otherTCP": 0,
+          "protectedTCP": 0,
+          "protectedDNS": 0,
+          "udp": 0,
+          "undiciRequests": 9,
+          "httpRequests": 0,
+          "blocked": 0,
+          "protectedHTTP": 0,
+          "loopbackSockets": 0,
+          "lookups": 5,
+          "active": 1,
+          "dispatches": 8,
+          "setupMs": 22831,
+          "requests": 8,
+          "state": "ready"
+        },
+        "jobObserver": {
+          "threads": 1,
+          "setupSockets": 0,
+          "activeSockets": 0,
+          "topologyTCP": 0,
+          "gatewayTCP": 0,
+          "otherTCP": 0,
+          "protectedTCP": 0,
+          "protectedDNS": 0,
+          "udp": 0,
+          "undiciRequests": 0,
+          "httpRequests": 0,
+          "blocked": 0,
+          "protectedHTTP": 0,
+          "loopbackSockets": 0,
+          "lookups": 0,
+          "active": 0,
+          "dispatches": 0
+        }
+      },
+      "inclusion": "106884790",
+      "finalized": "141707152"
+    },
+    {
+      "scenario": "approved",
+      "exceptions": 0,
+      "route": {
+        "setupMs": 22200,
+        "calls": [
+          {
+            "method": "eth_chainId",
+            "ms": 11027,
+            "ok": true
+          },
+          {
+            "method": "eth_getTransactionDataAndReceipt",
+            "ms": 984,
+            "ok": true
+          },
+          {
+            "method": "eth_getBlockByNumber",
+            "ms": 1171,
+            "ok": true
+          },
+          {
+            "method": "eth_getBlockByNumber",
+            "ms": 4305,
+            "ok": true
+          },
+          {
+            "method": "eth_getCode",
+            "ms": 977,
+            "ok": true
+          },
+          {
+            "method": "eth_getCode",
+            "ms": 3746,
+            "ok": true
+          },
+          {
+            "method": "eth_getCode",
+            "ms": 2392,
+            "ok": true
+          },
+          {
+            "method": "eth_call",
+            "ms": 4293,
+            "ok": true
+          }
+        ],
+        "elapsedMs": 47150,
+        "completedAt": 1798336206163,
+        "observer": {
+          "threads": 1,
+          "setupSockets": 5,
+          "activeSockets": 0,
+          "topologyTCP": 3,
+          "gatewayTCP": 2,
+          "otherTCP": 0,
+          "protectedTCP": 0,
+          "protectedDNS": 0,
+          "udp": 0,
+          "undiciRequests": 9,
+          "httpRequests": 0,
+          "blocked": 0,
+          "protectedHTTP": 0,
+          "loopbackSockets": 0,
+          "lookups": 5,
+          "active": 1,
+          "dispatches": 8,
+          "setupMs": 22199,
+          "requests": 8,
+          "state": "ready"
+        },
+        "jobObserver": {
+          "threads": 1,
+          "setupSockets": 0,
+          "activeSockets": 0,
+          "topologyTCP": 0,
+          "gatewayTCP": 0,
+          "otherTCP": 0,
+          "protectedTCP": 0,
+          "protectedDNS": 0,
+          "udp": 0,
+          "undiciRequests": 0,
+          "httpRequests": 0,
+          "blocked": 0,
+          "protectedHTTP": 0,
+          "loopbackSockets": 0,
+          "lookups": 0,
+          "active": 0,
+          "dispatches": 0
+        }
+      },
+      "inclusion": "106884790",
+      "finalized": "141707263"
     },
     {
       "scenario": "reuse",
       "exceptions": 0,
       "route": {
-        "setupMs": 12839,
+        "setupMs": 11825,
         "calls": [
           {
             "method": "eth_chainId",
-            "ms": 9856,
+            "ms": 8832,
             "ok": true
           },
           {
             "method": "eth_getTransactionDataAndReceipt",
-            "ms": 1650,
+            "ms": 622,
             "ok": true
           },
           {
             "method": "eth_getBlockByNumber",
-            "ms": 2211,
+            "ms": 1009,
             "ok": true
           },
           {
             "method": "eth_getBlockByNumber",
-            "ms": 3528,
+            "ms": 3134,
             "ok": true
           },
           {
             "method": "eth_getCode",
-            "ms": 1109,
+            "ms": 841,
             "ok": true
           },
           {
             "method": "eth_getCode",
-            "ms": 2842,
+            "ms": 4788,
             "ok": true
           },
           {
             "method": "eth_getCode",
-            "ms": 2472,
+            "ms": 1299,
             "ok": true
           },
           {
             "method": "eth_call",
-            "ms": 3636,
+            "ms": 2832,
             "ok": true
           }
         ],
-        "elapsedMs": 34541,
-        "completedAt": 1798158681155,
+        "elapsedMs": 32630,
+        "completedAt": 1798336335264,
         "observer": {
           "threads": 1,
           "setupSockets": 5,
@@ -355,7 +355,7 @@
           "lookups": 5,
           "active": 1,
           "dispatches": 8,
-          "setupMs": 12839,
+          "setupMs": 11825,
           "requests": 8,
           "state": "ready"
         },
@@ -380,52 +380,64 @@
         }
       },
       "inclusion": "106884790",
-      "finalized": "141312997"
+      "finalized": "141707549"
     }
   ],
   "build": {
-    "index.html": "2624d994f2573af3242f9b0f5e916a6fc35ff7a2cccfcf82be27170613d286ce",
-    "assets/index-CNxqi_PJ.js": "f64bb73c0b92cd31f1fe7dbac1097e153cd3c4946db739aecf182e5b69921bb1",
-    "assets/index-DWD6wsTl.css": "b751956075d10ff14f65e28d6c789652c37d07c44b571b93da64e14f55bd1f08"
+    "index.html": "7c09dd70151c411d9497f1a482264649aae6325bad1911756e4949732f38f582",
+    "assets/index-BIlq9Le4.js": "541ff7f930b1408fc59570fac69e5dff3c52f57a2a45105c5b3125f55653d416",
+    "assets/index-Cm3bA7vf.css": "594adab06445f3dacd8cc4d6bc48cefe5950437fd4a9f6232a1af1ddab43ceb2"
   },
   "node": "v24.24.0",
-  "browser": "159.0.8154.108",
+  "browser": "161.0.8219.4",
   "headed": false,
   "fixture": "A",
   "tries": [
     {
       "scenario": "changed",
-      "ms": 16488,
+      "ms": 18324,
       "faultInjected": true,
       "verdict": "Unconfirmed"
     },
     {
       "scenario": "changed",
-      "ms": 42157,
+      "ms": 36592,
       "faultInjected": false,
       "verdict": "Hold for review"
     },
     {
       "scenario": "swapped",
-      "ms": 40377,
+      "ms": 46110,
       "faultInjected": false,
       "verdict": "Hold for review"
     },
     {
       "scenario": "approved",
-      "ms": 30842,
+      "ms": 49611,
       "faultInjected": false,
       "verdict": "Finalized and reconciled"
     },
     {
       "scenario": "reuse",
-      "ms": 37063,
+      "ms": 42265,
+      "faultInjected": false,
+      "verdict": "Unconfirmed"
+    },
+    {
+      "scenario": "reuse",
+      "ms": 44175,
+      "faultInjected": false,
+      "verdict": "Unconfirmed"
+    },
+    {
+      "scenario": "reuse",
+      "ms": 34894,
       "faultInjected": false,
       "verdict": "Hold for review"
     },
     {
       "scenario": "cancel",
-      "ms": 20184,
+      "ms": 25266,
       "faultInjected": false,
       "verdict": "Unconfirmed"
     }
@@ -472,57 +484,57 @@
       "dispatches": 0
     }
   },
-  "launches": 6,
-  "posts": 6,
+  "launches": 8,
+  "posts": 8,
   "external": 0,
   "unexpected": 0,
   "errors": 0,
   "route": {
-    "setupMs": 8332,
+    "setupMs": 22200,
     "calls": [
       {
         "method": "eth_chainId",
-        "ms": 8169,
+        "ms": 11027,
         "ok": true
       },
       {
         "method": "eth_getTransactionDataAndReceipt",
-        "ms": 669,
+        "ms": 984,
         "ok": true
       },
       {
         "method": "eth_getBlockByNumber",
-        "ms": 1800,
+        "ms": 1171,
         "ok": true
       },
       {
         "method": "eth_getBlockByNumber",
-        "ms": 3360,
+        "ms": 4305,
         "ok": true
       },
       {
         "method": "eth_getCode",
-        "ms": 1093,
+        "ms": 977,
         "ok": true
       },
       {
         "method": "eth_getCode",
-        "ms": 3076,
+        "ms": 3746,
         "ok": true
       },
       {
         "method": "eth_getCode",
-        "ms": 2260,
+        "ms": 2392,
         "ok": true
       },
       {
         "method": "eth_call",
-        "ms": 2679,
+        "ms": 4293,
         "ok": true
       }
     ],
-    "elapsedMs": 26379,
-    "completedAt": 1798158642038,
+    "elapsedMs": 47150,
+    "completedAt": 1798336206163,
     "observer": {
       "threads": 1,
       "setupSockets": 5,
@@ -541,7 +553,7 @@
       "lookups": 5,
       "active": 1,
       "dispatches": 8,
-      "setupMs": 8331,
+      "setupMs": 22199,
       "requests": 8,
       "state": "ready"
     },

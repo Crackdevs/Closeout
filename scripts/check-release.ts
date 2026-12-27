@@ -1,6 +1,8 @@
 // Offline inspection of the shipped evidence. This cannot attest a new tunnel.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { parseArgs } from 'node:util'
 import assert from 'node:assert/strict'
 import { verify, verifySignature, format } from '../core/index.ts'
 import { completeRoute } from '../app/route.ts'
@@ -8,8 +10,14 @@ import { fixtures } from '../network/public.ts'
 
 const read = (file: string) => readFileSync(file, 'utf8')
 const sha = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex')
-const data = JSON.parse(read('reports/acceptance.json'))
-const browser = JSON.parse(read('reports/live-acceptance.json'))
+// Select a matched pair of reports from another run without overwriting the archive.
+const { values, positionals } = parseArgs({
+  options: { reports: { type: 'string', default: 'reports' } },
+  allowPositionals: true,
+})
+assert.ok(positionals.length <= 1, 'Usage: node scripts/check-release.ts [--reports DIR] [prompt.txt]')
+const data = JSON.parse(read(join(values.reports, 'acceptance.json')))
+const browser = JSON.parse(read(join(values.reports, 'live-acceptance.json')))
 const independent = data.independent.at(-1)
 assert.equal(independent.fixture, 'D')
 assert.ok(independent.passed && independent.saved && independent.reopened && independent.reuseHeld)
@@ -44,8 +52,8 @@ for (const [file, digest] of Object.entries(browser.build)) {
 }
 assert.equal(sha('release/Closeout.html'), data.standaloneSha256)
 const archive = read('fixtures/A.json').trim()
-if (process.argv[2]) {
-  const prompt = read(process.argv[2]).replaceAll('\r\n', '\n')
+if (positionals[0]) {
+  const prompt = read(positionals[0]).replaceAll('\r\n', '\n')
   const body = prompt.split('BEGIN_CLOSEOUT_FIXTURE_JSON')[1]?.split('END_CLOSEOUT_FIXTURE_JSON')[0]
   assert.ok(body && body.trim() === archive.replaceAll('\r\n', '\n'), 'Unexpected archive in the prompt')
 }
@@ -82,5 +90,64 @@ for (const row of data.benchmark.mixnet) {
   assert.equal(ms.length, row.success)
   assert.equal(samples.length - ms.length, row.failed)
   if (ms.length) assert.equal((ms[(ms.length - 1) >> 1] + ms[ms.length >> 1]) / 2, row.medianMs)
+}
+// A release with two environments must tie both browser observations to
+// the distributed assets. A separate VM can share the host network.
+if (data.schemaVersion === 2) {
+  const other = data.comparison.windowsBrowser
+  assert.equal(data.benchmark.environment.platform, 'linux')
+  assert.equal(data.comparison.windowsBenchmark.environment.platform, 'win32')
+  assert.equal(data.validation.platform, 'linux')
+  assert.equal(data.validation.release, data.benchmark.environment.release)
+  assert.equal(data.validation.node, browser.node)
+  assert.ok(other.passed && other.completed && other.reopened && other.canceled && other.reuseHeld)
+  assert.deepEqual(other.build, browser.build)
+  assert.equal(other.unexpected + other.external + other.errors, 0)
+  assert.equal(other.posts, other.launches)
+  assert.equal(other.posts, other.tries.length)
+  assert.equal(other.measured.pending, true)
+  assert.equal(other.downloads.length, 4)
+  for (const { route } of other.downloads) assert.ok(completeRoute(route))
+  for (const sample of [data.benchmark, data.comparison.windowsBenchmark]) {
+    assert.equal(sample.complete, true)
+    assert.equal(sample.sessions.length, 10)
+    assert.equal(new Set(sample.sessions.map((r: { index: number }) => r.index)).size, 10)
+    assert.equal(sample.publicTransaction, fixtures.A)
+    assert.ok(sample.direct.validEcho)
+    assert.equal(sample.faults.startup.outcome, 'timeout')
+    assert.equal(sample.faults.timeout.outcome, 'timeout')
+    for (const s of sample.sessions) {
+      const o = s.stats
+      assert.equal(o.blocked + o.protectedTCP + o.protectedHTTP + o.protectedDNS + o.otherTCP + o.udp, 0)
+      if (s.setup === 'ready') {
+        assert.equal(o.state, 'shutdown')
+        assert.equal(s.postShutdown, 'Nym route closed')
+        assert.ok(o.threads === 1 && o.topologyTCP > 0 && o.gatewayTCP > 0)
+      }
+      if (s.echo === 'valid') assert.ok(s.differs && s.listedExit)
+    }
+  }
+  assert.ok(data.controls.server.requests >= 2 && data.controls.server.connections === 1)
+  assert.equal(data.controls.worker.refusals, 3)
+  assert.ok(data.isolation.passed)
+  assert.ok(data.job.some((r: { ok: boolean }) => r.ok))
+  assert.ok(
+    data.osObserver.some(
+      (r: { status: number; ports: Record<string, number> }) =>
+        r.status === 0 && r.ports['443'] > 0 && r.ports['9001'] > 0,
+    ),
+  )
+  assert.ok(
+    data.validation.checks.some(
+      (r: { command: string; status: number; passed: number }) =>
+        r.command.startsWith('npm test') && r.status === 0 && r.passed > 0,
+    ),
+  )
+  assert.ok(
+    data.validation.checks.some(
+      (r: { command: string; status: number; passed: number }) =>
+        r.command.startsWith('npm run e2e') && r.status === 0 && r.passed > 0,
+    ),
+  )
 }
 console.log('Release files and recorded evidence agree. Offline check only.')

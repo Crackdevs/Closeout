@@ -126,7 +126,6 @@ function save(complete: boolean) {
       release: release(),
       node: process.version,
       sdk: pkg.dependencies['@nymproject/mix-fetch'],
-      secondOS: 'unavailable',
     },
     fixture: 'A',
     publicTransaction: fixtureId,

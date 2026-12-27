@@ -1,0 +1,50 @@
+{
+  "started": "2026-12-25T00:31:58.714Z",
+  "node": "v24.24.0",
+  "platform": "win32",
+  "release": "10.0.26300",
+  "npm": "11.6.2",
+  "install": "Fresh Windows installation with npm ci --prefer-offline --no-audit --no-fund with the project lockfile.",
+  "checks": [
+    {
+      "command": "npm run lint",
+      "status": 0,
+      "ms": 3479
+    },
+    {
+      "command": "npm run typecheck",
+      "status": 0,
+      "ms": 14655
+    },
+    {
+      "command": "npm test",
+      "status": 0,
+      "ms": 8168,
+      "passed": 99
+    },
+    {
+      "command": "npm run offline",
+      "status": 0,
+      "ms": 3188
+    },
+    {
+      "command": "npm run samples",
+      "status": 0,
+      "ms": 3020
+    },
+    {
+      "command": "npm run build",
+      "status": 0,
+      "ms": 3888
+    },
+    {
+      "command": "npm run e2e -- --reporter=list",
+      "status": 0,
+      "ms": 122241,
+      "passed": 54
+    }
+  ],
+  "finished": "2026-12-25T00:34:37.384Z",
+  "identicalStandalone": true,
+  "localBrowserServer": "Reused current production server on 43156. Static preview launched from clean build on 43157."
+}

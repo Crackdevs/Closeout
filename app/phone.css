@@ -441,7 +441,8 @@ dialog {
 }
 @media (max-width: 599px) and (max-height: 450px) {
   .drawer-body .stepper {
-    padding-bottom: env(safe-area-inset-bottom);
+    /* Keep the full touch target inside the viewport after fractional scroll rounding. */
+    padding-bottom: max(2px, env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
