@@ -1,6 +1,6 @@
 # Windows release audit · 25 December 2026
 
-For the current build and Debian results see the [two-environment audit](audit.md). The measurements and commands below describe the Windows release at commit `ca22379`.
+For the current build and Debian results see the [two-environment audit](audit.md). The measurements and commands below describe the Windows release at commit [`1425d51`](https://github.com/Crackdevs/Closeout/commit/1425d51).
 
 **25 December 2026 UTC · BNB Privacy Hackathon · Nym**
 

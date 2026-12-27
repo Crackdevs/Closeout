@@ -37,7 +37,9 @@ test('rapid example switches keep the payment and controls fixed and select the 
       for (const i of [0, 1, 2, 1, 0, 2]) {
         choices[i].click()
         await Promise.resolve()
+        const text = document.querySelectorAll('.verdict h2, .verdict .details, .roster tbody')
         values.push({
+          opacity: Array.from(text, (el) => getComputedStyle(el).opacity),
           fixed: Array.from(choices, (e) => [e.offsetWidth, e.offsetLeft, e.getBoundingClientRect().y]),
           exceptions: document.querySelectorAll('.roster tr.exception').length,
           amount: document.querySelector('.note strong')?.textContent,
@@ -47,6 +49,7 @@ test('rapid example switches keep the payment and controls fixed and select the 
     })
     expect(measurements.map((m) => m.exceptions)).toEqual([0, 1, 2, 1, 0, 2])
     for (const sample of measurements) {
+      expect(sample.opacity).toEqual(['1', '1', '1'])
       expect(sample.amount).toEqual('380.00')
       expect(sample.fixed).toEqual(measurements[0].fixed)
     }

@@ -287,9 +287,12 @@ export function Setup() {
       </p>
       <ol className="setup-steps">
         <li>
-          <h3>Open the source folder</h3>
+          <h3>Get the source code</h3>
           <p>
-            Extract <code>Closeout-source.zip</code> and open the <code>closeout</code> folder that contains{' '}
+            <a href="https://github.com/Crackdevs/Closeout/archive/refs/heads/main.zip" rel="noreferrer">
+              Download the ZIP from GitHub
+            </a>{' '}
+            or use your copy of <code>Closeout-source.zip</code>. Extract it and open the folder containing{' '}
             <code>package.json</code>. You’ll need Node.js 24.2 or later in the 24.x series, with npm.
           </p>
         </li>

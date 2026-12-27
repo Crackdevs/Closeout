@@ -1,0 +1,21 @@
+{
+  "site": "https://crackdevs.github.io/Closeout/",
+  "description": "Production files after the live setup link and contrast correction. The cross-platform live runs in acceptance.json predate these UI changes.",
+  "acceptanceSha256": "5598be436ab478865c8aae41656d34d73969399cd53930e6e67c254724b7bfc1",
+  "standaloneSha256": "9dac77908bc2f662bdd9027989eabd1021cdb9adff6391a267a26613365ac451",
+  "files": {
+    "_headers": "d1e4dca49a8fbab6a304e975db52b74926e73cdfc59c13fd0e0836763e8ffa1e",
+    "assets/ibm-plex-mono-latin-400-normal-B6RhGwqP.woff2": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+    "assets/index-BnqhXwDt.css": "d330f3d6e560bad2016119d329a56395cccf240c24b7f43192ed2be8da81a4c5",
+    "assets/index-Cz6QgSJL.js": "c8457a2553c0be5eace40fc1311644b299a7394651f3bfa98ac44a82202fa1ae",
+    "assets/inter-latin-wght-normal-B-_oQOMI.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+    "assets/newsreader-latin-standard-normal-s-izfB6B.woff2": "6e4f2958c3a7c4a80acde4e5a679abe7e01bc1e30b92be3c7a8b696ef401d101",
+    "examples/approved.csv": "8d8375fac3bccd6eb0aa1039690aa09741803d2d306230735359d32515747fb8",
+    "examples/changed.csv": "8e02693f637ef8ef594d1c39e0e35e9d15cc94c7a8a4d6c525a249d00f705943",
+    "examples/invalid.csv": "79ce986b2138491a91ea71fd11c95f538fb782b5311158cf1ce38a164c2f75fe",
+    "examples/proposal.json": "be171897222cad77a068e108a7197bc8600c716343ea52842c2fafe418c83b7c",
+    "examples/swapped.csv": "af4dc1b953958705290889cb313a1257cea458bc9b1db1ba668eec993150b8d3",
+    "index.html": "564db026d444810438431f6b9490bf2cc50f5d317d467665586874a4468d9a84",
+    "notices.txt": "e63ce292cbac86e8077aedc7ec3733c9789a40a5dba29dc1b5b82dc6d1d4c5bc"
+  }
+}

@@ -4,7 +4,7 @@
 
 A read-only contractor payout review for the BNB Privacy Hackathon, Nym track. Compare an independently approved CSV against an unsigned proposal or a finalized Disperse payment. The reviewer never connects a wallet. Only a public transaction hash goes to the local verification agent.
 
-[Release audit](docs/audit.md) · [Live measurements](reports/acceptance.json) · [Routing report](docs/transport.md) · [Judging guide](docs/judging.md) · [Financial checks](docs/accounting.md) · [Validation](docs/testing.md) · [Submission kit](docs/submission.md)
+[**Open Closeout**](https://crackdevs.github.io/Closeout/) · [Release audit](docs/audit.md) · [Live measurements](reports/acceptance.json) · [Routing report](docs/transport.md) · [Judging guide](docs/judging.md) · [Financial checks](docs/accounting.md) · [Validation](docs/testing.md) · [Submission kit](docs/submission.md)
 
 ![Closeout recorded 380 USDT review with four matched payments](docs/screens/match-1440.png)
 
@@ -12,7 +12,7 @@ On 27 December the live browser verified the same payout on Debian and Windows. 
 
 ## Try it in a minute
 
-Open the supplied standalone **Closeout.html** in a modern browser, including offline. [**Review guide**](docs/screens/guide.png) walks through the sample and offers practice files. [**How to run live**](docs/screens/setup.png) shows how to start the local agent from the source package. From source, `npm run build` creates `release/Closeout.html` and a static site under `dist/`. No installation is needed by a recipient of the HTML file.
+Open the [recorded example](https://crackdevs.github.io/Closeout/) in a modern browser. For offline use, open **Closeout.html** from the release package or build it from source. [**Review guide**](docs/screens/guide.png) walks through the sample and offers practice files. [**How to run live**](docs/screens/setup.png) shows how to start the local agent from the source package. From source, `npm run build` creates `release/Closeout.html` and a static site under `dist/`. No installation is needed by a recipient of the HTML file.
 
 1. The recorded statement shows 380 USDT and four matched recipients. Its approval list is illustrative. The original payer's records are unknown.
 2. Choose **Change one recipient**. The total stays at 380. Inspect P002 to see which digits of the expected wallet differ and where 50 tokens went.
@@ -84,10 +84,10 @@ The host can see the initial visit. Nym topology discovery and the gateway use d
 
 ## Distribution and troubleshooting
 
-- Deploy only the contents of `dist/` to a static HTTPS origin after authorization. The deployable archive has `index.html` at root and a sample `_headers` file. Configure equivalent headers on hosts that ignore that file. Never expose the loopback server through a tunnel or public reverse proxy. Regenerate the offline file with `npm run build`.
+- GitHub Pages serves a separate `gh-pages` branch with the contents of `dist/` and a `.nojekyll` marker. Pushing source to `main` does not change this snapshot. The HTML sets a content security policy and disables referrers. Pages serves the sample `_headers` file as text, so its extra HTTP header rules are inactive on this host. Never expose the loopback server through a tunnel or public reverse proxy. Regenerate the offline file with `npm run build`.
 - If port 43156 is occupied, stop the previous Closeout instance and retry. Avoid changing ports or replacing 127.0.0.1 with localhost. Reload after a server restart to renew the session. A second concurrent network job receives a busy response.
 - For **Unconfirmed**, check the local clock, directory access, WSS entry connectivity and stable network access. Retry only through Nym. The finalized header must be within three minutes of the device clock. A result expires at the earlier of three minutes after the read or three minutes after that header's time.
 - If IndexedDB is blocked or full, enable storage or free space before completing. Clearing history forfeits protection. If a wallet is repeated, request an independently attributable review. Never edit financial data just to obtain a match.
 - Browser tests use installed Chrome on Windows and Playwright Chromium elsewhere. See [testing](docs/testing.md) for commands, the intentional interruption and separate diagnostic controls.
 
-Original source is [MIT licensed](LICENSE). The app serves Newsreader, Inter and IBM Plex Mono locally under the SIL OFL. The UI uses Lucide icons and a custom Closeout mark. See [third-party notices](public/notices.txt) and [public chain data sources](docs/sources.md). No deployment, post, registration or submission is implied.
+Original source is [MIT licensed](LICENSE). The app serves Newsreader, Inter and IBM Plex Mono locally under the SIL OFL. The UI uses Lucide icons and a custom Closeout mark. See [third-party notices](public/notices.txt) and [public chain data sources](docs/sources.md).

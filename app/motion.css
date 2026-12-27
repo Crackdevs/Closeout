@@ -142,13 +142,7 @@ html:has(dialog[open]) {
 }
 @keyframes next-entry {
   from {
-    opacity: 0.45;
     transform: translateX(var(--step));
-  }
-}
-@keyframes refresh-rows {
-  from {
-    opacity: 0.62;
   }
 }
 
@@ -231,16 +225,8 @@ html:has(dialog[open]) {
   .nr-times tbody {
     transition: background-color var(--quick) var(--ease-out);
   }
-  .roster tbody[data-filter="all"] {
-    animation: refresh-rows var(--settle) var(--ease-out);
-  }
-  .roster tbody[data-filter="exceptions"],
-  .empty strong {
-    animation: fade-in var(--quick) var(--ease-out);
-  }
-  .verdict .seal,
-  .verdict h2,
-  .verdict .details {
+  /* Keep results and payment rows at full contrast throughout the change. */
+  .verdict .seal {
     animation: fade-in var(--settle) var(--ease-out);
   }
   .verdict.good .seal path,

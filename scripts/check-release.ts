@@ -1,6 +1,6 @@
 // Offline inspection of the shipped evidence. This cannot attest a new tunnel.
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import assert from 'node:assert/strict'
@@ -46,11 +46,29 @@ assert.deepEqual(
   [1, 2, 0, 0],
 )
 for (const { route } of browser.downloads) assert.ok(completeRoute(route))
-for (const [file, digest] of Object.entries(browser.build)) {
-  assert.match(file, /^(index\.html|assets\/[\w-]+\.(js|css))$/)
-  assert.equal(sha('dist/' + file), digest, 'Build mismatch for ' + file)
+// The two-OS observations are immutable. Check the later published UI against
+// its own manifest and pin the original evidence and verification code as well.
+const currentPath = join(values.reports, 'public-build.json')
+if (existsSync(currentPath)) {
+  const current = JSON.parse(read(currentPath))
+  assert.equal(current.acceptanceSha256, sha(join(values.reports, 'acceptance.json')))
+  assert.deepEqual(data.build, browser.build)
+  for (const [file, digest] of Object.entries(data.source)) {
+    if (/^(agent|core|network)\/[\w-]+\.ts$/.test(file)) assert.equal(sha(file), digest, file)
+  }
+  const files = readdirSync('dist', { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name).replaceAll('\\', '/').slice('dist/'.length))
+  assert.deepEqual(Object.keys(current.files).sort(), files.sort())
+  for (const file of files) assert.equal(sha(join('dist', file)), current.files[file], file)
+  assert.equal(sha('release/Closeout.html'), current.standaloneSha256)
+} else {
+  for (const [file, digest] of Object.entries(browser.build)) {
+    assert.match(file, /^(index\.html|assets\/[\w-]+\.(js|css))$/)
+    assert.equal(sha('dist/' + file), digest, 'Build mismatch for ' + file)
+  }
+  assert.equal(sha('release/Closeout.html'), data.standaloneSha256)
 }
-assert.equal(sha('release/Closeout.html'), data.standaloneSha256)
 const archive = read('fixtures/A.json').trim()
 if (positionals[0]) {
   const prompt = read(positionals[0]).replaceAll('\r\n', '\n')

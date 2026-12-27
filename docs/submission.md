@@ -57,27 +57,27 @@ The supplied `Closeout-demo.mp4` runs for 2 minutes 41 seconds at 1920 × 1080, 
 
 ## X draft
 
-Replace `[APP_URL]` with the public recorded walkthrough after deployment is approved. This draft uses 267 weighted characters with one URL under [X’s counting rules](https://docs.x.com/fundamentals/counting-characters).
+This draft uses 267 weighted characters with one URL under [X’s counting rules](https://docs.x.com/fundamentals/counting-characters).
 
 ```text
 The payment succeeded. Did the right people get paid?
 
 Closeout catches wallet and amount mismatches in BNB Smart Chain payouts. The approval list stays in your browser. Live reads go through Nym.
 
-Try the recorded example [APP_URL] #BNBPrivacyHackathon
+Try the recorded example https://crackdevs.github.io/Closeout/ #BNBPrivacyHackathon
 ```
 
 ## Release checklist
 
-Obtain authorization before publishing source, deploying the website, uploading the video, posting on X or submitting. Keep all four public links pending until they have been reviewed.
+The repository and recorded walkthrough are public. Video upload, posting on X and submission still require approval.
 
 | Required item | Verify before submission | Public link |
 | --- | --- | --- |
-| Project codebase | Tagged revision, license, dependency lock, setup steps, clean build, tests and public fixtures | Pending |
-| App website | Static production bundle works without a wallet. Recorded mode is clear and the guide explains local live checks. No public verification endpoint. | Pending |
+| Project codebase | Source revision, license, dependency lock, setup steps, clean build, tests and public fixtures | [Crackdevs/Closeout](https://github.com/Crackdevs/Closeout) |
+| App website | Static production bundle works without a wallet. Recorded mode is clear and the guide explains local live checks. No public verification endpoint. | [Open Closeout](https://crackdevs.github.io/Closeout/) |
 | X introduction | Approved text, correct app URL and a public link to the individual post | Pending |
 | Video pitch | Two to three minutes with readable captions, a real Nym check and a clearly identified interruption | Pending |
-| Nym routing evidence | Link the [release audit](audit.md), [latest measurements](../reports/acceptance.json) and [report](transport.md) with its JSON samples, bypass controls, echo comparison, latency and [roster isolation](isolation.md) from the submitted revision. | Pending |
+| Nym routing evidence | Link the [release audit](audit.md), [latest measurements](../reports/acceptance.json) and [report](transport.md) with its JSON samples, bypass controls, echo comparison, latency and [roster isolation](isolation.md) from the submitted revision. | [Routing report](https://github.com/Crackdevs/Closeout/blob/main/docs/transport.md) |
 
 - [ ] Confirm the team’s registration status. The [organizer’s public requirements](sources.md) were checked on 27 December.
 - [ ] Check the final source tree and downloadable artifacts for private inputs, generated credentials and unredacted diagnostic output.

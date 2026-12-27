@@ -5,6 +5,7 @@ permissions:
 jobs:
   check:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
@@ -23,6 +24,7 @@ jobs:
       - run: npm run samples
       - run: git diff --exit-code public/examples
       - run: npm run build
+      - run: node scripts/check-release.ts
       - if: runner.os == 'Linux'
         run: npx playwright install --with-deps chromium
       - run: npm run e2e

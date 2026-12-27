@@ -29,7 +29,7 @@ npm.cmd run build
 npm.cmd run e2e
 ```
 
-The [CI definition](../.github/workflows/check.yml) targets Windows and Ubuntu. Hosted CI has not run. Vite reports a module directive warning for Lucide's React client components. The application only renders on the client. Both the production bundle and the offline page were exercised. Chrome's test runner can also report a conflicting terminal color setting.
+The [CI definition](../.github/workflows/check.yml) targets Windows and Ubuntu. Follow the [hosted checks](https://github.com/Crackdevs/Closeout/actions/workflows/check.yml) for results by commit. Vite reports a module directive warning for Lucide's React client components. The application only renders on the client. Both the production bundle and the offline page were exercised. Chrome's test runner can also report a conflicting terminal color setting.
 
 ## What these checks establish
 

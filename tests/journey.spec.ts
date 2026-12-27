@@ -10,6 +10,10 @@ test('Setup and practice have separate entry points in the standalone review', a
   await setup.click()
   const panel = page.getByRole('dialog')
   await expect(panel).toHaveAccessibleName('Run a live review')
+  await expect(panel.getByRole('link', { name: 'Download the ZIP from GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/Crackdevs/Closeout/archive/refs/heads/main.zip',
+  )
   await expect(panel).toContainText('npm ci')
   await expect(panel).toContainText('npm start')
   await expect(panel).toContainText('127.0.0.1:43156')
