@@ -1,0 +1,155 @@
+WEBVTT
+
+1
+00:00:01.000 --> 00:00:06.500 line:10%
+We built Closeout for the person who has to
+reconcile a batch of contractor payments.
+
+2
+00:00:06.950 --> 00:00:11.350 line:10%
+This is a real transaction on BNB Smart Chain,
+with a sample approval list.
+
+3
+00:00:12.480 --> 00:00:13.800 line:10%
+See that row in orange?
+
+4
+00:00:14.600 --> 00:00:19.000 line:10%
+Put those addresses side by side, and you can
+spot the two digits that don't match.
+
+5
+00:00:19.750 --> 00:00:22.450 line:10%
+Now watch what happens when I swap two
+amounts.
+
+6
+00:00:22.700 --> 00:00:25.630 line:10%
+One person's seventy over. The other's seventy
+short.
+
+7
+00:00:26.250 --> 00:00:29.150 line:10%
+And that first transfer on the receipt?
+
+8
+00:00:29.850 --> 00:00:31.600 line:10%
+It just funded the contract.
+
+9
+00:00:32.320 --> 00:00:36.830 line:10%
+Here in the local app, I can also check a
+proposal before anyone signs.
+
+10
+00:00:37.640 --> 00:00:41.630 line:10%
+It matches, so I'll save a fingerprint to
+compare with the actual payment.
+
+11
+00:00:42.280 --> 00:00:45.300 line:10%
+My approval list stays right here in the
+browser.
+
+12
+00:00:45.600 --> 00:00:51.100 line:10%
+The local agent takes the public transaction
+hash and looks it up through the Nym mixnet.
+
+13
+00:00:51.830 --> 00:00:55.520 line:10%
+Now, we deliberately stopped the worker in the
+middle of that lookup.
+
+14
+00:00:56.040 --> 00:00:59.500 line:10%
+See how it says “Unconfirmed”? There's no
+direct retry.
+
+15
+00:01:00.090 --> 00:01:03.520 line:10%
+I'll ask Nym to check again. No money moves.
+
+16
+00:01:04.260 --> 00:01:08.660 line:10%
+So who sees what? The provider gets the query
+from a Nym exit address.
+
+17
+00:01:09.100 --> 00:01:13.440 line:10%
+The entry gateway can still see my IP, and the
+payment itself is public.
+
+18
+00:01:14.200 --> 00:01:18.650 line:10%
+There we go. All four transfers match the
+proposal and the list.
+
+19
+00:01:19.100 --> 00:01:23.640 line:10%
+I can download the receipt and check the
+signature on the transaction.
+
+20
+00:01:24.300 --> 00:01:28.640 line:10%
+On this run, the agent saw no direct
+connections to the blockchain provider.
+
+21
+00:01:29.200 --> 00:01:33.580 line:10%
+Those eight calls took about thirty seconds in
+all, including setup.
+
+22
+00:01:34.150 --> 00:01:37.730 line:10%
+Once I complete the review, this browser
+remembers those transfers.
+
+23
+00:01:38.140 --> 00:01:40.760 line:10%
+Here's the saved decision, even after a
+reload.
+
+24
+00:01:41.340 --> 00:01:44.580 line:10%
+If I try to count them twice, I get a hold.
+
+25
+00:01:45.200 --> 00:01:47.280 line:10%
+Here's the part I found interesting.
+
+26
+00:01:47.530 --> 00:01:51.740 line:10%
+We tried two different lists. Both sent
+exactly the same eight requests.
+
+27
+00:01:52.170 --> 00:01:55.540 line:10%
+In a separate test, nineteen of twenty
+sessions finished.
+
+28
+00:01:55.860 --> 00:01:59.560 line:10%
+Every one of those showed a listed Nym exit
+address.
+
+29
+00:02:00.400 --> 00:02:03.950 line:10%
+The tradeoff is time. Look at the transaction
+row.
+
+30
+00:02:04.200 --> 00:02:07.750 line:10%
+That's almost nine seconds, and setup was
+separate.
+
+31
+00:02:08.410 --> 00:02:11.710 line:10%
+You can try the example in your browser right
+now.
+
+32
+00:02:12.020 --> 00:02:15.500 line:10%
+For a live check through Nym, run Closeout
+locally.

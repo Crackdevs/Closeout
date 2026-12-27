@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Watch Closeout check a contractor payout on BNB Smart Chain, interrupt a live Nym lookup and verify the payment after a manual retry.">
+<title>Closeout · Nym demo</title>
+<link rel="canonical" href="https://crackdevs.github.io/Closeout/demo/">
+<meta property="og:title" content="Closeout · 380 USDT paid. Who got it?">
+<meta property="og:type" content="video.other">
+<meta property="og:description" content="A two-minute walkthrough of payout verification on BNB Smart Chain through Nym.">
+<meta property="og:url" content="https://crackdevs.github.io/Closeout/demo/">
+<meta property="og:image" content="https://crackdevs.github.io/Closeout/demo/cover.jpg">
+<meta property="og:image:alt" content="Closeout. 380 USDT paid. Who got it?">
+<meta property="og:video" content="https://crackdevs.github.io/Closeout/demo/Closeout-Nym-Narrated.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1920">
+<meta property="og:video:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Inter;src:url('../assets/inter-latin-wght-normal-B-_oQOMI.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Newsreader;src:url('../assets/newsreader-latin-standard-normal-s-izfB6B.woff2') format('woff2');font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}
+body{background:#f7f8f5;margin:0;color:#103f32;font:16px/1.55 Inter,Arial,sans-serif}
+main{margin:auto;width:min(calc(100% - 64px),1100px);padding-bottom:44px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:82px}
+a,button{color:inherit;text-underline-offset:4px}
+a:hover,button:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:3px solid #a5651d;outline-offset:3px}
+.brand{display:inline-flex;align-items:center;gap:7px;font:500 34px/1 Newsreader,Georgia,serif;letter-spacing:-1.5px;text-decoration:none}
+.brand svg{margin-top:-5px}
+.open{background:#103f32;color:white;font-size:14px;padding:12px 18px;text-decoration:none;border-radius:4px;font-weight:550}
+.open span{margin-left:10px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#0a342b;border-radius:5px;object-fit:contain}
+video::cue{font:90% Inter,Arial,sans-serif}
+nav{padding:11px 0;border-bottom:1px solid #cdd7d0;flex-wrap:wrap}
+nav[hidden]{display:none}
+button{min-height:44px;font:500 15px Inter,Arial,sans-serif;text-align:left;padding:0;border:0;background:none;cursor:pointer}
+button span{font-size:13px;font-variant-numeric:tabular-nums;color:#537066;margin-right:9px}
+h1{font:450 clamp(30px,3.3vw,43px)/1.12 Newsreader,Georgia,serif;letter-spacing:-.025em;margin:32px 0 10px}
+p{max-width:760px;margin:0 0 24px;color:#384b42}
+footer{font-size:14px;justify-content:flex-start;gap:24px;flex-wrap:wrap;font-weight:530}
+@media(max-width:750px){main{width:calc(100% - 36px)}header{height:70px}.brand{font-size:28px}.brand svg{width:28px}.open{font-size:13px;padding:12px}.open span{margin-left:3px}nav{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}button{font-size:14px}button span{display:block;font-size:12px;margin-bottom:4px}button{min-height:58px}footer{gap:12px 20px}footer a{padding:9px 0}p{font-size:15px}h1{margin-top:25px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="../" aria-label="Closeout home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.35"><path d="M35.8 12A17.7 17.7 0 1 0 35.8 28M32 14A13.4 13.4 0 1 0 32 26M28.1 16A9.1 9.1 0 1 0 28.1 24M20 20H38"/></svg>Closeout</a>
+<a class="open" href="../">Try the example <span aria-hidden="true">↗</span></a>
+</header>
+<video aria-label="Closeout narrated walkthrough, 2 minutes 16 seconds" controls playsinline preload="metadata" poster="cover.jpg">
+<source src="Closeout-Nym-Narrated.mp4" type="video/mp4">
+<track kind="captions" srclang="en" label="English" src="en.vtt">
+<a href="Closeout-Nym-Narrated.mp4">Watch the narrated MP4</a>
+</video>
+<nav aria-label="Jump to a chapter" hidden>
+<button data-time="0"><span>00:00</span>Check a payout</button>
+<button data-time="32"><span>00:32</span>Review a proposal</button>
+<button data-time="48"><span>00:48</span>Interrupt Nym</button>
+<button data-time="105"><span>01:45</span>Inspect the results</button>
+</nav>
+<h1>Did the right people get paid?</h1>
+<p>See how a wallet mismatch slips past a balanced total. The opening example pairs a real BNB Smart Chain payout with a sample approval list. The live review uses a local agent to check the payment through Nym. Network waits are shortened and labeled.</p>
+<footer>
+<a href="Closeout-Nym-Narrated.mp4" download>Download MP4 · 49.5 MB</a>
+<a href="https://github.com/Crackdevs/Closeout/blob/main/docs/audit.md">Verification results</a>
+<a href="https://github.com/Crackdevs/Closeout">Source code</a>
+</footer>
+</main>
+<script>
+const film=document.querySelector('video')
+const chapters=document.querySelector('nav')
+chapters.hidden=false
+chapters.addEventListener('click', e=>{
+  const button=e.target.closest('button')
+  if(!button)return
+  film.currentTime=Number(button.dataset.time)
+  film.play().catch(()=>film.focus())
+})
+</script>
+</body>
+</html>
