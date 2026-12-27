@@ -62,6 +62,33 @@ test('rapid example switches keep the payment and controls fixed and select the 
   await aligned(page, '.switch')
 })
 
+test('switching review modes never crossfades the label through its background', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await ready(page)
+  const changes = await page.evaluate(async () => {
+    const results = []
+    for (const selector of ['.top > .primary', '.top > .back']) {
+      const control = document.querySelector<HTMLButtonElement>(selector)
+      if (!control) throw Error('Missing review control')
+      control.focus()
+      control.click()
+      await Promise.resolve()
+      results.push({
+        next: control.getAttribute('aria-label'),
+        focused: document.activeElement === control,
+        colorChanges: control.getAnimations().filter(
+          (a) => a instanceof CSSTransition && ['color', 'background-color'].includes(a.transitionProperty),
+        ).length,
+      })
+    }
+    return results
+  })
+  expect(changes).toEqual([
+    { next: 'Recorded example', focused: true, colorChanges: 0 },
+    { next: 'Start local review', focused: true, colorChanges: 0 },
+  ])
+})
+
 test('an interrupted panel closes cleanly and keeps the backdrop click off the ledger', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })

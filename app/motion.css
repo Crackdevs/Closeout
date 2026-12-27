@@ -164,6 +164,11 @@ html:has(dialog[open]) {
       background-color var(--quick) var(--ease-out),
       translate var(--quick) var(--ease-out);
   }
+  /* React keeps focus on the same button when its foreground and background
+     reverse between the example and local review. Swap both colors together. */
+  .top > button:is(.back, .primary) {
+    transition-property: border-color, translate;
+  }
   button:is(.primary, .back, .erase):active:enabled {
     translate: 0 1px;
     transition-duration: 60ms;
